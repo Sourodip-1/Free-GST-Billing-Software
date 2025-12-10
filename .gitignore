@@ -50,3 +50,5 @@ docs-site/out/
 
 # Playwright MCP browser-tool scratch files
 .playwright-mcp/
+__pycache__/
+*.pyc
