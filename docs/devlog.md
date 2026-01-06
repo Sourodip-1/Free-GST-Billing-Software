@@ -5,3 +5,6 @@
 
 ## 2025-12-22
 - Session token expires after 8 hours; refresh on activity rather than on a timer.
+
+## 2026-01-06
+- Sales export includes invoice no, date, party, taxable value, tax, total.
