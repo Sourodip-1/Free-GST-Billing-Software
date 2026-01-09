@@ -52,3 +52,4 @@ docs-site/out/
 .playwright-mcp/
 __pycache__/
 *.pyc
+Thumbs.db
