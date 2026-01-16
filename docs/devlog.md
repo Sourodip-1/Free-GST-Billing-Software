@@ -8,3 +8,6 @@
 
 ## 2026-01-06
 - Sales export includes invoice no, date, party, taxable value, tax, total.
+
+## 2026-01-16
+- Kept the state code table next to the tax logic instead of in the UI layer.
