@@ -11,3 +11,6 @@
 
 ## 2026-01-16
 - Kept the state code table next to the tax logic instead of in the UI layer.
+
+## 2026-02-03
+- Credit notes reference the original invoice number and carry a negative total.
