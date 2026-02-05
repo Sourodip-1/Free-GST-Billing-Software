@@ -14,3 +14,6 @@
 
 ## 2026-02-03
 - Credit notes reference the original invoice number and carry a negative total.
+
+## 2026-02-05
+- Bulk item import expects CSV with code, name, HSN, rate, unit.
