@@ -17,3 +17,6 @@
 
 ## 2026-02-05
 - Bulk item import expects CSV with code, name, HSN, rate, unit.
+
+## 2026-02-19
+- GSTR-1 summary and the monthly sales register are still to do.
