@@ -5,3 +5,5 @@
 - 2026-01-02: Default port is 5000; change it in the env file if it is taken.
 
 - 2026-01-27: Copy the sample env file and set the app secret before running.
+
+- 2026-02-25: Python 3.10 or newer, mainly for the typing syntax.
