@@ -20,3 +20,6 @@
 
 ## 2026-02-19
 - GSTR-1 summary and the monthly sales register are still to do.
+
+## 2026-02-26
+- Seeded a couple of sample parties and items so the billing flow can be exercised.
