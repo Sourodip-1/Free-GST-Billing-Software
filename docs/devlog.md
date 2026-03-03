@@ -23,3 +23,6 @@
 
 ## 2026-02-26
 - Seeded a couple of sample parties and items so the billing flow can be exercised.
+
+## 2026-03-03
+- Amounts are stored as integers in paise to avoid float drift in totals.
