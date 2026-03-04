@@ -26,3 +26,6 @@
 
 ## 2026-03-03
 - Amounts are stored as integers in paise to avoid float drift in totals.
+
+## 2026-03-04
+- Invoice numbers must stay contiguous per financial year; reset on 1 April.
