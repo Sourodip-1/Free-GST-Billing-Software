@@ -32,3 +32,6 @@
 
 ## 2026-03-11
 - GSTIN is 15 chars: 2 state + 10 PAN + 1 entity + 1 checksum + Z.
+
+## 2026-03-19
+- HSN codes are 4/6/8 digits; validation needs to accept all three lengths.
