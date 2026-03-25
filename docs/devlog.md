@@ -35,3 +35,6 @@
 
 ## 2026-03-19
 - HSN codes are 4/6/8 digits; validation needs to accept all three lengths.
+
+## 2026-03-25
+- Intra-state invoices split the tax evenly, inter-state goes to IGST. Written down so it stops getting re-derived.
