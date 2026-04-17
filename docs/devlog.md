@@ -38,3 +38,6 @@
 
 ## 2026-03-25
 - Intra-state invoices split the tax evenly, inter-state goes to IGST. Written down so it stops getting re-derived.
+
+## 2026-04-17
+- Rounding drift showed up when the taxable value ends in .005; noted the fix direction.
