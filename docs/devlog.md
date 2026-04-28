@@ -41,3 +41,6 @@
 
 ## 2026-04-17
 - Rounding drift showed up when the taxable value ends in .005; noted the fix direction.
+
+## 2026-04-28
+- Units are free text for now; normalising them is on the list.
