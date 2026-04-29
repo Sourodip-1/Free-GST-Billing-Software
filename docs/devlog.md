@@ -44,3 +44,6 @@
 
 ## 2026-04-28
 - Units are free text for now; normalising them is on the list.
+
+## 2026-04-29
+- Customer needs GSTIN, state code and billing address to generate a valid invoice.
