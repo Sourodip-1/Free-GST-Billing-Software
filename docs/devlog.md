@@ -47,3 +47,6 @@
 
 ## 2026-04-29
 - Customer needs GSTIN, state code and billing address to generate a valid invoice.
+
+## 2026-05-04
+- A4 margins were clipping the footer on multi-page invoices.
