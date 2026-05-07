@@ -50,3 +50,6 @@
 
 ## 2026-05-04
 - A4 margins were clipping the footer on multi-page invoices.
+
+## 2026-05-07
+- Column widths for item name and amount adjusted for long product names.
