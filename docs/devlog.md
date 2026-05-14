@@ -53,3 +53,6 @@
 
 ## 2026-05-07
 - Column widths for item name and amount adjusted for long product names.
+
+## 2026-05-14
+- Line discount applies before tax, invoice discount after. Documented the order.
