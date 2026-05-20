@@ -56,3 +56,6 @@
 
 ## 2026-05-14
 - Line discount applies before tax, invoice discount after. Documented the order.
+
+## 2026-05-20
+- Nightly copy of the sqlite file, rotated weekly, kept outside the app directory.
