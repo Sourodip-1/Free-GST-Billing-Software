@@ -59,3 +59,6 @@
 
 ## 2026-05-20
 - Nightly copy of the sqlite file, rotated weekly, kept outside the app directory.
+
+## 2026-05-26
+- Re-checked the invoice list when the rate changes mid-year.
