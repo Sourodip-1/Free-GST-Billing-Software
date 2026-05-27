@@ -62,3 +62,6 @@
 
 ## 2026-05-26
 - Re-checked the invoice list when the rate changes mid-year.
+
+## 2026-05-27
+- Clarified behaviour of the tax summary on a second edit of the same draft.
