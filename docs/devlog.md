@@ -65,3 +65,6 @@
 
 ## 2026-05-27
 - Clarified behaviour of the tax summary on a second edit of the same draft.
+
+## 2026-06-04
+- Walked through the login flow when the financial year rolls over.
