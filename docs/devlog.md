@@ -68,3 +68,6 @@
 
 ## 2026-06-04
 - Walked through the login flow when the financial year rolls over.
+
+## 2026-06-08
+- Straightened out the item master after a state change mid-invoice.
