@@ -71,3 +71,6 @@
 
 ## 2026-06-08
 - Straightened out the item master after a state change mid-invoice.
+
+## 2026-06-12
+- Straightened out the discount handling with a zero-rated item.
