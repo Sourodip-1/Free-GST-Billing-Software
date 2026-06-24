@@ -74,3 +74,6 @@
 
 ## 2026-06-12
 - Straightened out the discount handling with a zero-rated item.
+
+## 2026-06-24
+- Reviewed edge cases in the login flow for very long product names.
