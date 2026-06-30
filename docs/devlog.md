@@ -83,3 +83,6 @@
 
 ## 2026-06-29
 - Walked through the number series with more than fifty line items.
+
+## 2026-06-30
+- Walked through the invoice list when the party has no GSTIN yet.
