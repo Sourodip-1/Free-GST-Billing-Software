@@ -86,3 +86,6 @@
 
 ## 2026-06-30
 - Walked through the invoice list when the party has no GSTIN yet.
+
+## 2026-07-02
+- Re-checked the sales report with more than fifty line items.
