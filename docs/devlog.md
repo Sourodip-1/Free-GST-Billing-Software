@@ -89,3 +89,6 @@
 
 ## 2026-07-02
 - Re-checked the sales report with more than fifty line items.
+
+## 2026-07-03
+- Re-checked the export on a second edit of the same draft.
