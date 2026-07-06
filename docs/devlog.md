@@ -92,3 +92,6 @@
 
 ## 2026-07-03
 - Re-checked the export on a second edit of the same draft.
+
+## 2026-07-06
+- Tidied up the print view when the financial year rolls over.
