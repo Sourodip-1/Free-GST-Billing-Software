@@ -95,3 +95,6 @@
 
 ## 2026-07-06
 - Tidied up the print view when the financial year rolls over.
+
+## 2026-07-09
+- Noted rough edges in the sales report with unicode party names.
