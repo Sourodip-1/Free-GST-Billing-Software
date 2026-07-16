@@ -2,3 +2,6 @@
 
 ## 2025-12-24
 - Party lookup matches on name and GSTIN.
+
+## 2026-07-16
+- Added a changelog to keep track of what changed between versions.
