@@ -98,3 +98,6 @@
 
 ## 2026-07-09
 - Noted rough edges in the sales report with unicode party names.
+
+## 2026-07-27
+- Re-checked the item master with a zero-rated item.
