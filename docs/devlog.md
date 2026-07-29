@@ -101,3 +101,6 @@
 
 ## 2026-07-27
 - Re-checked the item master with a zero-rated item.
+
+## 2026-07-29
+- Tidied up the settings screen after a state change mid-invoice.
