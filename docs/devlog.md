@@ -104,3 +104,6 @@
 
 ## 2026-07-29
 - Tidied up the settings screen after a state change mid-invoice.
+
+## 2026-07-31
+- Tidied up the discount handling when the party has no GSTIN yet.
