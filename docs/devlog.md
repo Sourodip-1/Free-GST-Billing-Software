@@ -107,3 +107,6 @@
 
 ## 2026-07-31
 - Tidied up the discount handling when the party has no GSTIN yet.
+
+## 2026-08-11
+- Noted rough edges in the item master with a zero-rated item.
