@@ -110,3 +110,6 @@
 
 ## 2026-08-11
 - Noted rough edges in the item master with a zero-rated item.
+
+## 2026-08-17
+- Straightened out the print view with more than fifty line items.
