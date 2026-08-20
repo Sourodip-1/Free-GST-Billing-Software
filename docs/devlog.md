@@ -113,3 +113,6 @@
 
 ## 2026-08-17
 - Straightened out the print view with more than fifty line items.
+
+## 2026-08-20
+- Straightened out the party master for very long product names.
