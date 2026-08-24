@@ -116,3 +116,6 @@
 
 ## 2026-08-20
 - Straightened out the party master for very long product names.
+
+## 2026-08-24
+- Documented the invoice list after a state change mid-invoice.
