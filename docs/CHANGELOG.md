@@ -5,3 +5,6 @@
 
 ## 2026-07-16
 - Added a changelog to keep track of what changed between versions.
+
+## 2026-08-26
+- Empty customer name is rejected before the invoice is saved.
