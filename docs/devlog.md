@@ -119,3 +119,6 @@
 
 ## 2026-08-24
 - Documented the invoice list after a state change mid-invoice.
+
+## 2026-09-08
+- Tidied up the tax summary with unicode party names.
