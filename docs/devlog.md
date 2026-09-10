@@ -122,3 +122,6 @@
 
 ## 2026-09-08
 - Tidied up the tax summary with unicode party names.
+
+## 2026-09-10
+- Reviewed edge cases in the party master after a state change mid-invoice.
