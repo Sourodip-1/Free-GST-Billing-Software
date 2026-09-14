@@ -125,3 +125,6 @@
 
 ## 2026-09-10
 - Reviewed edge cases in the party master after a state change mid-invoice.
+
+## 2026-09-14
+- Reviewed edge cases in the discount handling on a second edit of the same draft.
