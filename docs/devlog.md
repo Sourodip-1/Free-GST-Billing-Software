@@ -128,3 +128,6 @@
 
 ## 2026-09-14
 - Reviewed edge cases in the discount handling on a second edit of the same draft.
+
+## 2026-09-16
+- Tidied up the number series for very long product names.
