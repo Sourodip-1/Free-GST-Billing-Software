@@ -131,3 +131,6 @@
 
 ## 2026-09-16
 - Tidied up the number series for very long product names.
+
+## 2026-09-21
+- Noted rough edges in the sales report after a state change mid-invoice.
