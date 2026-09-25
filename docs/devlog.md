@@ -134,3 +134,6 @@
 
 ## 2026-09-21
 - Noted rough edges in the sales report after a state change mid-invoice.
+
+## 2026-09-25
+- Walked through the party master when the party has no GSTIN yet.
