@@ -137,3 +137,6 @@
 
 ## 2026-09-25
 - Walked through the party master when the party has no GSTIN yet.
+
+## 2026-09-30
+- Reviewed edge cases in the invoice list for a credit note against an old invoice.
