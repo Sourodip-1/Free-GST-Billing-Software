@@ -140,3 +140,6 @@
 
 ## 2026-09-30
 - Reviewed edge cases in the invoice list for a credit note against an old invoice.
+
+## 2026-10-05
+- Re-checked the settings screen with more than fifty line items.
