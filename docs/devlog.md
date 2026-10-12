@@ -143,3 +143,6 @@
 
 ## 2026-10-05
 - Re-checked the settings screen with more than fifty line items.
+
+## 2026-10-12
+- Tidied up the tax summary on a slow connection.
