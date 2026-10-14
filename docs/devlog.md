@@ -146,3 +146,6 @@
 
 ## 2026-10-12
 - Tidied up the tax summary on a slow connection.
+
+## 2026-10-14
+- Clarified behaviour of the tax summary after a state change mid-invoice.
