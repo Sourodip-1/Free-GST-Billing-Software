@@ -149,3 +149,6 @@
 
 ## 2026-10-14
 - Clarified behaviour of the tax summary after a state change mid-invoice.
+
+## 2026-10-22
+- Documented the discount handling when the rate changes mid-year.
