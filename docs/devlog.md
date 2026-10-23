@@ -152,3 +152,6 @@
 
 ## 2026-10-22
 - Documented the discount handling when the rate changes mid-year.
+
+## 2026-10-23
+- Clarified behaviour of the settings screen when the party has no GSTIN yet.
