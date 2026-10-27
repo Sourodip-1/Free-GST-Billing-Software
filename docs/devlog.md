@@ -155,3 +155,6 @@
 
 ## 2026-10-23
 - Clarified behaviour of the settings screen when the party has no GSTIN yet.
+
+## 2026-10-27
+- Straightened out the item master for a credit note against an old invoice.
