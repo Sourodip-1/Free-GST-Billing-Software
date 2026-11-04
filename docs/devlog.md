@@ -158,3 +158,6 @@
 
 ## 2026-10-27
 - Straightened out the item master for a credit note against an old invoice.
+
+## 2026-11-04
+- Walked through the discount handling for a credit note against an old invoice.
