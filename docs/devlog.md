@@ -161,3 +161,6 @@
 
 ## 2026-11-04
 - Walked through the discount handling for a credit note against an old invoice.
+
+## 2026-11-05
+- Straightened out the party master when the party has no GSTIN yet.
