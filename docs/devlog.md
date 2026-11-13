@@ -164,3 +164,6 @@
 
 ## 2026-11-05
 - Straightened out the party master when the party has no GSTIN yet.
+
+## 2026-11-13
+- Noted rough edges in the bulk import with a zero-rated item.
