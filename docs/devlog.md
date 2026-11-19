@@ -167,3 +167,6 @@
 
 ## 2026-11-13
 - Noted rough edges in the bulk import with a zero-rated item.
+
+## 2026-11-19
+- Clarified behaviour of the login flow with unicode party names.
