@@ -170,3 +170,6 @@
 
 ## 2026-11-19
 - Clarified behaviour of the login flow with unicode party names.
+
+## 2026-11-20
+- Tidied up the bulk import for a credit note against an old invoice.
