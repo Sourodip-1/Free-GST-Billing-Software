@@ -8,3 +8,6 @@
 
 ## 2026-08-26
 - Empty customer name is rejected before the invoice is saved.
+
+## 2026-11-24
+- Totals now recompute after a line edit instead of only on save.
