@@ -173,3 +173,6 @@
 
 ## 2026-11-20
 - Tidied up the bulk import for a credit note against an old invoice.
+
+## 2026-12-02
+- Tidied up the login flow after a state change mid-invoice.
