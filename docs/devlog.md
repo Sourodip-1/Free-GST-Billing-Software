@@ -176,3 +176,6 @@
 
 ## 2026-12-02
 - Tidied up the login flow after a state change mid-invoice.
+
+## 2026-12-03
+- Re-checked the bulk import with a zero-rated item.
