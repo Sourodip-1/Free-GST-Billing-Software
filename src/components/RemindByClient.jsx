@@ -4,7 +4,6 @@
 // a time with Next.
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { formatCurrency, localToday } from '../utils';
 import { balanceReminderMessage } from '../utils/clientLedger';
 import { openWhatsAppShare } from '../utils/share';
@@ -24,7 +23,7 @@ export default function RemindByClient({ groups, profile, onClose }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '550px' }}>
-        <h3 className="section-title">Send Payment Reminders <HelpButton title="Send Payment Reminders" doc="dashboard#remind-all" size={16} /></h3>
+        <h3 className="section-title">Send Payment Reminders</h3>
         {!g ? <p className="text-muted">No invoices with money owed.</p> : (
           <>
             <p className="text-muted" style={{ marginBottom: '0.5rem', fontSize: '0.85rem' }}>

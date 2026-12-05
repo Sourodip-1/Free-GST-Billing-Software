@@ -29,7 +29,7 @@ export default function ReturnDialog({ found, onClose, onMake }) {
   };
 
   return (
-    <EditDialog title={`Return of ${bill.invoiceNumber}`} help="dashboard#returns-and-rto" onClose={onClose} onSave={make}
+    <EditDialog title={`Return of ${bill.invoiceNumber}`} onClose={onClose} onSave={make}
       saveLabel="Make credit note" saveTitle="Open the credit note for these items, to check and save">
       <div role="radiogroup" aria-label="Type of return" style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
         {Object.entries(RETURN_TYPES).map(([id, label]) => (
@@ -39,7 +39,7 @@ export default function ReturnDialog({ found, onClose, onMake }) {
           </label>
         ))}
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Return items">
         <table className="data-table" style={{ minWidth: 0 }}>
           <thead><tr><th>Item</th><th title="Sold on the invoice, and already returned on earlier credit notes">Sold</th><th>Came back</th><th>Condition</th></tr></thead>
           <tbody>

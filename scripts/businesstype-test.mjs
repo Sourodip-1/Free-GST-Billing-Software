@@ -57,8 +57,8 @@ eq(core.sort(), ['clients', 'dashboard', 'invoicing'], 'core: dashboard, new inv
 for (const t of BUSINESS_TYPES) eq(core.every(id => shown(t.id, id)), true, `${t.id}: core stays on`);
 eq(core.every(id => isModuleEnabled(id, { dashboard: false, invoicing: false, clients: false })), true, 'core ignores a saved "off"');
 const always = MENU_ITEMS.filter(m => !m.module).map(m => m.id).sort();
-eq(always, ['settings', 'support'], 'Settings and Support & About have no switch');
-eq(SWITCHABLE_MODULES.some(id => ['settings', 'support'].includes(id)), false, 'no type can hide Settings or Support');
+eq(always, ['settings'], 'Settings has no switch');
+eq(SWITCHABLE_MODULES.some(id => id === 'settings'), false, 'no type can hide Settings');
 for (const t of BUSINESS_TYPES) eq(['guide', 'notifications', 'offlineButton', 'phoneButton'].every(id => shown(t.id, id)), true, `${t.id}: app helpers stay on (incl. the Offline mode and phone buttons)`);
 
 console.log('Existing switches untouched until a type is applied');
@@ -100,8 +100,7 @@ eq(flat(moveMenuItem([], idsIn('bottom')[0], -1)), def, 'first of the bottom par
 eq(flat(moveMenuItem([], idsIn('top')[0], -1)), def, 'first top-bar button cannot jump into another part');
 eq(['guide', 'notifications', 'darkMode'].every(id => idsIn('top').includes(id)), true, 'dark mode, notifications and guide are top-bar buttons');
 eq(idsIn('top').includes('lock'), false, 'no second lock button in the top bar (v1.10.86: the Lock button on the Dashboard is the one)');
-o = moveMenuItem([], 'settings', -1);
-eq(o.indexOf('settings') < o.indexOf('support'), true, 'bottom items reorder among themselves');
+eq(flat(moveMenuItem([], 'settings', -1)), def, 'single bottom item cannot move');
 // v1.10.86 - the Control Panel moved into Settings: no switch, no menu item.
 eq(FEATURE_GROUPS.flatMap(g => g.modules).some(m => m.id === 'controlPanel') || MENU_ITEMS.some(m => m.id === 'controlpanel'), false, 'no Control Panel menu item or switch');
 eq(flat(moveMenuItem([], 'nope', 1)), def, 'unknown item: no change');

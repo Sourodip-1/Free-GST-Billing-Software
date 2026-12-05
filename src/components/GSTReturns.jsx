@@ -11,7 +11,6 @@ import GstProblemsModal from './GstProblemsModal';
 import { askBulkEdit } from '../utils/openBulkEdit';
 import { record as recordHappyMoment } from '../utils/happyMoments';
 import { buildXlsxMulti } from '../utils/xlsx';
-import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import { billInInr } from '../utils/fx';
 import { zeroRatedTotals, withoutZeroRated } from '../utils/lut';
@@ -309,7 +308,7 @@ COMMON ERROR: "Invalid HSN code" — ensure HSN codes match the official HSN Mas
    • Tax amounts (IGST, CGST, SGST) match
    • HSN summary totals match
 3. If everything looks correct, click "SUBMIT" button.
-⚠️ WARNING: After clicking SUBMIT, data is FROZEN. You CANNOT edit any table after submission. Only proceed if you're sure.
+WARNING: After clicking SUBMIT, data is FROZEN. You CANNOT edit any table after submission. Only proceed if you're sure.
 4. After submission, click "FILE GSTR-1" button (appears after submit).
 5. Select filing method:
    • DSC (Digital Signature Certificate) — for companies and LLPs (mandatory)
@@ -417,7 +416,7 @@ NOTE: This is informational only — no tax impact. But incorrect reporting can 
    • Net payable amount is correct
 3. Check the "I have reconciled..." declaration checkbox.
 4. Click "SUBMIT" button.
-⚠️ WARNING: After SUBMIT, data is FROZEN. You cannot change any values.
+WARNING: After SUBMIT, data is FROZEN. You cannot change any values.
 5. After submit:
    • If tax is payable → Click "MAKE PAYMENT / POST CREDIT TO LEDGER" → System will utilize ITC first, then debit cash ledger.
    • If no tax payable (ITC covers everything) → Click "POST CREDIT TO LEDGER".
@@ -487,18 +486,18 @@ PENALTY: ₹20/day late fee for NIL GSTR-3B (₹10 CGST + ₹10 SGST), capped at
   },
 ];
 
-function StepList({ steps, title, doc }) {
+function StepList({ steps, title }) {
   const [expanded, setExpanded] = useState({});
   const [checked, setChecked] = useState({});
   return (
     <div className="glass-panel mb-4">
-      <div className="table-header"><h3>{title}{doc && <HelpButton title={title} doc={doc} size={16} />}</h3></div>
+      <div className="table-header"><h3>{title}</h3></div>
       <div style={{ padding: '0.5rem 0' }}>
         {steps.map((step, i) => (
           <div key={i} style={{ borderBottom: i < steps.length - 1 ? '1px solid var(--border)' : 'none' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.7rem 1.25rem', cursor: 'pointer' }} onClick={() => setExpanded(p => ({ ...p, [i]: !p[i] }))} title={expanded[i] ? 'Hide the details of this step' : 'Show the details of this step'}>
               <button className="icon-btn" title={checked[i] ? 'Mark this step as not done' : 'Tick this step as done'} onClick={e => { e.stopPropagation(); setChecked(p => ({ ...p, [i]: !p[i] })); }}
-                style={{ color: checked[i] ? '#059669' : 'var(--text-muted)', background: checked[i] ? '#ecfdf5' : 'transparent', width: 26, height: 26, borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                style={{ color: checked[i] ? 'var(--success)' : 'var(--text-muted)', background: checked[i] ? 'var(--success-light)' : 'transparent', width: 26, height: 26, borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <CheckCircle size={16} />
               </button>
               <span style={{ flex: 1, fontWeight: 600, fontSize: '0.85rem', color: checked[i] ? '#059669' : 'var(--text)', textDecoration: checked[i] ? 'line-through' : 'none' }}>
@@ -1383,7 +1382,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
       postWarnings.push(`${short.length} document(s) (${short.slice(0, 3).join(', ')}${short.length > 3 ? ', …' : ''}) are worth less than their taxable value + GST, so the portal will refuse them. This happens with a discount taken after GST: open each, set the discount to Before GST and save.`);
     }
     if (postWarnings.length > 0) {
-      toast(`GSTR-1 JSON exported. ⚠ ${postWarnings.join(' · ')}`, 'warning', 10000);
+      toast(`GSTR-1 JSON exported. ${postWarnings.join(' · ')}`, 'warning', 10000);
     } else {
       toast('GSTR-1 JSON exported — upload to GST portal offline tool', 'success');
     }
@@ -1430,7 +1429,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
               </select>
             </>
           )}
-          <HelpButton title="Return period" doc="gst-returns#period" size={16} />
         </span>}
         secondary={<BarButton icon={ExternalLink} label="GST Portal" href="https://gst.gov.in" target="_blank" rel="noopener noreferrer"
           title="GST Portal: open gst.gov.in in your browser" />}
@@ -1442,7 +1440,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           <AlertTriangle size={13} style={{ verticalAlign: '-2px', marginRight: '0.35rem' }} />
           {warnings.filter(w => w.type === 'error').slice(0, 3).map(w => w.msg).join(' | ')}
           {' '}<button type="button" className="link-btn" onClick={() => setProblemsOpen('error')} title="List every problem, each with its invoice and Open to fix it">See all ({warnings.filter(w => w.type === 'error').length})</button>
-          <HelpButton title="Warnings" doc="gst-returns#warnings" size={16} />
         </div>
       )}
       {/* v1.10.74 - warnings (missing HSN, GSTIN without a state) were worked
@@ -1455,7 +1452,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             {list.slice(0, 3).map(w => w.msg).join(' | ')}
             {list.length > 3 && ` | +${list.length - 3} more`}
             {' '}<button type="button" className="link-btn" onClick={() => setProblemsOpen('warning')} title="List every warning, each with its invoice and Open to fix it">See all ({list.length})</button>
-            <HelpButton title="Warnings" doc="gst-returns#warnings" size={16} />
           </div>
         );
       })()}
@@ -1472,13 +1468,12 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
       {isNilReturn && (
         <div style={{ padding: '0.5rem 0.75rem', marginBottom: '0.75rem', borderRadius: '8px', background: 'var(--warn-bg)', color: 'var(--warn-text)', fontSize: '0.8rem' }}>
           No invoices, purchase bills or expenses found — file a NIL return on the GST portal. NIL returns are mandatory.
-          <HelpButton title="NIL returns" doc="gst-returns#nil-return" size={16} />
         </div>
       )}
 
       {/* Compact summary + tabs in one row */}
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'stretch', marginBottom: '1rem', flexWrap: 'wrap' }}>
-        <div className="glass-panel" style={{ padding: '0.75rem 1rem', flex: 1, minWidth: '200px', display: 'flex', alignItems: 'center', gap: '0.75rem 1.5rem', flexWrap: 'wrap' }}>
+        <div className="glass-panel" style={{ padding: '0.75rem 1rem', flex: 1, minWidth: 'min(200px, 100%)', display: 'flex', alignItems: 'center', gap: '0.75rem 1.5rem', flexWrap: 'wrap' }}>
           <div><p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Invoices</p><strong style={{ fontSize: '1.25rem' }}>{filteredBills.length}</strong></div>
           <div style={{ width: '1px', height: '2rem', background: 'var(--border)' }} />
           <div><p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Taxable</p><strong style={{ fontSize: '1rem' }}>{formatCurrency(grandTotals.taxable)}</strong></div>
@@ -1486,7 +1481,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           <div><p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Tax</p><strong style={{ fontSize: '1rem' }}>{formatCurrency(totalTax)}</strong></div>
           <div style={{ width: '1px', height: '2rem', background: 'var(--border)' }} />
           <div><p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Net Payable</p><strong style={{ fontSize: '1rem', color: 'var(--primary)' }}>{formatCurrency(netPayable)}</strong></div>
-          <HelpButton title="Summary strip" doc="gst-returns#summary-strip" size={16} />
         </div>
       </div>
 
@@ -1505,7 +1499,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             <tab.icon size={14} /> {tab.label}
           </button>
         ))}
-        <HelpButton title="This tab" doc={{ gstr1: 'gst-returns#gstr-1', gstr3b: 'gst-returns#gstr-3b', gstr2b: 'gst-returns#gstr-2b', tds: 'gst-returns#tds-tcs', guide: 'gst-returns#filing-guide' }[activeTab]} size={16} style={{ alignSelf: 'center' }} />
         {/* v1.10.86 - the filed status moved here from the page title row
             (the title row is the top bar now and has no room for it). */}
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -1514,15 +1507,14 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
               if click happens user can change that". */}
           <button type="button" onClick={() => toggleFiled('gstr1')}
             title={periodFiling.gstr1 ? 'Click to mark as pending' : 'Click to mark as filed'}
-            style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '10px', border: 'none', cursor: 'pointer', background: periodFiling.gstr1 ? '#ecfdf5' : '#fef2f2', color: periodFiling.gstr1 ? '#059669' : '#dc2626', fontWeight: 600 }}>
+            style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '4px', border: 'none', cursor: 'pointer', background: periodFiling.gstr1 ? 'var(--success-light)' : 'var(--danger-light)', color: periodFiling.gstr1 ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
             R1 {periodFiling.gstr1 ? 'Filed' : 'Pending'}
           </button>
           <button type="button" onClick={() => toggleFiled('gstr3b')}
             title={periodFiling.gstr3b ? 'Click to mark as pending' : 'Click to mark as filed'}
-            style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '10px', border: 'none', cursor: 'pointer', background: periodFiling.gstr3b ? '#ecfdf5' : '#fef2f2', color: periodFiling.gstr3b ? '#059669' : '#dc2626', fontWeight: 600 }}>
+            style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '4px', border: 'none', cursor: 'pointer', background: periodFiling.gstr3b ? 'var(--success-light)' : 'var(--danger-light)', color: periodFiling.gstr3b ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
             3B {periodFiling.gstr3b ? 'Filed' : 'Pending'}
           </button>
-          <HelpButton title="Filed status" doc="gst-returns#period" size={16} />
         </span>
       </div>
 
@@ -1539,9 +1531,8 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             <button className="btn btn-secondary" onClick={exportDocSummary} title="Download the document summary (Table 13) as a CSV file" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> Docs</button>
             {exportRows.length > 0 && <button className="btn btn-secondary" onClick={exportExports} title="Download export sales (Table 6A) as a CSV file" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> Exports</button>}
             <button className="btn btn-secondary" onClick={exportGSTR1Excel} title="One Excel file, one sheet per table" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> All tables in one Excel</button>
-            <HelpButton title="GSTR-1 downloads" doc="gst-returns#gstr-1-files" size={16} />
             {!periodFiling.gstr1 && (
-              <button className="btn btn-secondary" onClick={() => markFiled('gstr1')} title="Mark GSTR-1 for this period as filed" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', marginLeft: 'auto', color: '#059669', borderColor: '#bbf7d0' }}>
+              <button className="btn btn-secondary" onClick={() => markFiled('gstr1')} title="Mark GSTR-1 for this period as filed" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', marginLeft: 'auto', color: 'var(--success)', borderColor: 'var(--info-border)' }}>
                 <CheckCircle size={13} /> Mark Filed
               </button>
             )}
@@ -1550,7 +1541,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {/* B2B — Table 4A */}
           <div className="glass-panel mb-4">
             <div className="table-header">
-              <h3>B2B Sales — Table 4A<HelpButton title="B2B Sales" doc="gst-returns#b2b" size={16} /></h3>
+              <h3>B2B Sales — Table 4A</h3>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>{b2bRows.length} invoice{b2bRows.length !== 1 ? 's' : ''}</span>
             </div>
             {b2bRows.length === 0 ? (
@@ -1600,7 +1591,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {exportRows.length > 0 && (
             <div className="glass-panel mb-4">
               <div className="table-header">
-                <h3>Exports — Table 6A<HelpButton title="Exports in GSTR-1" doc="gst-returns#exports" size={16} /></h3>
+                <h3>Exports — Table 6A</h3>
                 <span className="text-muted" style={{ fontSize: '0.82rem' }}>{exportRows.length} invoice{exportRows.length !== 1 ? 's' : ''} · in ₹ at each invoice&apos;s exchange rate</span>
               </div>
               <div className="table-scroll">
@@ -1636,7 +1627,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {creditNotes.length > 0 && (
             <div className="glass-panel mb-4">
               <div className="table-header">
-                <h3>Credit/Debit Notes — Table 9B<HelpButton title="Credit/Debit Notes" doc="gst-returns#credit-notes" size={16} /></h3>
+                <h3>Credit/Debit Notes — Table 9B</h3>
                 <span className="text-muted" style={{ fontSize: '0.85rem' }}>{creditNotes.length} note{creditNotes.length !== 1 ? 's' : ''}</span>
               </div>
               <div className="table-scroll">
@@ -1667,7 +1658,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {/* B2C — Table 7 (only show if data exists) */}
           <div className="glass-panel mb-4">
             <div className="table-header">
-              <h3>B2C Sales — Table 7<HelpButton title="B2C Sales" doc="gst-returns#b2c" size={16} /></h3>
+              <h3>B2C Sales — Table 7</h3>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>
                 {b2cBills.length} invoice{b2cBills.length !== 1 ? 's' : ''}
                 {b2cLarge.length > 0 && <> ({b2cLarge.length} B2C Large)</>}
@@ -1725,7 +1716,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {/* HSN Summary — Table 12 */}
           <div className="glass-panel mb-4">
             <div className="table-header">
-              <h3>HSN Summary — Table 12<HelpButton title="HSN Summary" doc="gst-returns#hsn-summary" size={16} /></h3>
+              <h3>HSN Summary — Table 12</h3>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>{hsnRows.length} code{hsnRows.length !== 1 ? 's' : ''}</span>
             </div>
             {hsnSum.missingHsn > 0 && (
@@ -1747,7 +1738,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
           {/* Document Summary — Table 13 */}
           <div className="glass-panel mb-4">
-            <div className="table-header"><h3>Document Summary — Table 13<HelpButton title="Document Summary" doc="gst-returns#doc-summary" size={16} /></h3></div>
+            <div className="table-header"><h3>Document Summary — Table 13</h3></div>
             {Object.keys(docSummary).length === 0 ? (
               <p style={{ padding: '1rem 1.25rem', margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>No documents issued.</p>
             ) : (
@@ -1776,7 +1767,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
           {ecoRows.length > 0 && (
             <div className="glass-panel mb-4">
               <div className="table-header">
-                <h3>Table 14: supplies through e-commerce operators<HelpButton title="Table 14" doc="gst-returns#table-14" size={16} /></h3>
+                <h3>Table 14: supplies through e-commerce operators</h3>
                 <span className="text-muted" style={{ fontSize: '0.82rem' }}>{ecoRows.length} operator{ecoRows.length !== 1 ? 's' : ''}</span>
               </div>
               <p className="text-muted" style={{ padding: '0 1.25rem', margin: '0 0 0.5rem', fontSize: '0.8rem' }}>
@@ -1804,7 +1795,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
           {/* Grand Summary */}
           <div className="glass-panel">
-            <div className="table-header"><h3>GSTR-1 Summary Totals<HelpButton title="GSTR-1 Summary Totals" doc="gst-returns#gstr-1-summary" size={16} /></h3></div>
+            <div className="table-header"><h3>GSTR-1 Summary Totals</h3></div>
             <div className="table-scroll">
               <table className="data-table">
                 <thead><tr><th>Category</th><th style={{ textAlign: 'right' }}>Taxable</th><th style={{ textAlign: 'right' }}>CGST</th><th style={{ textAlign: 'right' }}>SGST</th><th style={{ textAlign: 'right' }}>IGST</th><th style={{ textAlign: 'right' }}>Total</th></tr></thead>
@@ -1828,10 +1819,9 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
       {activeTab === 'gstr3b' && (
         <>
           {/* Actions */}
-          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.75rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <button className="btn btn-secondary" onClick={exportGSTR3B} title="Download the GSTR-3B summary as a CSV file" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> 3B CSV</button>
             <button className="btn btn-primary" onClick={exportGSTR3BJSON} title="Download GSTR-3B as a JSON file to upload on the GST portal" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Upload size={13} /> 3B JSON</button>
-            <HelpButton title="GSTR-3B downloads" doc="gst-returns#gstr-3b-files" size={16} />
             {!periodFiling.gstr3b && (
               <button className="btn btn-secondary" onClick={() => markFiled('gstr3b')} title="Mark GSTR-3B for this period as filed" style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', marginLeft: 'auto', color: '#059669', borderColor: '#bbf7d0' }}>
                 <CheckCircle size={13} /> Mark Filed
@@ -1844,12 +1834,11 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             title="The JSON download still has these figures, as before. The portal keeps its own figures for Table 3."
             style={{ fontSize: '0.8rem' }}>
             Since July 2025 the GST portal fills Table 3 of GSTR-3B from your GSTR-1 and locks it (Table 3.2 since November 2025). The figures below for those tables are for checking against the portal.
-            <HelpButton title="GSTR-3B Table 3 is filled by the portal" doc="gst-returns#gstr-3b-locked" size={16} />
           </div>
 
           {/* Table 3.1 — Output Tax */}
           <div className="glass-panel mb-4">
-            <div className="table-header"><h3>Table 3.1 — Outward Supplies & Tax<HelpButton title="Table 3.1" doc="gst-returns#table-3-1" size={16} /></h3></div>
+            <div className="table-header"><h3>Table 3.1 — Outward Supplies & Tax</h3></div>
             <div className="table-scroll">
               <table className="data-table" style={{ minWidth: '600px' }}>
                 <thead><tr><th>Nature of Supplies</th><th style={{ textAlign: 'right' }}>Taxable Value</th><th style={{ textAlign: 'right' }}>IGST</th><th style={{ textAlign: 'right' }}>CGST</th><th style={{ textAlign: 'right' }}>SGST</th></tr></thead>
@@ -1888,7 +1877,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             if (rows.length === 0) return null;
             return (
               <div className="glass-panel mb-4">
-                <div className="table-header"><h3>Table 3.2 — Inter-state Supplies to Unregistered Persons<HelpButton title="Table 3.2" doc="gst-returns#table-3-2" size={16} /></h3></div>
+                <div className="table-header"><h3>Table 3.2 — Inter-state Supplies to Unregistered Persons</h3></div>
                 <div className="table-scroll">
                   <table className="data-table" style={{ minWidth: '400px' }}>
                     <thead><tr><th>Place of Supply</th><th style={{ textAlign: 'right' }}>Taxable Value</th><th style={{ textAlign: 'right' }}>IGST</th></tr></thead>
@@ -1908,7 +1897,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
           {/* Table 4 — ITC */}
           <div className="glass-panel mb-4">
-            <div className="table-header"><h3>Table 4 — Eligible ITC (from Expenses & Purchases)<HelpButton title="Table 4 — Eligible ITC" doc="gst-returns#table-4-itc" size={16} /></h3></div>
+            <div className="table-header"><h3>Table 4 — Eligible ITC (from Expenses & Purchases)</h3></div>
             <div className="table-scroll">
               <table className="data-table" style={{ minWidth: '500px' }}>
                 <thead><tr><th>Details</th><th style={{ textAlign: 'right' }}>IGST</th><th style={{ textAlign: 'right' }}>CGST</th><th style={{ textAlign: 'right' }}>SGST</th></tr></thead>
@@ -1936,7 +1925,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
           {/* Table 6 — Tax Payment */}
           <div className="glass-panel mb-4">
-            <div className="table-header"><h3>Table 6 — Tax Payment Summary<HelpButton title="Table 6 — Tax Payment" doc="gst-returns#table-6-payment" size={16} /></h3></div>
+            <div className="table-header"><h3>Table 6 — Tax Payment Summary</h3></div>
             <div className="table-scroll">
               <table className="data-table" style={{ minWidth: '600px' }}>
                 <thead><tr><th>Description</th><th style={{ textAlign: 'right' }}>IGST</th><th style={{ textAlign: 'right' }}>CGST</th><th style={{ textAlign: 'right' }}>SGST</th><th style={{ textAlign: 'right' }}>Total</th></tr></thead>
@@ -1975,7 +1964,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
           {/* Net Payable */}
           <div className="glass-panel" style={{ padding: '1rem 1.25rem', textAlign: 'center' }}>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 0.25rem' }}>Net GST Payable<HelpButton title="Net GST Payable" doc="gst-returns#net-payable" size={16} /></p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 0.25rem' }}>Net GST Payable</p>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)', margin: 0 }}>
               {formatCurrency(netPayable)}
             </h2>
@@ -2020,10 +2009,10 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
         // Use the global .status-pill utility — color flows via the --pill-color CSS var,
         // background is auto-derived with a 14% mix so dark/light look identical.
         const STATUS_BADGES = {
-          matched:         { label: '✓ Matched',         color: 'var(--success)' },
-          amount_mismatch: { label: '⚠ Amount mismatch', color: '#d97706' },
-          book_only:       { label: '⚠ Books only',      color: 'var(--danger)' },
-          twob_only:       { label: '⚠ 2B only',         color: 'var(--purple)' },
+          matched:         { label: 'Matched',         color: 'var(--success)' },
+          amount_mismatch: { label: 'Amount mismatch', color: '#d97706' },
+          book_only:       { label: 'Books only',      color: 'var(--danger)' },
+          twob_only:       { label: '2B only',         color: 'var(--purple)' },
         };
 
         return (
@@ -2054,7 +2043,6 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                   </button>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
                     Imported for {gstr2bData.gstin || '?'} · period {gstr2bData.rtnprd || gstr2bData.fp || '?'}
-                    <HelpButton title="Reading the GSTR-2B results" doc="gst-returns#gstr-2b-results" size={16} />
                   </span>
                 </>
               )}
@@ -2066,7 +2054,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                 <p style={{ margin: 0, fontSize: '0.9rem' }}>Import your GSTR-2B JSON to reconcile against your purchase records.</p>
                 {purchases.length === 0 && (
                   <p style={{ margin: '0.5rem 0 0', fontSize: '0.78rem', color: '#d97706' }}>
-                    ⚠ You have no purchase bills recorded yet. Add some in the Purchases view first, otherwise everything will show as "2B only".
+                    You have no purchase bills recorded yet. Add some in the Purchases view first, otherwise everything will show as "2B only".
                   </p>
                 )}
               </div>
@@ -2076,13 +2064,13 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
               <>
                 {/* Summary stats */}
                 <div className="glass-panel" style={{ padding: '0.85rem 1rem', marginBottom: '0.75rem' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))', gap: '0.75rem' }}>
                     {[
                       { k: 'all', label: 'Total entries', tip: 'Show every entry', count: stats.total, color: 'var(--text-primary)' },
-                      { k: 'matched', label: '✓ Matched', tip: 'Show only bills that match 2B', count: stats.matched, color: '#059669' },
-                      { k: 'amount_mismatch', label: '⚠ Amount mismatch', tip: 'Show only bills whose amount differs from 2B', count: stats.amount_mismatch, color: '#d97706' },
-                      { k: 'book_only', label: '⚠ Books only', tip: 'Show only bills in your books but missing from 2B', count: stats.book_only, color: '#dc2626' },
-                      { k: 'twob_only', label: '⚠ 2B only', tip: 'Show only 2B entries with no purchase bill in your books', count: stats.twob_only, color: '#7c3aed' },
+                      { k: 'matched', label: 'Matched', tip: 'Show only bills that match 2B', count: stats.matched, color: '#059669' },
+                      { k: 'amount_mismatch', label: 'Amount mismatch', tip: 'Show only bills whose amount differs from 2B', count: stats.amount_mismatch, color: '#d97706' },
+                      { k: 'book_only', label: 'Books only', tip: 'Show only bills in your books but missing from 2B', count: stats.book_only, color: '#dc2626' },
+                      { k: 'twob_only', label: '2B only', tip: 'Show only 2B entries with no purchase bill in your books', count: stats.twob_only, color: '#7c3aed' },
                     ].map(s => (
                       <button key={s.k}
                         onClick={() => setGstr2bFilter(s.k)} title={s.tip}
@@ -2101,7 +2089,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                   </p>
                 )}
                 {/* Table */}
-                <div className="glass-panel" style={{ padding: 0, overflowX: 'auto' }}>
+                <div className="glass-panel table-scroll" tabIndex={0} role="region" aria-label="GSTR-2B reconciliation" style={{ padding: 0 }}>
                   <table className="data-table" style={{ width: '100%', minWidth: '900px' }}>
                     <thead>
                       <tr>
@@ -2145,7 +2133,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                             <td style={{ textAlign: 'right', color: Math.abs(diff) > 1 ? '#dc2626' : 'var(--text-muted)', fontWeight: Math.abs(diff) > 1 ? 600 : 400 }}>
                               {diff !== 0 ? (diff > 0 ? '+' : '') + formatCurrency(diff) : '—'}
                             </td>
-                            <td style={{ fontSize: '0.78rem', color: r.itcAvailable ? '#059669' : '#94a3b8' }}>{r.itcAvailable ? '✓' : '✗'}</td>
+                            <td style={{ fontSize: '0.78rem', color: r.itcAvailable ? '#059669' : '#94a3b8' }}>{r.itcAvailable ? 'Eligible' : 'No'}</td>
                           </tr>
                         );
                       })}
@@ -2253,7 +2241,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             <div className="glass-panel" style={{ padding: '0.85rem 1rem', marginBottom: '0.75rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>TDS Receivable (deducted by clients)<HelpButton title="TDS Receivable" doc="gst-returns#tds-receivable" size={16} /></h3>
+                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>TDS Receivable (deducted by clients)</h3>
                   <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     Total TDS your clients should have deducted. You can claim this as credit against your own income tax.
                   </p>
@@ -2262,7 +2250,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                   <Download size={13} /> Export TDS CSV
                 </button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.5rem', marginBottom: '0.6rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: '0.5rem', marginBottom: '0.6rem' }}>
                 <div className="glass-panel" style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-secondary)' }}>
                   <p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Invoices with TDS</p>
                   <strong style={{ fontSize: '1rem' }}>{tdsRows.length}</strong>
@@ -2277,7 +2265,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                 </div>
               </div>
               {Object.values(tdsBySection).length > 0 ? (
-                <div style={{ overflowX: 'auto' }}>
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="TDS receivable summary">
                   <table className="data-table" style={{ width: '100%', fontSize: '0.78rem' }}>
                     <thead>
                       <tr><th>Quarter</th><th>Section</th><th>Invoices</th><th style={{ textAlign: 'right' }}>Taxable</th><th style={{ textAlign: 'right' }}>TDS</th></tr>
@@ -2306,7 +2294,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
             <div className="glass-panel" style={{ padding: '0.85rem 1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>TCS Collected (from clients)<HelpButton title="TCS Collected" doc="gst-returns#tcs-collected" size={16} /></h3>
+                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>TCS Collected (from clients)</h3>
                   <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     TCS you collected from buyers. Must be deposited to the Income Tax Department and reported in Form 27EQ quarterly.
                   </p>
@@ -2315,7 +2303,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                   <Download size={13} /> Export TCS CSV
                 </button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.5rem', marginBottom: '0.6rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: '0.5rem', marginBottom: '0.6rem' }}>
                 <div className="glass-panel" style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-secondary)' }}>
                   <p className="stat-label" style={{ margin: 0, fontSize: '0.7rem' }}>Invoices with TCS</p>
                   <strong style={{ fontSize: '1rem' }}>{tcsRows.length}</strong>
@@ -2330,7 +2318,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                 </div>
               </div>
               {Object.values(tcsBySection).length > 0 ? (
-                <div style={{ overflowX: 'auto' }}>
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="TCS collected summary">
                   <table className="data-table" style={{ width: '100%', fontSize: '0.78rem' }}>
                     <thead>
                       <tr><th>Quarter</th><th>Section</th><th>Invoices</th><th style={{ textAlign: 'right' }}>Taxable</th><th style={{ textAlign: 'right' }}>TCS</th></tr>
@@ -2387,9 +2375,9 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                   <>
                     <StepList steps={GSTR1_STEPS} title="GSTR-1 — Sales Return (File This First)" doc="gst-returns#guide-gstr1-steps" />
 
-                    <div className="glass-panel p-4 mb-4" style={{ background: '#f0fdf4' }}>
-                      <h4 style={{ color: '#059669', marginBottom: '0.5rem', fontSize: '0.9rem' }}>GSTR-1 Pro Tips<HelpButton title="Pro Tips" doc="gst-returns#guide-pro-tips" size={16} /></h4>
-                      <ul style={{ fontSize: '0.82rem', color: '#047857', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
+                    <div className="glass-panel p-4 mb-4" style={{ background: 'var(--info-bg)', borderColor: 'var(--info-border)' }}>
+                      <h4 style={{ color: 'var(--success)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>GSTR-1 Pro Tips</h4>
+                      <ul style={{ fontSize: '0.82rem', color: 'var(--info-text)', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
                         <li><strong>Fastest method:</strong> Export GSTR-1 JSON from the GSTR-1 tab above → Go to GST portal → GSTR-1 → Prepare Offline → Download Offline Tool → Import JSON → Upload. Saves 90% of time.</li>
                         <li>If turnover {'<'} ₹5 Cr, opt for QRMP scheme — file quarterly instead of monthly. Apply via Services → User Services → Opt-in for QRMP.</li>
                         <li>Amendments to previous period invoices: Use Table 9A (not 4A). You can amend within the September return of the following FY.</li>
@@ -2400,9 +2388,9 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
 
                     <StepList steps={GSTR3B_STEPS} title="GSTR-3B — Summary Return + Tax Payment (File After GSTR-1)" doc="gst-returns#guide-gstr3b-steps" />
 
-                    <div className="glass-panel p-4 mb-4" style={{ background: '#eff6ff' }}>
-                      <h4 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>GSTR-3B Pro Tips<HelpButton title="Pro Tips" doc="gst-returns#guide-pro-tips" size={16} /></h4>
-                      <ul style={{ fontSize: '0.82rem', color: '#1e40af', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
+                    <div className="glass-panel p-4 mb-4" style={{ background: 'var(--primary-light)', borderColor: 'rgba(var(--primary-rgb), 0.3)' }}>
+                      <h4 style={{ color: 'var(--primary)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>GSTR-3B Pro Tips</h4>
+                      <ul style={{ fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
                         <li><strong>From July 2025:</strong> Table 3 auto-populates from GSTR-1 — just VERIFY, don't re-enter values.</li>
                         <li><strong>ITC matching:</strong> Always check GSTR-2B statement BEFORE claiming ITC. Go to Returns → GSTR-2B → Download. Only claim ITC that appears in GSTR-2B.</li>
                         <li><strong>ITC utilization order (Section 49):</strong> IGST credit first (against IGST → CGST → SGST), then CGST (against CGST → IGST), then SGST (against SGST → IGST).</li>
@@ -2417,15 +2405,15 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                 {guideTab === 'nil' && (
                   <>
                     <div className="glass-panel p-4 mb-4" style={{ borderLeft: '4px solid #f59e0b', background: 'var(--warn-bg)', color: 'var(--warn-text)' }}>
-                      <h4 style={{ color: '#92400e', marginBottom: '0.5rem', fontSize: '0.9rem' }}>When to File NIL Return<HelpButton title="NIL returns" doc="gst-returns#nil-return" size={16} /></h4>
-                      <ul style={{ fontSize: '0.85rem', color: '#a16207', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
+                      <h4 style={{ color: 'var(--warn-text)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>When to File NIL Return</h4>
+                      <ul style={{ fontSize: '0.85rem', color: 'var(--warn-text)', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
                         <li>You had <strong>ZERO outward supplies</strong> (no sales/services) during the period</li>
                         <li>You have <strong>NO input tax credit</strong> to claim</li>
                         <li>You have <strong>NO tax liability</strong> (including reverse charge)</li>
                         <li>You have <strong>NO inward supplies</strong> liable to reverse charge</li>
                         <li>If ANY of the above has a value, you MUST file a regular return — not NIL</li>
                       </ul>
-                      <p style={{ fontSize: '0.85rem', color: '#92400e', marginTop: '0.5rem', fontWeight: 600 }}>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--warn-text)', marginTop: '0.5rem', fontWeight: 600 }}>
                         MANDATORY: You must file NIL returns every month/quarter even with zero activity. Non-filing for 6 continuous months can result in suo-motu GSTIN cancellation under Section 29(2)(c).
                       </p>
                     </div>
@@ -2433,9 +2421,9 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                     <StepList steps={NIL_GSTR1_STEPS} title="NIL GSTR-1 — File First (Even with Zero Sales)" doc="gst-returns#nil-return" />
                     <StepList steps={NIL_GSTR3B_STEPS} title="NIL GSTR-3B — File After NIL GSTR-1" doc="gst-returns#nil-return" />
 
-                    <div className="glass-panel p-4" style={{ background: '#f0fdf4' }}>
-                      <h4 style={{ color: '#059669', marginBottom: '0.5rem', fontSize: '0.9rem' }}>NIL Return Quick Summary<HelpButton title="NIL returns" doc="gst-returns#nil-return" size={16} /></h4>
-                      <ul style={{ fontSize: '0.82rem', color: '#047857', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
+                    <div className="glass-panel p-4" style={{ background: 'var(--info-bg)', borderColor: 'var(--info-border)' }}>
+                      <h4 style={{ color: 'var(--success)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>NIL Return Quick Summary</h4>
+                      <ul style={{ fontSize: '0.82rem', color: 'var(--info-text)', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
                         <li>NIL GSTR-1 and NIL GSTR-3B are <strong>separate returns</strong> — file both</li>
                         <li>NIL filing takes 2-3 minutes per return — just login, verify zeros, submit, file</li>
                         <li>Late fee for NIL: ₹20/day (₹10 CGST + ₹10 SGST), capped at ₹500 per return</li>
@@ -2450,7 +2438,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                 {guideTab === 'errors' && (
                   <>
                     <div className="glass-panel mb-4">
-                      <div className="table-header"><h3>Common GST Portal Errors & How to Fix Them<HelpButton title="Common GST Portal Errors" doc="gst-returns#guide-errors" size={16} /></h3></div>
+                      <div className="table-header"><h3>Common GST Portal Errors & How to Fix Them</h3></div>
                       <div style={{ padding: '1rem 1.25rem' }}>
                         {[
                           { error: '"Invalid GSTIN" when adding B2B invoice', fix: 'Verify the client GSTIN on the portal: Services → User Services → Search Taxpayer. The GSTIN must be active. Cancelled/surrendered GSTINs are rejected. Also check for typos — GSTIN is 15 characters: 2 digits (state) + 10 chars (PAN) + 1 entity code + 1 check digit.' },
@@ -2473,8 +2461,8 @@ export default function GSTReturns({ onOpenPurchases, onOpenInvoice, onOpenProdu
                       </div>
                     </div>
 
-                    <div className="glass-panel p-4" style={{ background: '#f8fafc' }}>
-                      <h4 style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>Key GST Rules to Remember<HelpButton title="Key GST Rules" doc="gst-returns#guide-rules" size={16} /></h4>
+                    <div className="glass-panel p-4" style={{ background: 'var(--bg-secondary)' }}>
+                      <h4 style={{ marginBottom: '0.5rem', fontSize: '0.9rem' }}>Key GST Rules to Remember</h4>
                       <ul style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.8, paddingLeft: '1.25rem' }}>
                         <li><strong>Section 16(4):</strong> ITC for any invoice must be claimed by the due date of September return of the following FY, or the date of filing annual return — whichever is earlier.</li>
                         <li><strong>Section 34:</strong> Credit notes must be issued before September 30 following the end of FY of the original invoice or annual return filing — whichever is earlier.</li>

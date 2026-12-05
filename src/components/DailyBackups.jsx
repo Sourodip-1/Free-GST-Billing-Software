@@ -9,7 +9,6 @@ import { getBackupsList, restoreBackup, triggerBackup, deleteBackup, getBackupFo
 import { toast } from './Toast';
 import { record as recordHappyMoment } from '../utils/happyMoments';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 
 export default function DailyBackups({ onOpenTrash }) {
   const [backups, setBackups] = useState([]);
@@ -88,7 +87,7 @@ export default function DailyBackups({ onOpenTrash }) {
     <div className="settings-row">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h4 className="settings-row-title">Daily automatic backups <HelpButton title="Daily automatic backups" doc="backup#automatic-backups" size={16} style={{ marginLeft: 6 }} /></h4>
+          <h4 className="settings-row-title">Daily automatic backups</h4>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
             A copy of all your data every day, kept for 30 days. Make one now, or restore a day.
           </p>
@@ -110,9 +109,9 @@ export default function DailyBackups({ onOpenTrash }) {
 
       {/* v1.10.80 (#99) - requested: backups only on C: are lost when Windows fails. */}
       <div style={{ padding: '0.85rem', background: 'var(--bg-secondary)', borderRadius: 8, marginTop: '0.75rem' }}>
-        <label className="form-label" htmlFor="backup-folder">Also keep a copy of every daily backup in this folder <HelpButton title="Backup copy in another folder" doc="backup#backup-copy" size={16} style={{ marginLeft: 6 }} /></label>
+        <label className="form-label" htmlFor="backup-folder">Also keep a copy of every daily backup in this folder</label>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <input id="backup-folder" type="text" className="form-input" style={{ flex: 1, minWidth: 220 }}
+          <input id="backup-folder" type="text" className="form-input" style={{ flex: 1, minWidth: 'min(220px, 100%)' }}
             placeholder={'e.g. D:\\FreeGSTBill or E:\\ (a second drive or USB disk)'}
             value={folderInput} onChange={(e) => setFolderInput(e.target.value)} />
           <button title="Copy every daily backup to this folder too" type="button" className="btn btn-primary" disabled={folderBusy || folderInput.trim() === (backupFolder.path || '')}
@@ -131,7 +130,7 @@ export default function DailyBackups({ onOpenTrash }) {
 
       {/* Backups list */}
       <div style={{ padding: '0.85rem', background: 'var(--bg-secondary)', borderRadius: 8, marginTop: '0.75rem' }}>
-        <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem' }}>📅 Daily backups ({backups.length}) <HelpButton title="Daily backups" doc="backup#restore-daily-backup" size={16} style={{ marginLeft: 6 }} /></h4>
+        <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem' }}>Daily backups ({backups.length})</h4>
         {loading && backups.length === 0 && <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Loading…</p>}
         {!loading && backups.length === 0 && <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>No backups yet — the first will be created at midnight or click "Backup now" above.</p>}
         <div style={{ maxHeight: 260, overflowY: 'auto' }}>

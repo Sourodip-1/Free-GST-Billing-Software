@@ -11,7 +11,6 @@ import { toastUndo } from './undoToast';
 import BulkBar, { useTicks, bulkBtn, TickAllTh, TickTd } from './BulkBar';
 import ComboInput from './ComboInput';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import AccountPicker from './AccountPicker';
 import PageHeader from './PageHeader';
 import TableExport from './TableExport';
@@ -465,7 +464,7 @@ export default function ExpenseTracker() {
       {showForm && (
         <div className="modal-overlay" onClick={closeForm}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '620px' }}>
-            <h3 className="section-title">{editingId ? 'Edit Expense' : 'Add Expense'} <HelpButton title="Adding an expense" doc="expenses#add-expense" size={16} /></h3>
+            <h3 className="section-title">{editingId ? 'Edit Expense' : 'Add Expense'}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Date *</label>
@@ -477,7 +476,7 @@ export default function ExpenseTracker() {
                   {CATEGORY_NAMES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Description *</label>
                 <input type="text" className="form-input" value={form.description}
                   onChange={e => updateField('description', e.target.value)} placeholder="e.g. AWS Hosting - March" />
@@ -540,7 +539,7 @@ export default function ExpenseTracker() {
                     onChange={(id, name) => setForm(prev => ({ ...prev, costCentre: id, costCentreName: name }))} />
                 </div>
               )}
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={!!form.interstate}
                     onChange={e => updateField('interstate', e.target.checked)}
@@ -553,7 +552,7 @@ export default function ExpenseTracker() {
                   </span>
                 </label>
               </div>
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Note (optional)</label>
                 <input type="text" className="form-input" value={form.note}
                   onChange={e => updateField('note', e.target.value)} placeholder="Any additional note..." />
@@ -570,7 +569,7 @@ export default function ExpenseTracker() {
       {/* Expense Table */}
       <div className="glass-panel">
         <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-          <h3>Expense Records <HelpButton title="Expense Records" doc="expenses#expense-list" size={16} /></h3>
+          <h3>Expense Records</h3>
           <TableExport title="Expense statement" filename={`Expenses-${statementPeriod}`} landscape
             subtitle={[ownerProfile?.businessName, statementPeriod].filter(Boolean).join(', ')}
             headers={STATEMENT_HEADERS}

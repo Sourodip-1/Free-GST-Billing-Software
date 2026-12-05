@@ -10,13 +10,12 @@ import { normaliseLutArn, isLikelyLutArn, lutFyOptions, fyOf } from '../utils/lu
 // `new Image()` inside handleImageUpload was trying to construct a
 // React icon. Aliased to `ImageIcon` so `new Image()` resolves to
 // the browser primitive again.
-import { Save, Upload, Download, Plus, Trash2, Edit3, Image as ImageIcon, PenTool, Cloud, CloudOff, Building2, Lock, Search } from 'lucide-react';
+import { Save, Upload, Download, Plus, Trash2, Edit3, Image as ImageIcon, PenTool, Cloud, CloudOff, Building2, Lock, Search, Bell, Check, ArrowUp, ArrowDown, Link2, Smartphone } from 'lucide-react';
 import { initGoogleDrive, isConnected, disconnect } from '../services/googleDrive';
 import { toast } from './Toast';
 import { record as recordHappyMoment } from '../utils/happyMoments';
 import { confirmAction, promptAction } from './ConfirmModal';
 import PrintSettings from './PrintSettings';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import BooksLockSettings from './BooksLockSettings';
 import AppLockSettings from './AppLockSettings';
@@ -900,7 +899,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
           zIndex: 30,
           padding: '0.45rem 0.55rem',
           marginBottom: '1.25rem',
-          borderRadius: 12,
+          borderRadius: 8,
           border: '1px solid var(--border)',
           background: 'var(--bg-secondary)', // solid: content must not show through
           boxShadow: '0 4px 20px rgba(15, 23, 42, 0.08)',
@@ -946,27 +945,24 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                   fontSize: '0.76rem',
                   fontWeight: active ? 700 : 600,
                   padding: '0.38rem 0.8rem',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   background: active
-                    ? 'linear-gradient(135deg, var(--primary), var(--primary-darker))'
+                    ? 'var(--primary)'
                     : 'var(--bg-secondary)',
                   color: active ? '#fff' : 'var(--text)',
                   textDecoration: 'none',
-                  border: active ? '1px solid transparent' : '1px solid var(--border)',
+                  border: active ? '1px solid var(--primary)' : '1px solid var(--border)',
                   transition: 'all 0.18s ease',
                   whiteSpace: 'nowrap',
-                  boxShadow: active ? '0 4px 12px rgba(var(--primary-rgb), 0.4)' : 'none',
                 }}
                 onMouseEnter={(e) => {
                   if (!active) {
                     e.currentTarget.style.background = 'var(--primary-light, rgba(30,64,175,0.08))';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!active) {
                     e.currentTarget.style.background = 'var(--bg-secondary)';
-                    e.currentTarget.style.transform = 'translateY(0)';
                   }
                 }}>
                 {label}
@@ -1001,17 +997,16 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.9rem', marginBottom: '0.9rem' }}>
           <div style={{
             width: 40, height: 40, flexShrink: 0,
-            borderRadius: 10,
-            background: 'rgba(245, 158, 11, 0.18)',
+            borderRadius: 8,
+            background: 'rgba(245, 158, 11, 0.14)',
             color: '#d97706',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.15rem',
-          }}>🔔</div>
+          }}><Bell size={18} aria-hidden="true" /></div>
           <div>
-            <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Low-stock alerts <HelpButton title="Low-stock alerts" doc="settings#stock" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Low-stock alerts</h3>
             <p className="save-note">Click Save on this card, or Save all changes at the bottom.</p>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
-              Powers the 🔔 sidebar badge and the Dashboard low-stock list. The Inventory page colour-codes products against this threshold too.
+              Powers the notification bell badge and the Dashboard low-stock list. The Inventory page colour-codes products against this threshold too.
             </p>
           </div>
         </div>
@@ -1060,17 +1055,16 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                     title={p.hint}
                     style={{
                       padding: '0.45rem 0.85rem',
-                      borderRadius: 999,
+                      borderRadius: 6,
                       background: active
-                        ? 'linear-gradient(135deg, var(--primary), var(--primary-darker))'
+                        ? 'var(--primary)'
                         : 'var(--bg-secondary)',
                       color: active ? '#fff' : 'var(--text)',
-                      border: active ? '1px solid transparent' : '1px solid var(--border)',
+                      border: active ? '1px solid var(--primary)' : '1px solid var(--border)',
                       fontSize: '0.85rem', fontWeight: 700,
                       cursor: 'pointer',
                       transition: 'all 0.15s',
                       minWidth: 44,
-                      boxShadow: active ? '0 4px 10px rgba(var(--primary-rgb), 0.35)' : 'none',
                     }}>
                     {p.label}
                     <span style={{ display: 'block', fontSize: '0.6rem', fontWeight: 500, opacity: 0.85, marginTop: 1 }}>{p.hint}</span>
@@ -1122,16 +1116,16 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
            backups, a backup ZIP (AppSettings.jsx), and export / import of the
            parts you choose. Every button and safety step is as it was. */}
       <div id="section-backups" className="glass-panel p-6 mb-6" style={{ order: 8 }}>
-        <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Backups <HelpButton title="Backups" doc="backup#automatic-backups" size={16} style={{ marginLeft: 6 }} /></h3>
+        <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Backups</h3>
         <p className="save-note">Nothing to save: each button works when you click it. The backup folder has its own Save folder button.</p>
         <DailyBackups onOpenTrash={onOpenTrash} />
         {/* v1.10.86 - the Control Panel's Backup / Restore / folders. */}
         <BackupFiles status={appStatus} />
         <div id="section-data" className="settings-row">
-          <h4 className="settings-row-title">Choose what to export or import <HelpButton title="Choose what to export or import" doc="backup#export-import" size={16} style={{ marginLeft: 6 }} /></h4>
+          <h4 className="settings-row-title">Choose what to export or import</h4>
           {/* Privacy notice — uses the global .notice .notice-info utility so dark/light look identical to every other info card. */}
           <div className="notice notice-info" style={{ marginBottom: '1rem' }}>
-            <span className="notice-icon">🔒</span>
+            <span className="notice-icon"><Lock size={16} aria-hidden="true" /></span>
             <div>
               <strong>Your data is on this computer only.</strong> Nothing is uploaded to
               us, our servers, or any third party — not invoices, not clients, not
@@ -1185,7 +1179,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
       {/* ---- Business Profile ---- */}
       <form id="section-company" onSubmit={handleSave} className="glass-panel p-6 mb-6" ref={companyFormRef} style={{ order: 1 }}>
         <fieldset disabled={!profileLoaded} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Business details <HelpButton title="Business details" doc="settings#company-details" size={16} style={{ marginLeft: 6 }} /></h3>
+        <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Business details</h3>
         <p className="save-note">Click Save business details, or Save all changes at the bottom. Region and payment accounts save as you change them.</p>
         {(() => {
           const cc = getCountryConfig(profile.country);
@@ -1208,11 +1202,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               {/* v1.10.88 - Region (was its own card on Print & PDF), next to the
                   country list it filters. Saves at once, as before. */}
               <div id="section-region" className="form-group">
-                <label className="form-label" htmlFor="region-mode">Region <HelpButton title="Region" doc="settings#region" size={14} /></label>
+                <label className="form-label" htmlFor="region-mode">Region</label>
                 <select id="region-mode" className="form-input" value={regionMode} onChange={(e) => handleRegionChange(e.target.value)}>
-                  <option value="india">🇮🇳 India only: GST, GSTR-1/3B, E-Way Bill, UPI QR</option>
-                  <option value="international">🌍 International: VAT and other taxes, many currencies</option>
-                  <option value="both">🌐 Both / Auto: all countries, pick per invoice</option>
+                  <option value="india">India only: GST, GSTR-1/3B, E-Way Bill, UPI QR</option>
+                  <option value="international">International: VAT and other taxes, many currencies</option>
+                  <option value="both">Both / Auto: all countries, pick per invoice</option>
                 </select>
                 <small className="field-hint" style={{ display: 'block' }}>Which countries and features the app shows. Saves as soon as you pick it; your data does not change.</small>
               </div>
@@ -1256,7 +1250,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                   }}
                   onBlur={handleTaxIdBlur}
                   placeholder={cc.taxIdPlaceholder} maxLength={20} />
-                {taxIdWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>⚠ {taxIdWarning}</small>}
+                {taxIdWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>{taxIdWarning}</small>}
               </div>
               {/* v1.10.88 - next to the GSTIN (a full GSTIN fills it in); was under Payment Accounts. */}
               {(profile.country || 'India') === 'India' && (
@@ -1276,7 +1270,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               {/* #241 - a godown the goods leave from, for e-way bills (Dispatch From). */}
               {(profile.country || 'India') === 'India' && (
                 <div id="godown" className="form-group full-width" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1rem', borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <label className="form-label" style={{ marginBottom: 6 }}>E-way bill dispatch address <HelpButton title="E-way bill dispatch address" doc="invoices#eway-bill" size={16} style={{ marginLeft: 6 }} /></label>
+                  <label className="form-label" style={{ marginBottom: 6 }}>E-way bill dispatch address</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 8 }}
                     title="Tick when goods leave from a godown and not from the address above. E-way bills then show the godown as Dispatch From.">
                     <input type="checkbox" id="use-warehouse" name="useWarehouse"
@@ -1290,7 +1284,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                     The e-way bill file shows this business and GSTIN as Bill From, and the godown as Dispatch From. You can still pick Office for one bill beside the E-Way Bill button.
                   </p>
                   {profile.useWarehouse && (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.6rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: '0.6rem' }}>
                       <div style={{ gridColumn: '1 / -1' }}>
                         <label className="form-label" htmlFor="warehouse-address" style={{ fontSize: '0.72rem' }}>Godown address</label>
                         <textarea id="warehouse-address" rows="2" name="warehouseAddress" className="form-input" value={profile.warehouseAddress || ''} onChange={handleChange}
@@ -1324,7 +1318,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                   the portal no longer wants them). India-only. */}
               {(profile.country || 'India') === 'India' && (
                 <div className="form-group full-width" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1rem', borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <label className="form-label" style={{ marginBottom: 6 }}>GSTR filing details (used only for GSTR-1 / GSTR-3B JSON export) <HelpButton title="GSTR filing details" doc="settings#gstr-details" size={16} style={{ marginLeft: 6 }} /></label>
+                  <label className="form-label" style={{ marginBottom: 6 }}>GSTR filing details (used only for GSTR-1 / GSTR-3B JSON export)</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 8 }}>
                     <input type="checkbox" id="aato-above-5cr" name="aatoAbove5Cr"
                       checked={!!profile.aatoAbove5Cr}
@@ -1350,14 +1344,14 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                       gone: those fields were only for 2017-18 returns. */}
                   {/* v1.10.86 (#209) - the Flipkart import puts this on each
                       invoice it makes (E-commerce operator GSTIN, Table 14). */}
-                  <label className="form-label" htmlFor="flipkart-gstin" style={{ fontSize: '0.72rem' }}>Flipkart's GSTIN (for GSTR-1 Table 14) <HelpButton title="Flipkart's GSTIN" doc="gst-returns#table-14" size={14} /></label>
+                  <label className="form-label" htmlFor="flipkart-gstin" style={{ fontSize: '0.72rem' }}>Flipkart's GSTIN (for GSTR-1 Table 14)</label>
                   <input id="flipkart-gstin" type="text" className="form-input" maxLength={15} style={{ maxWidth: 260, ...(profile.flipkartGstin && !decodeGstin(profile.flipkartGstin)?.checksumOk ? { borderColor: '#f59e0b' } : {}) }}
                     value={profile.flipkartGstin || ''}
                     onChange={(e) => setProfile(p => ({ ...p, flipkartGstin: e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '') }))}
                     placeholder="From your Flipkart seller panel" />
                   <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '0.3rem 0 0' }}>
                     Only if you sell on Flipkart. Type the GSTIN shown in your Flipkart seller panel or TCS certificate for your state.
-                    {profile.flipkartGstin && !decodeGstin(profile.flipkartGstin)?.checksumOk && <span style={{ color: '#d97706' }}> ⚠ This is not a valid GSTIN. Check for a typo.</span>}
+                    {profile.flipkartGstin && !decodeGstin(profile.flipkartGstin)?.checksumOk && <span style={{ color: '#d97706' }}> This is not a valid GSTIN. Check for a typo.</span>}
                   </p>
                 </div>
               )}
@@ -1365,11 +1359,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                   one per financial year, per business. */}
               {(profile.country || 'India') === 'India' && (
                 <div id="lut" className="form-group full-width" style={{ background: 'var(--bg-secondary)', padding: '0.85rem 1rem', borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <label className="form-label" style={{ marginBottom: 6 }}>LUT for exports and SEZ supplies <HelpButton title="LUT for exports" doc="settings#lut" size={16} style={{ marginLeft: 6 }} /></label>
+                  <label className="form-label" style={{ marginBottom: 6 }}>LUT for exports and SEZ supplies</label>
                   <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
                     With a Letter of Undertaking (filed free on the GST portal, Form GST RFD-11, once per financial year) you bill exports and SEZ supplies without IGST. Invoices dated in the year below tick “under LUT” by themselves and print its ARN.
                   </p>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.6rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: '0.6rem' }}>
                     <div>
                       <label className="form-label" htmlFor="lut-arn" style={{ fontSize: '0.72rem' }}>LUT ARN (acknowledgement number)</label>
                       <input id="lut-arn" type="text" name="lutArn" className="form-input" maxLength={20}
@@ -1377,7 +1371,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                         onChange={(e) => setProfile(p => ({ ...p, lutArn: normaliseLutArn(e.target.value) }))}
                         placeholder="e.g. AD290426123456X" style={profile.lutArn && !isLikelyLutArn(profile.lutArn) ? { borderColor: '#f59e0b' } : undefined} />
                       {profile.lutArn && !isLikelyLutArn(profile.lutArn) && (
-                        <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>⚠ An ARN is usually 15 letters and digits, starting with AD. Check it against the portal's acknowledgement.</small>
+                        <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>An ARN is usually 15 letters and digits, starting with AD. Check it against the portal's acknowledgement.</small>
                       )}
                     </div>
                     <div>
@@ -1415,11 +1409,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '0.5rem', marginTop: '2rem' }}>
                 <div>
-                  <h3 className="section-title" style={{ margin: 0 }}>Payment Accounts <HelpButton title="Payment Accounts" doc="settings#payment-accounts" size={16} style={{ marginLeft: 6 }} /></h3>
+                  <h3 className="section-title" style={{ margin: 0 }}>Payment Accounts</h3>
                   <p className="save-note">Saves as you change it.</p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0.15rem 0 0' }}>
                     More than one bank or UPI account for this business. Pick one per invoice under Customise invoice.
-                    The ⭐ default account is preselected on new invoices.
+                    The default account is preselected on new invoices.
                   </p>
                 </div>
                 <button title="Add a bank or UPI account to show on your invoices" type="button" className="btn btn-primary" onClick={openAddAccount}>
@@ -1430,12 +1424,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               {/* Migration banner — one-time prompt to lift the legacy flat fields into the new array. */}
               {hasLegacyFlat && (
                 <div className="notice notice-warn" style={{ marginTop: '0.85rem' }}>
-                  <span className="notice-icon">📋</span>
                   <div style={{ flex: 1 }}>
                     <strong>Your existing bank details are still on this profile.</strong> Click below to import them as the first Payment Account, then add more.
                     <div style={{ marginTop: '0.5rem' }}>
                       <button title="Copy the old bank details into a payment account" type="button" className="btn btn-secondary" onClick={importLegacyAsAccount} style={{ fontSize: '0.78rem', padding: '0.3rem 0.7rem' }}>
-                        Import &amp; continue →
+                        Import &amp; continue
                       </button>
                     </div>
                   </div>
@@ -1446,7 +1439,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               {accounts.length === 0 && !hasLegacyFlat && (
                 <div className="surface-card" style={{ marginTop: '0.85rem', textAlign: 'center', padding: '1.5rem' }}>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
-                    No payment accounts yet. Add the first one — it's auto-marked ⭐ Primary.
+                    No payment accounts yet. Add the first one — it&apos;s auto-marked Default.
                   </p>
                 </div>
               )}
@@ -1456,10 +1449,10 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                 <div style={{ marginTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {accounts.map((a, idx) => (
                     <div key={a.id} className="surface-card" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', opacity: a.isActive === false ? 0.55 : 1 }}>
-                      <div style={{ flex: 1, minWidth: '220px' }}>
+                      <div style={{ flex: 1, minWidth: 'min(220px, 100%)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                          {a.isDefault && <span title="Default account" style={{ fontSize: '0.95rem' }}>⭐</span>}
                           <strong style={{ fontSize: '0.92rem' }}>{a.label || a.bankName || 'Untitled account'}</strong>
+                          {a.isDefault && <span className="type-badge" style={{ fontSize: '0.68rem' }}>Default</span>}
                           {a.isActive === false && <span className="status-pill" style={{ '--pill-color': 'var(--text-muted)' }}>Inactive</span>}
                         </div>
                         <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem', lineHeight: 1.55 }}>
@@ -1469,18 +1462,18 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                           {a.swift && <span> · SWIFT {a.swift}</span>}
                           {a.iban && <span> · IBAN {a.iban}</span>}
                           {a.purposeCode && <span> · Purpose code {a.purposeCode}</span>}
-                          {a.paymentLink && <span> · 🔗 {a.paymentLink}</span>}
-                          {a.upiId && <span> · 📱 {a.upiId}</span>}
+                          {a.paymentLink && <span> · <Link2 size={12} style={{ verticalAlign: '-2px' }} /> {a.paymentLink}</span>}
+                          {a.upiId && <span> · <Smartphone size={12} style={{ verticalAlign: '-2px' }} /> {a.upiId}</span>}
                         </div>
                       </div>
-                      <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
                         {!a.isDefault && (
-                          <button type="button" className="icon-btn" onClick={() => markDefault(a)} title="Set as default">⭐</button>
+                          <button type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem' }} onClick={() => markDefault(a)} title="Set as default">Set default</button>
                         )}
-                        <button type="button" className="icon-btn" onClick={() => moveAccountIdx(idx, -1)} disabled={idx === 0} title="Move up">↑</button>
-                        <button type="button" className="icon-btn" onClick={() => moveAccountIdx(idx, 1)} disabled={idx === accounts.length - 1} title="Move down">↓</button>
-                        <button type="button" className="icon-btn" onClick={() => toggleAccountActive(a)} title={a.isActive === false ? 'Activate' : 'Deactivate'}>
-                          {a.isActive === false ? '✓' : '∅'}
+                        <button type="button" className="icon-btn" onClick={() => moveAccountIdx(idx, -1)} disabled={idx === 0} title="Move up" aria-label="Move up"><ArrowUp size={14} /></button>
+                        <button type="button" className="icon-btn" onClick={() => moveAccountIdx(idx, 1)} disabled={idx === accounts.length - 1} title="Move down" aria-label="Move down"><ArrowDown size={14} /></button>
+                        <button type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem' }} onClick={() => toggleAccountActive(a)} title={a.isActive === false ? 'Activate' : 'Deactivate'}>
+                          {a.isActive === false ? 'Activate' : 'Pause'}
                         </button>
                         <button type="button" className="icon-btn icon-btn-blue" onClick={() => openEditAccount(a)} title="Edit"><Edit3 size={15} /></button>
                         <button type="button" className="icon-btn icon-btn-red" onClick={() => removeAccount(a)} title="Delete"><Trash2 size={15} /></button>
@@ -1494,9 +1487,9 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               {editingAccount && (
                 <div className="modal-overlay" onClick={cancelAccount}>
                   <div className="modal-content" style={{ maxWidth: '560px' }} onClick={e => e.stopPropagation()}>
-                    <h3 className="section-title" style={{ marginTop: 0 }}>{getPaymentAccounts(profile).some(a => a.id === editingAccount.id) ? 'Edit account' : 'Add account'} <HelpButton title="Add or edit a payment account" doc="settings#add-account" size={16} style={{ marginLeft: 6 }} /></h3>
+                    <h3 className="section-title" style={{ marginTop: 0 }}>{getPaymentAccounts(profile).some(a => a.id === editingAccount.id) ? 'Edit account' : 'Add account'}</h3>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                         <label className="form-label">Label (shown in the dropdown)</label>
                         <input type="text" className="form-input" value={editingAccount.label}
                           onChange={e => setEditingAccount(a => ({ ...a, label: e.target.value }))}
@@ -1509,7 +1502,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                           proprietorships, HUFs, abbreviated Pvt Ltd
                           names). Both fields are optional and print on
                           the invoice PDF when filled. */}
-                      <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                         <label className="form-label">Account Holder Name <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: '0.72rem' }}>(name printed on the cheque / registered with the bank)</span></label>
                         <input type="text" className="form-input" value={editingAccount.accountHolderName || ''}
                           onChange={e => setEditingAccount(a => ({ ...a, accountHolderName: e.target.value }))}
@@ -1552,13 +1545,13 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                       </div>
                       {/* v1.10.83 - getting paid from abroad. */}
                       <div className="form-group">
-                        <label className="form-label">IBAN (optional) <HelpButton title="Getting paid from abroad" doc="settings#paid-from-abroad" size={14} /></label>
+                        <label className="form-label">IBAN (optional)</label>
                         <input type="text" className="form-input" value={editingAccount.iban || ''}
                           onChange={e => setEditingAccount(a => ({ ...a, iban: e.target.value.toUpperCase() }))}
                           placeholder="Only if a foreign bank gave you one" />
                       </div>
                       <div className="form-group">
-                        <label className="form-label">Purpose code for payments from abroad (optional) <HelpButton title="Purpose codes" doc="settings#paid-from-abroad" size={14} /></label>
+                        <label className="form-label">Purpose code for payments from abroad (optional)</label>
                         <ComboInput type="text" className="form-input" options={PURPOSE_CODE_OPTIONS} listLabel="Purpose codes" value={editingAccount.purposeCode || ''}
                           onChange={e => setEditingAccount(a => ({ ...a, purposeCode: e.target.value.toUpperCase().trim() }))}
                           placeholder="e.g. P0802 for software work" />
@@ -1571,7 +1564,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                           placeholder="PayPal, Wise or Payoneer link" />
                         <small style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>Printed on invoices in a foreign currency.</small>
                       </div>
-                      <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                         <label className="form-label">UPI ID (optional — drives the QR for this account)</label>
                         <input type="text" className="form-input"
                           style={accountUpiWarning ? { borderColor: '#f59e0b' } : undefined}
@@ -1582,20 +1575,20 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                             setAccountUpiWarning(v && !isValidUpiId(v) ? "Doesn't look like a UPI ID. Expected like merchant@hdfcbank or 9876543210@paytm." : '');
                           }}
                           placeholder="e.g. yourbusiness@hdfcbank" />
-                        {accountUpiWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>⚠ {accountUpiWarning}</small>}
+                        {accountUpiWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>{accountUpiWarning}</small>}
                       </div>
-                      <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                         <label className="form-label">Internal notes (not printed on the PDF)</label>
                         <textarea rows="2" className="form-input" value={editingAccount.notes}
                           onChange={e => setEditingAccount(a => ({ ...a, notes: e.target.value }))}
                           placeholder="e.g. Use for export clients only" />
                       </div>
-                      <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                      <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
                           <input type="checkbox" checked={!!editingAccount.isDefault}
                             onChange={e => setEditingAccount(a => ({ ...a, isDefault: e.target.checked }))}
                             style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
-                          <span><strong>⭐ Set as default account</strong> — preselected on every new invoice</span>
+                          <span><strong>Set as default account</strong> — preselected on every new invoice</span>
                         </label>
                       </div>
                     </div>
@@ -1613,7 +1606,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         })()}
 
         {/* Logo & Signature */}
-        <h3 className="section-title mt-8">Branding <HelpButton title="Branding: logo, signature and stamp" doc="settings#branding" size={16} style={{ marginLeft: 6 }} /></h3>
+        <h3 className="section-title mt-8">Branding</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="form-group">
             <label className="form-label">Business Logo</label>
@@ -1708,7 +1701,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
             {/* v1.10.83 (#117) - where the stamp goes relative to the signature. */}
             {profile.stamp && profile.signature && (
               <div style={{ marginTop: '0.75rem' }}>
-                <label className="form-label" htmlFor="sign-layout">Signature and stamp layout <HelpButton title="Signature and stamp layout" doc="settings#sign-layout" size={16} style={{ marginLeft: 6 }} /></label>
+                <label className="form-label" htmlFor="sign-layout">Signature and stamp layout</label>
                 <select id="sign-layout" className="form-input" value={profile.signLayout || 'side'}
                   onChange={(e) => setProfile(prev => ({ ...prev, signLayout: e.target.value }))}>
                   {SIGN_LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
@@ -1738,12 +1731,12 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
            switcher below. Prior placement forced users to scroll past
            9 sections to find the switcher. */}
       <div id="section-profiles" className="glass-panel p-6 mb-6" style={{ order: 2 }}>
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-4" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <h3 className="section-title" style={{ margin: 0 }}>Your businesses <HelpButton title="Your businesses" doc="settings#business-profiles" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title" style={{ margin: 0 }}>Your businesses</h3>
             <p className="save-note">Saves as you click.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
             <button title="Keep the business on screen in this list, then start an empty form for a new one" type="button" className="btn btn-secondary" onClick={handleAddNewProfile}>
               <Plus size={16} /> Add another business
             </button>
@@ -1765,7 +1758,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               const isActive = bp.businessName?.trim().toLowerCase() === profile.businessName?.trim().toLowerCase();
               return (
               <div key={bp.id} className="template-card" style={isActive ? { borderColor: 'var(--primary)', borderWidth: '2px' } : {}}>
-                <div className="template-card-header">
+                <div className="template-card-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
                     <strong>{bp.businessName}</strong>
                     {isActive && <span style={{ fontSize: '0.68rem', background: 'var(--primary)', color: '#fff', borderRadius: '4px', padding: '0.1rem 0.4rem', marginLeft: '0.5rem' }}>Active</span>}
@@ -1773,7 +1766,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
                       {bp.state}{bp.gstin ? ` | ${bp.gstin}` : ''}
                     </span>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
                     <button title={isActive ? 'This is the business you are using now' : `Switch to ${bp.businessName}`} className="btn btn-secondary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
                       onClick={() => handleLoadProfile(bp)} disabled={isActive}>
                       {isActive ? 'Current' : 'Switch'}
@@ -1799,14 +1792,14 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
 
       {/* ---- Cloud Backup ---- */}
       <div id="section-cloud" className="glass-panel p-6 mb-6" style={{ order: 9 }}>
-        <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Cloud Backup (Google Drive) <HelpButton title="Cloud Backup (Google Drive)" doc="settings#google-drive" size={16} style={{ marginLeft: 6 }} /></h3>
+        <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Cloud Backup (Google Drive)</h3>
         <p className="save-note">The two boxes under Advanced wait for Save all changes at the bottom.</p>
         <p className="page-subtitle mb-4">
           Auto-sync your invoices to Google Drive — no coding or API setup needed.
         </p>
 
         {/* Easy method */}
-        <div style={{ background: 'var(--bg-secondary, #f8fafc)', borderRadius: '10px', padding: '1.25rem', marginBottom: '1rem', border: '1px solid var(--border)' }}>
+        <div style={{ background: 'var(--bg-secondary, #f8fafc)', borderRadius: '8px', padding: '1.25rem', marginBottom: '1rem', border: '1px solid var(--border)' }}>
           <h4 style={{ fontSize: '0.95rem', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Cloud size={18} color="var(--primary)" /> Easiest Way — Google Drive for Desktop (Recommended)
           </h4>
@@ -1829,7 +1822,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         {/* Advanced API method - collapsible */}
         <details style={{ fontSize: '0.85rem' }}>
           <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.82rem', padding: '0.5rem 0' }}>
-            Advanced: Direct API Upload (for developers) <HelpButton title="Advanced: Direct API Upload" doc="settings#google-drive-api" size={16} style={{ marginLeft: 6 }} />
+            Advanced: Direct API Upload (for developers)
           </summary>
           <div style={{ paddingTop: '0.75rem' }}>
             <div className="grid grid-cols-2 gap-4">
@@ -1887,9 +1880,9 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
 
       {/* ---- Terms Templates ---- */}
       <div id="section-terms" className="glass-panel p-6 mb-6" style={{ order: 3 }}>
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-4" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <h3 className="section-title" style={{ margin: 0 }}>Terms & Conditions Templates <HelpButton title="Terms & Conditions Templates" doc="settings#terms" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title" style={{ margin: 0 }}>Terms & Conditions Templates</h3>
             <p className="save-note">A template you write: its own Save template button. Quick Start ones are added at once.</p>
           </div>
           <button title="Write a new terms and conditions template" type="button" className="btn btn-secondary" onClick={() => setEditingTemplate({ id: '', name: '', content: '' })}>
@@ -1975,7 +1968,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
       {showExportModal && (
         <div className="modal-overlay" onClick={() => !drivePending && setShowExportModal(false)}>
           <div className="modal-content" style={{ maxWidth: '600px' }} onClick={e => e.stopPropagation()}>
-            <h3 className="section-title" style={{ marginTop: 0 }}>Export Backup <HelpButton title="Export Backup" doc="backup#export-backup" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title" style={{ marginTop: 0 }}>Export Backup</h3>
             <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '0.75rem' }}>
               Choose what to include. Everything is on by default — uncheck anything you don't want.
             </p>
@@ -2025,7 +2018,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
       {showImportModal && importInspection && (
         <div className="modal-overlay" onClick={() => setShowImportModal(false)}>
           <div className="modal-content" style={{ maxWidth: '600px' }} onClick={e => e.stopPropagation()}>
-            <h3 className="section-title" style={{ marginTop: 0 }}>Restore from Backup <HelpButton title="Restore from Backup" doc="backup#restore-from-backup" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title" style={{ marginTop: 0 }}>Restore from Backup</h3>
             <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.75rem' }}>
               File contents preview
               {importInspection.exportedAt && <span> — exported {new Date(importInspection.exportedAt).toLocaleString()}</span>}
@@ -2036,7 +2029,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
               background: 'var(--warn-bg)', border: '1px solid var(--warn-border)',
               fontSize: '0.78rem', color: 'var(--warn-text)', marginBottom: '0.75rem',
             }}>
-              ⚠ Restoring will <strong>overwrite matching records by ID</strong> in the categories you select. Records you didn't tick are untouched. We recommend exporting a fresh backup of your current data first.
+              Restoring will <strong>overwrite matching records by ID</strong> in the categories you select. Records you didn't tick are untouched. We recommend exporting a fresh backup of your current data first.
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <button title="Tick every item that has data in this file" type="button" className="btn btn-secondary" onClick={() => importToggleAll(true)} style={{ fontSize: '0.72rem', padding: '0.25rem 0.55rem' }}>Select all (with data)</button>
@@ -2082,7 +2075,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         }}>
         <span style={{ flex: '1 1 220px', fontSize: '0.85rem', fontWeight: 600, color: unsaved.length ? '#f59e0b' : 'var(--text-muted)' }}
           title="These wait for Save all changes: Business type, Features, Business details, Invoice number format, Low-stock alerts and a terms template you are writing. Everything else saves as you change it, or with its own button.">
-          {unsaved.length ? <>● Unsaved changes in {unsaved.join(', ')}</> : '✓ All changes saved'}
+          {unsaved.length ? <>Unsaved changes in {unsaved.join(', ')}</> : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Check size={14} aria-hidden="true" /> All changes saved</span>}
         </span>
         {unsaved.length > 0 && (
           <button title="Undo the changes you have not saved yet" type="button" className="btn" onClick={discardAll} style={{ fontSize: '0.85rem' }}>Discard</button>

@@ -5,12 +5,10 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Wifi, WifiOff, Check } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { useOfflineMode } from '../utils/offlineMode';
 
 const STOPS = [
   'No automatic check for updates. Use Check for Updates in Settings when you want one.',
-  'The supporters list is not loaded (the last numbers seen still show).',
   'Invoice PDFs are not copied to Google Drive. They are still saved on this computer.',
 ];
 const KEEPS = [
@@ -36,7 +34,6 @@ export default function OfflineModeButton({ className, onOpenSettings }) {
           <div className="modal-content" role="dialog" aria-labelledby="offline-title" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
             <h3 id="offline-title" className="section-title" style={{ margin: '0 0 0.4rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               {on ? <WifiOff size={20} style={{ color: '#d97706' }} /> : <Wifi size={20} />} Offline mode
-              <HelpButton title="Offline mode" doc="security#offline-mode" size={16} />
             </h3>
             <p style={{ margin: '0 0 1rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
               {on

@@ -6,7 +6,6 @@
 // screen loads them.
 import { useMemo, useState } from 'react';
 import { Download, X } from 'lucide-react';
-import HelpButton from './HelpButton';
 import PdfPreviewModal from './PdfPreviewModal';
 import { toast } from './Toast';
 import { formatCurrency, getFYOptions, localToday } from '../utils';
@@ -122,7 +121,7 @@ export default function SupplierStatement({ purchases, debitNotes, saved = [], p
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, width: '100%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Supplier statement <HelpButton title="Supplier statement" doc="purchases#supplier-statement" size={16} style={{ marginLeft: 6 }} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Supplier statement</h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={18} /></button>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', margin: '1rem 0' }}>

@@ -8,10 +8,9 @@
 // pencil that opened it. A sheet from the bottom on a phone.
 import { useEffect, useRef } from 'react';
 import { X, Save, Trash2 } from 'lucide-react';
-import HelpButton from './HelpButton';
 
 // v1.10.88 - saveLabel / saveTitle: a window whose button does more than save (Make credit note).
-export default function EditDialog({ title, help, onClose, onSave, onDelete, deleteLabel = 'Delete', saveLabel = 'Save', saveTitle = 'Save your changes', saving, children }) {
+export default function EditDialog({ title, onClose, onSave, onDelete, deleteLabel = 'Delete', saveLabel = 'Save', saveTitle = 'Save your changes', saving, children }) {
   const boxRef = useRef(null);
   const closeRef = useRef(onClose);
   const downOnOverlay = useRef(false);
@@ -40,7 +39,7 @@ export default function EditDialog({ title, help, onClose, onSave, onDelete, del
       <form ref={boxRef} className="modal-content mc-dialog ed-dialog" role="dialog" aria-modal="true" aria-labelledby="ed-title" noValidate
         onSubmit={(e) => { e.preventDefault(); if (!saving) onSave(); }}>
         <div className="mc-head">
-          <h3 id="ed-title" className="mc-title">{title}{help && <HelpButton title={title} doc={help} size={16} />}</h3>
+          <h3 id="ed-title" className="mc-title">{title}</h3>
           <button type="button" className="mc-close" onClick={onClose} aria-label="Close" title="Close (Esc)"><X size={18} /></button>
         </div>
         <div className="mc-body">{children}</div>

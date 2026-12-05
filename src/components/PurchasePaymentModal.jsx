@@ -9,7 +9,6 @@ import {
   PURCHASE_PAYMENT_MODES, PURCHASE_STATUS_LABEL, OVERPAY_SLACK, purchasePaymentModeName, purchaseTotal, purchaseOwed, purchasePaid, purchaseRcmTax,
   purchasePaymentDue, purchaseStatus, hasPurchasePayments, validatePurchasePayment, withPurchasePayments, newPurchasePaymentId,
 } from '../utils/purchasePayments';
-import HelpButton from './HelpButton';
 import AccountPicker from './AccountPicker';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
@@ -103,7 +102,7 @@ export default function PurchasePaymentModal({ purchase, onClose, onChanged }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
-        <h3 className="section-title">{editIdx !== null ? 'Edit payment' : 'Record payment to supplier'} <HelpButton title="Paying a supplier" doc="purchases#record-payment" size={16} style={{ marginLeft: 6 }} /></h3>
+        <h3 className="section-title">{editIdx !== null ? 'Edit payment' : 'Record payment to supplier'}</h3>
         <p className="text-muted" style={{ marginBottom: '1rem', fontSize: '0.85rem', lineHeight: 1.6 }}>
           Bill: <strong>{bill.invoiceNumber || '-'}</strong> · {bill.supplierName || '-'}<br />
           Total: <strong>{formatCurrency(total)}</strong>
@@ -138,7 +137,7 @@ export default function PurchasePaymentModal({ purchase, onClose, onChanged }) {
             <label className="form-label" htmlFor="ppay-ref">Reference / cheque no.</label>
             <input id="ppay-ref" type="text" className="form-input" maxLength={60} value={form.reference} onChange={set('reference')} placeholder="UTR, UPI ref, cheque no." />
           </div>
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label" htmlFor="ppay-note">Note (optional)</label>
             <input id="ppay-note" type="text" className="form-input" maxLength={300} value={form.note} onChange={set('note')} placeholder="Anything to remember" />
           </div>
@@ -148,7 +147,7 @@ export default function PurchasePaymentModal({ purchase, onClose, onChanged }) {
         )}
         {payments.length > 0 && (
           <div style={{ marginTop: '1rem' }}>
-            <label className="form-label">Payment History <HelpButton title="Payment history" doc="purchases#payment-history" size={14} /></label>
+            <label className="form-label">Payment History</label>
             <div className="payment-history">
               {payments.map((x, i) => (
                 <div key={x.id || i} className="payment-row" style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap', outline: editIdx === i ? '2px solid var(--primary)' : undefined }}>

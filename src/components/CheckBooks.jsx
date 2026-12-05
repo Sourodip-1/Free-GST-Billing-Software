@@ -9,7 +9,6 @@ import { balanceSheet } from '../utils/balanceSheet';
 import { checkBooks } from '../utils/checkBooks';
 import { spotlight } from '../utils/spotlight';
 import { useMoneyBook } from './useMoneyBook';
-import HelpButton from './HelpButton';
 
 const row = { display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.7rem 0', borderTop: '1px solid var(--border-color)' };
 const muted = { fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.15rem' };
@@ -42,7 +41,7 @@ export default function CheckBooks({ onOpenView }) {
   return (
     <div className="glass-panel" style={{ padding: '1.25rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-        <h3 className="section-title" style={{ margin: 0, flex: 1 }}>Check my books <HelpButton title="Check my books" doc="reports#check-my-books" size={16} /></h3>
+        <h3 className="section-title" style={{ margin: 0, flex: 1 }}>Check my books</h3>
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
           {open.length ? `${open.length} thing${open.length !== 1 ? 's' : ''} to fix` : 'Nothing to fix'}
         </span>

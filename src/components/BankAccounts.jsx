@@ -14,7 +14,6 @@ import { useMoneyBook } from './useMoneyBook';
 import { toast } from './Toast';
 import { toastUndo } from './undoToast';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import TableExport from './TableExport';
 import EditDialog from './EditDialog';
@@ -231,7 +230,7 @@ export default function BankAccounts({ tabs, onOpenView }) {
         primary={<button type="button" className="btn btn-primary" onClick={() => setMoving({})} title="Record cash put in the bank, cash taken out, a bank-to-bank transfer, or the owner's money in or out"><ArrowLeftRight size={18} /> Move money</button>}
       />
 
-      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
+      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))' }}>
         {balances.map((a) => {
           const counts = a.kind === 'bank' ? statementCounts(statements, a) : null;
           const open = openingOf(a.id);
@@ -277,7 +276,6 @@ export default function BankAccounts({ tabs, onOpenView }) {
                 onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} />
             </>
           )}
-          <HelpButton title="An account's ledger" doc="cash-book#ledger" size={16} />
         </div>
       </div>
 

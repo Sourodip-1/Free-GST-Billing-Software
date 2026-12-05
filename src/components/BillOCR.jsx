@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Upload, Loader, Wand2, Package, Sparkles, Trash2, Plus } from 'lucide-react';
+import { X, Upload, Loader, ScanLine, Package, Check, Trash2, Plus } from 'lucide-react';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 // v1.10.29 — Pull the installed tesseract.js version straight from its
 // package.json so that when we `npm update tesseract.js`, the CDN paths
 // track automatically. Vite handles JSON imports natively — no bundle
@@ -473,7 +472,7 @@ export default function BillOCR({ onClose, onExtracted }) {
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 'min(1080px, calc(96vw / var(--ui-zoom, 1)))', maxHeight: 'calc(92vh / var(--ui-zoom, 1))', overflow: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
           <h3 className="section-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Wand2 size={18} /> Import from bill image (OCR) <HelpButton title="Reading a bill from a photo" doc="purchases#ocr" size={16} />
+            <ScanLine size={18} /> Import from bill image (OCR)
           </h3>
           <button className="icon-btn" onClick={onClose} title="Close"><X size={18} /></button>
         </div>
@@ -487,7 +486,7 @@ export default function BillOCR({ onClose, onExtracted }) {
           nothing is uploaded to a server.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: previewUrl ? '1fr 1fr' : '1fr', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: previewUrl ? 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' : '1fr', gap: '1rem' }}>
           {/* Left: file picker + preview */}
           <div>
             <div
@@ -514,7 +513,7 @@ export default function BillOCR({ onClose, onExtracted }) {
             {file && status !== 'ocr' && (
               <button className="btn btn-primary" onClick={runOCR} style={{ marginTop: 10, width: '100%' }}
                 title="Read the text on the bill and fill in the fields">
-                <Wand2 size={16} /> Extract fields
+                <ScanLine size={16} /> Extract fields
               </button>
             )}
             {status === 'ocr' && (
@@ -528,7 +527,7 @@ export default function BillOCR({ onClose, onExtracted }) {
           {/* Right: extracted result */}
           {parsed && (
             <div style={{ background: 'var(--bg-secondary)', padding: '0.85rem', borderRadius: 6, maxHeight: 'calc(88vh / var(--ui-zoom, 1) - 100px)', overflowY: 'auto' }}>
-              <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem' }}>Extracted fields <HelpButton title="Checking what was read" doc="purchases#ocr-review" size={16} /></h4>
+              <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem' }}>Extracted fields</h4>
               <FieldPreview label="Supplier" value={parsed.supplierName} onChange={v => setParsed(p => ({ ...p, supplierName: v }))} />
               <FieldPreview label="GSTIN" value={parsed.supplierGstin} onChange={v => setParsed(p => ({ ...p, supplierGstin: v }))} />
               <FieldPreview label="Invoice No." value={parsed.invoiceNumber} onChange={v => setParsed(p => ({ ...p, invoiceNumber: v }))} />
@@ -586,11 +585,11 @@ export default function BillOCR({ onClose, onExtracted }) {
                         </div>
                         {it._matchedProductId && (
                           <div style={{ fontSize: '0.68rem', color: 'var(--primary)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <Sparkles size={10} /> Matched saved product: <em>{it._matchedName}</em> ({Math.round((it._matchScore || 0) * 100)}%)
+                            <Check size={11} /> Matched saved product: <em>{it._matchedName}</em> ({Math.round((it._matchScore || 0) * 100)}%)
                           </div>
                         )}
                         {/* Row 2: hsn, qty, rate, tax%, amount */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 0.7fr 1fr 0.8fr 1fr', gap: 5, fontSize: '0.72rem' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(72px, 100%), 1fr))', gap: 5, fontSize: '0.72rem' }}>
                           <div>
                             <label style={{ fontSize: '0.62rem', color: 'var(--text-muted)', display: 'block' }}>HSN/SAC</label>
                             <input type="text" className="form-input" value={it.hsn || ''}

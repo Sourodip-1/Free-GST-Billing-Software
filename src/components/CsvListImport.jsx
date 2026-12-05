@@ -8,7 +8,6 @@
 import { useState } from 'react';
 import { Upload, Download, X } from 'lucide-react';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import { fileToSheets, bestSheet } from '../utils/importFile';
 
 const download = (text, name) => {
@@ -21,7 +20,7 @@ const download = (text, name) => {
 // what: 'products' | 'clients'. parse(rows) -> { list, updates?, skipped, errors }
 // (updates: saved items with empty details filled in, #134).
 // save(item) saves one. intro: what the columns are.
-export default function CsvListImport({ what, sample, sampleName, doc, intro, parse, save, onClose, onDone }) {
+export default function CsvListImport({ what, sample, sampleName, intro, parse, save, onClose, onDone }) {
   const [plan, setPlan] = useState(null); // { fileName, sheets, at, list, updates, skipped, errors }
   const [busy, setBusy] = useState(false);
 
@@ -60,7 +59,7 @@ export default function CsvListImport({ what, sample, sampleName, doc, intro, pa
     <div className="modal-overlay" onClick={close}>
       <div className="modal-content" style={{ maxWidth: 600 }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 className="section-title" style={{ margin: 0, textTransform: 'none' }}>Import {what} <HelpButton title={`Importing ${what}`} doc={doc} size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0, textTransform: 'none' }}>Import {what}</h3>
           <button type="button" className="icon-btn" onClick={close} title="Close" aria-label="Close"><X size={16} /></button>
         </div>
         <p className="text-muted" style={{ fontSize: '0.85rem' }}>{intro} A name already in your list is never added twice, so importing the same file again is safe.</p>
@@ -102,9 +101,8 @@ export default function CsvListImport({ what, sample, sampleName, doc, intro, pa
         )}
         <p className="text-muted" style={{ fontSize: '0.8rem', margin: '0.75rem 0 0' }}>
           Old invoices? Import them on the Dashboard with <b>Import / export CSV</b>, which has its own template.
-          <HelpButton title="Importing old invoices" doc="dashboard#csv" size={14} />
         </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary" onClick={close} disabled={busy} title="Close without importing">Close</button>
           <button type="button" className="btn btn-primary" onClick={runImport} disabled={busy || !n}
             title={n ? `Add these ${what} to your list` : 'Choose a file with rows to import first'}>

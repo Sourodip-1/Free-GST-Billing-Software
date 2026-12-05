@@ -20,11 +20,11 @@ export default function SaveLineProduct({ line, units, onSave, onClose, saving }
     </div>
   );
   return (
-    <EditDialog title="Save to Products" help="products#add-product" onClose={onClose} saving={saving}
+    <EditDialog title="Save to Products" onClose={onClose} saving={saving}
       saveLabel="Save product" saveTitle="Save this item to your Products list"
       onSave={() => onSave({ ...form, name: form.name.trim(), service })}>
       <div className="grid grid-cols-2 gap-4">
-        <div className="form-group" style={{ gridColumn: 'span 2' }}>
+        <div className="form-group" style={{ gridColumn: '1 / -1' }}>
           <label className="form-label" htmlFor="slp-name">Name</label>
           <input id="slp-name" className="form-input" value={form.name} onChange={set('name')} required title="The product's name, as it is picked on invoices" />
         </div>

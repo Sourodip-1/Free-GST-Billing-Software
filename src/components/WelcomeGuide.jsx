@@ -5,8 +5,6 @@ import { getStatesForCountry, getCountryConfig, detectCountryFromBrowser, create
 import { BUSINESS_TYPES, applyBusinessType, wizardResult } from '../utils/businessTypes';
 import { getPrintSettings, savePrintSettings } from '../utils/printSettings';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
-import SafePrivateNote from './SafePrivateNote';
 
 const STEPS = [
   { id: 'welcome', title: 'Welcome', icon: FileText },
@@ -142,16 +140,16 @@ export default function WelcomeGuide({ onComplete }) {
           {step === 0 && (
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.6rem' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <FileText size={26} color="white" />
+                <div style={{ width: '44px', height: '44px', borderRadius: '8px', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <FileText size={24} color="white" />
                 </div>
-                <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Welcome to Free GST Billing Software <HelpButton title="Welcome" doc="first-run#welcome" size={16} /></h1>
+                <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.5rem)', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Business Setup</h1>
               </div>
               <p style={{ color: 'var(--text-secondary)', margin: '0 0 1rem', lineHeight: 1.5, fontSize: '0.9rem' }}>
-                Free GST billing that runs on your computer. Two minutes of setup and you can make your first bill.
+                Configure your business profile and defaults to start creating invoices.
               </p>
 
-              <p style={{ fontWeight: 600, fontSize: '0.95rem', margin: '0 0 0.5rem', color: 'var(--text-primary)' }}>What kind of business do you run? <HelpButton title="Business type" doc="first-run#business-type" size={16} /></p>
+              <p style={{ fontWeight: 600, fontSize: '0.95rem', margin: '0 0 0.5rem', color: 'var(--text-primary)' }}>Business type</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.45rem' }}>
                 {BUSINESS_TYPES.map(t => (
                   <button key={t.id} type="button" onClick={() => setBiz(biz === t.id ? '' : t.id)} aria-pressed={biz === t.id}
@@ -163,17 +161,17 @@ export default function WelcomeGuide({ onComplete }) {
                   </button>
                 ))}
               </div>
-              <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '0.45rem 0 0' }}>
-                It picks the screens you see, the print style and the terms printed on your bills. Nothing is ever deleted; change it any time in Settings → Business → Business type.
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '0.45rem 0 0' }}>
+                Sets default modules, invoice layout, and terms. Editable anytime in Settings → Business.
               </p>
 
-              <div style={{ marginTop: '0.9rem', padding: '0.75rem 0.9rem', borderRadius: '10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', textAlign: 'left' }}>
-                <p style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.6rem', color: 'var(--text-primary)' }}>Where will you be invoicing from?</p>
+              <div style={{ marginTop: '0.9rem', padding: '0.75rem 0.9rem', borderRadius: '8px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', textAlign: 'left' }}>
+                <p style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.6rem', color: 'var(--text-primary)' }}>Invoicing region</p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.5rem' }}>
                   {[
-                    { id: 'india', label: '🇮🇳 India', desc: 'GST, GSTR-1/3B, UPI', tip: 'Pick this if you bill in India with GST' },
-                    { id: 'international', label: '🌍 Outside India', desc: 'VAT/SST/MwSt', tip: 'Pick this if you bill from outside India' },
-                    { id: 'both', label: '🌐 Both', desc: 'India + foreign clients', tip: 'Pick this if you bill in India and abroad' },
+                    { id: 'india', label: 'India', desc: 'GST, GSTR-1/3B, UPI', tip: 'Pick this if you bill in India with GST' },
+                    { id: 'international', label: 'Outside India', desc: 'VAT/SST/MwSt', tip: 'Pick this if you bill from outside India' },
+                    { id: 'both', label: 'Both', desc: 'India + foreign clients', tip: 'Pick this if you bill in India and abroad' },
                   ].map(opt => (
                     <button key={opt.id} type="button" title={opt.tip}
                       onClick={() => {
@@ -188,19 +186,17 @@ export default function WelcomeGuide({ onComplete }) {
                     </button>
                   ))}
                 </div>
-                <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', margin: '0.6rem 0 0' }}>You can change this any time in Settings → Business → Region.</p>
+                <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '0.6rem 0 0' }}>Editable anytime in Settings → Business → Region.</p>
               </div>
-
-              <SafePrivateNote style={{ marginTop: '0.9rem' }} />
             </div>
           )}
 
           {/* Step 1: Business Details */}
           {step === 1 && (
             <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Business Details <HelpButton title="Business Details" doc="first-run#business-details" size={16} /></h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-                This info appears on every invoice you generate. You can change it anytime in Settings.
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Business Details</h2>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+                Shown on your invoices. Editable anytime in Settings.
               </p>
 
               <div style={{ display: 'grid', gap: '1rem' }}>
@@ -216,7 +212,7 @@ export default function WelcomeGuide({ onComplete }) {
                     placeholder="e.g. 42, MG Road, Sector 15, Gurugram 122001" />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">{cc.taxIdLabel}</label>
                     <input type="text" name="gstin" className="form-input" value={profile.gstin} onChange={handleChange}
@@ -237,7 +233,7 @@ export default function WelcomeGuide({ onComplete }) {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">PAN</label>
                     <input type="text" name="pan" className="form-input" value={profile.pan} onChange={handleChange}
@@ -262,13 +258,13 @@ export default function WelcomeGuide({ onComplete }) {
           {/* Step 2: Bank & UPI */}
           {step === 2 && (
             <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Bank & UPI Details <HelpButton title="Bank & UPI Details" doc="first-run#bank-upi" size={16} /></h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-                Shown on your invoices so clients know where to pay. Optional — you can add this later.
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Bank & UPI Details</h2>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+                Optional payment details printed on invoices.
               </p>
 
               <div style={{ display: 'grid', gap: '1rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">Bank Name</label>
                     <input type="text" name="bankName" className="form-input" value={profile.bankName} onChange={handleChange}
@@ -281,7 +277,7 @@ export default function WelcomeGuide({ onComplete }) {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">{cc.bankLabel || 'IFSC Code'}</label>
                     <input type="text" name="ifsc" className="form-input" value={profile.ifsc} onChange={handleChange}
@@ -295,7 +291,7 @@ export default function WelcomeGuide({ onComplete }) {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">Business Logo</label>
                     <button type="button" className="btn btn-secondary" onClick={() => handleFileUpload('logo')}
@@ -330,23 +326,23 @@ export default function WelcomeGuide({ onComplete }) {
           {/* Step 3: Ready */}
           {step === 3 && (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
-                <Check size={32} color="white" />
+              <div style={{ width: '56px', height: '56px', borderRadius: '8px', background: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
+                <Check size={28} color="white" />
               </div>
-              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--text-primary)' }}>You're All Set! <HelpButton title="You're All Set" doc="first-run#all-set" size={16} /></h2>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: 1.6 }}>
-                Your business profile is ready. Here's what to do next:
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Setup Complete</h2>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+                Your business profile is ready.
               </p>
 
-              <div style={{ textAlign: 'left', marginBottom: '2rem' }}>
+              <div style={{ textAlign: 'left', marginBottom: '1.5rem' }}>
                 {[
-                  { num: '1', title: 'Create your first invoice', desc: 'Click "New Invoice" in the sidebar. Pick invoice type, add client details and line items.' },
-                  { num: '2', title: 'Download or share', desc: 'Generate PDF, share via WhatsApp or email. UPI QR auto-appears if you added your UPI ID.' },
-                  { num: '3', title: 'Check GST reports', desc: 'After a few invoices, open "GST Returns" in the sidebar. Your GSTR-1, GSTR-3B and HSN summary are built from them.' },
-                  { num: '4', title: 'File GST returns', desc: 'Download the GSTR-1 JSON from GST Returns and upload it on the GST portal. The Filing Guide tab there walks you through it.' },
+                  { num: '1', title: 'Create your first invoice', desc: 'Open New Invoice, select a client, and add line items.' },
+                  { num: '2', title: 'Export or share PDFs', desc: 'Download PDFs or share via WhatsApp and email with optional UPI QR.' },
+                  { num: '3', title: 'Review GST reports', desc: 'GSTR-1, GSTR-3B, and HSN summaries update automatically from saved invoices.' },
+                  { num: '4', title: 'File GST returns', desc: 'Export GSTR-1 JSON from GST Returns for portal upload.' },
                 ].map((item) => (
-                  <div key={item.num} style={{ display: 'flex', gap: '1rem', padding: '0.75rem 0', borderBottom: '1px solid var(--border-color)' }}>
-                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700, flexShrink: 0 }}>
+                  <div key={item.num} style={{ display: 'flex', gap: '0.85rem', padding: '0.75rem 0', borderBottom: '1px solid var(--border-color)' }}>
+                    <div style={{ width: '26px', height: '26px', borderRadius: '6px', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700, flexShrink: 0 }}>
                       {item.num}
                     </div>
                     <div>
@@ -357,16 +353,16 @@ export default function WelcomeGuide({ onComplete }) {
                 ))}
               </div>
 
-              <div style={{ padding: '1rem', borderRadius: '8px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
+              <div style={{ padding: '0.85rem 1rem', borderRadius: '8px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', marginBottom: '1.25rem' }}>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  All your data is stored locally in the <code style={{ background: 'var(--border-color)', padding: '0.1rem 0.3rem', borderRadius: '3px' }}>data/</code> folder on this computer. Nothing is sent to any server. You can export a full backup anytime from Settings.
+                  Data is stored locally in <code style={{ background: 'var(--border-color)', padding: '0.1rem 0.3rem', borderRadius: '4px' }}>data/</code>. Full backups can be exported anytime in Settings.
                 </div>
               </div>
             </div>
           )}
 
           {/* Navigation - v1.10.86: sticky, so the next button is always on screen. */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1.25rem', padding: '0.85rem 0', borderTop: '1px solid var(--border-color)', position: 'sticky', bottom: 0, background: 'linear-gradient(var(--card-bg), var(--card-bg)), var(--bg-primary)', zIndex: 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1.25rem', padding: '0.85rem 0', borderTop: '1px solid var(--border-color)', position: 'sticky', bottom: 0, background: 'var(--card-bg)', zIndex: 1 }}>
             <div>
               {step === 0 && (
                 <button className="btn btn-secondary" onClick={handleSkip} style={{ fontSize: '0.85rem' }}

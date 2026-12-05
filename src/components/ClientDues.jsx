@@ -5,7 +5,6 @@ import { clientAccount, openingDue, unpaidInvoices, clientPaymentHistory } from 
 import { baseCurrencyOf } from '../utils/fx';
 import { getAllReceipts } from '../store';
 import ClientPaymentHistory from './ClientPaymentHistory';
-import HelpButton from './HelpButton';
 
 // v1.10.88 - New Invoice: under the client's name, what they already owe this
 // business ("Owes ₹12,400 · 3 unpaid"), counted as the Clients screen counts
@@ -31,7 +30,7 @@ export default function ClientDues({ clientName, savedClient, bills, profile, ex
     <>
       <button type="button" className="client-dues-chip" data-testid="client-dues-chip" onClick={() => setOpen(true)}
         title={`What ${name} already owes you. Click to see the unpaid invoices and their payments.`}
-        style={{ marginTop: '0.35rem', fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.6rem', borderRadius: 999, cursor: 'pointer',
+        style={{ marginTop: '0.35rem', fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.55rem', borderRadius: 4, cursor: 'pointer',
           border: '1px solid var(--warn-border, #fcd34d)', background: 'var(--warn-bg, #fffbeb)', color: 'var(--warn-text, #92400e)' }}>
         Owes {fmt(dues.owes)}{count ? ` · ${count} unpaid` : ''}{!count && dues.opening ? ' · opening balance' : ''}
       </button>
@@ -57,7 +56,7 @@ function DuesDialog({ name, dues, fmt, historyRows, onClose }) {
     <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-content mc-dialog" role="dialog" aria-modal="true" aria-labelledby="dues-title" style={{ maxWidth: 620 }}>
         <div className="mc-head">
-          <h3 id="dues-title" className="mc-title">{name} owes {fmt(dues.owes)} <HelpButton title="What the client owes" doc="invoices#client-dues" size={16} /></h3>
+          <h3 id="dues-title" className="mc-title">{name} owes {fmt(dues.owes)}</h3>
           <button ref={closeRef} type="button" className="mc-close" onClick={onClose} aria-label="Close" title="Close (Esc)"><X size={18} /></button>
         </div>
         <div className="mc-body" style={{ padding: '1rem 0' }}>

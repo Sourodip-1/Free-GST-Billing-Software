@@ -1,11 +1,9 @@
-// v1.10.83 - Problem log, under Support & About. Lists the problems this
-// browser logged (newest first) and the server's own recent errors.log lines,
-// both already redacted. Nothing leaves the computer until Report is clicked.
+// Problem log, rendered in Settings -> App & updates (#section-updates).
+// Lists redacted client errors and recent server errors.log lines.
 import { useEffect, useState } from 'react';
 import { getProblems, clearProblems, onProblemsChanged, copyText, openReport } from '../utils/problemLog';
 import { knownProblemFor, matchKnownProblem, reportText, KNOWN_PROBLEMS, TROUBLESHOOTING_URL } from '../utils/errorReport';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 
 const when = (iso) => {
   const d = new Date(iso);
@@ -35,13 +33,12 @@ export default function ProblemLog() {
   const list = items.slice().reverse();
 
   return (
-    <div className="glass-panel" style={{ padding: '1.25rem 1.5rem', marginBottom: '1.25rem' }} id="problem-log">
+    <div className="settings-row" id="problem-log">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
-          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem' }}>Problem log <HelpButton title="Problem log" doc="troubleshooting#problem-log" size={16} style={{ marginLeft: 6 }} /></h3>
+          <h4 className="settings-row-title">Problem log</h4>
           <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Problems the app ran into on this computer, with private details (GSTIN, PAN, phone, email, UPI ID, account numbers) removed.
-            Nothing is sent anywhere unless you click Report.
+            Redacted client and server error logs (GSTIN, PAN, phone, email, UPI ID, and account numbers removed). Nothing is sent unless you click Report.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
@@ -51,7 +48,7 @@ export default function ProblemLog() {
       </div>
 
       {list.length === 0
-        ? <p style={{ margin: '0.9rem 0 0', fontSize: '0.88rem' }}>No problems logged. Good.</p>
+        ? <p style={{ margin: '0.75rem 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>No problems logged.</p>
         : (
           <ul className="problem-log-list" style={{ marginTop: '0.75rem' }}>
             {list.map((e, i) => {

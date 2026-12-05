@@ -7,7 +7,6 @@ import { getAllPurchases, getProfile, saveBill } from '../store';
 import { formatCurrency, getFYOptions, belongsToProfile } from '../utils';
 import { salesTaxRows, purchaseTdsRows, totalsBy, fyQuarterRange } from '../utils/tdsTcs';
 import { caSummaryRows } from '../utils/tdsRules';
-import HelpButton from './HelpButton';
 import TableExport from './TableExport';
 import { toast } from './Toast';
 
@@ -110,11 +109,10 @@ export default function TdsTcsReport({ bills, businessName, onBillsChanged }) {
               </div>
             </>
           )}
-          <HelpButton title="TDS & TCS period" doc="reports#tds-tcs" size={16} style={{ marginBottom: 7 }} />
         </div>
       </div>
 
-      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: '1.5rem' }}>
+      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', marginBottom: '1.5rem' }}>
         <div className="stat-card"><div><p className="stat-label">TDS by your clients</p><h2 className="stat-value stat-value-green">{formatCurrency(sum(tds))}</h2></div></div>
         <div className="stat-card"><div><p className="stat-label">Certificates received</p><h2 className="stat-value">{certCount} / {tds.length}</h2></div></div>
         <div className="stat-card"><div><p className="stat-label">TCS you collected</p><h2 className="stat-value stat-value-amber">{formatCurrency(sum(tcs))}</h2></div></div>
@@ -124,7 +122,7 @@ export default function TdsTcsReport({ bills, businessName, onBillsChanged }) {
       {/* (a) TDS deducted by clients */}
       <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem' }}>TDS deducted by your clients<HelpButton title="TDS deducted by your clients" doc="reports#tds-by-clients" size={16} /></h3>
+          <h3 style={{ margin: 0, fontSize: '1rem' }}>TDS deducted by your clients</h3>
           <TableExport title="TDS deducted by clients" filename={`TDS-by-clients-${periodLabel}`} subtitle={subtitle} landscape
             headers={[...listHeaders, 'Certificate received']} rows={tds.map((r) => [...listRow(r), r.certificate ? 'Yes' : 'No'])} />
         </div>
@@ -167,7 +165,7 @@ export default function TdsTcsReport({ bills, businessName, onBillsChanged }) {
       {/* (b) TCS collected */}
       <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem' }}>TCS you collected<HelpButton title="TCS you collected" doc="reports#tcs-collected" size={16} /></h3>
+          <h3 style={{ margin: 0, fontSize: '1rem' }}>TCS you collected</h3>
           <TableExport title="TCS collected" filename={`TCS-collected-${periodLabel}`} subtitle={subtitle} landscape headers={listHeaders} rows={tcs.map((r) => listRow(r.noPan ? { ...r, pan: r.pan ? `${r.pan} (not valid)` : 'No PAN' } : r))} />
         </div>
         <p className="text-muted" style={{ margin: '0 0 0.75rem', fontSize: '0.8rem' }}>Tax you added to sales invoices and collected from buyers. You deposit it with the government and report it in your TCS return (Form 27EQ).</p>
@@ -201,7 +199,7 @@ export default function TdsTcsReport({ bills, businessName, onBillsChanged }) {
       {/* (c) TDS you deducted on purchase bills */}
       <div className="glass-panel" style={{ padding: '1.25rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem' }}>TDS you deducted from suppliers<HelpButton title="TDS you deducted from suppliers" doc="reports#tds-on-purchases" size={16} /></h3>
+          <h3 style={{ margin: 0, fontSize: '1rem' }}>TDS you deducted from suppliers</h3>
           <TableExport title="TDS deducted from suppliers" filename={`TDS-on-purchases-${periodLabel}`} subtitle={subtitle} landscape
             headers={[...listHeaders, 'Paid to supplier']} rows={own.map((r) => [...listRow(r), r.paid])} />
         </div>
@@ -234,7 +232,7 @@ export default function TdsTcsReport({ bills, businessName, onBillsChanged }) {
       {/* (d) v1.10.88 (#180 part 2) - the same bills laid out for the CA, quarter by quarter */}
       <div className="glass-panel" style={{ padding: '1.25rem', marginTop: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem' }}>Quarterly TDS summary for your CA<HelpButton title="Quarterly TDS summary" doc="reports#tds-ca-summary" size={16} /></h3>
+          <h3 style={{ margin: 0, fontSize: '1rem' }}>Quarterly TDS summary for your CA</h3>
           <TableExport title="Quarterly TDS summary" filename={`TDS-summary-for-CA-${periodLabel}`} subtitle={subtitle} landscape
             headers={['Quarter', 'Section (Income-tax Act 2025)', 'Old section (1961 Act)', 'Payment for', 'Supplier', 'PAN', 'No PAN', 'Bill date', 'Bill No', 'Amount paid or credited (before GST)', 'TDS worked out on', 'Rate %', 'TDS deducted']}
             rows={ca.map((r) => [r.quarter, r.section2025, r.section1961, r.payment, r.party, r.pan, r.noPan ? 'Yes' : '', r.date, r.invoiceNumber, r.taxable, r.base, r.rate, r.amount])} />

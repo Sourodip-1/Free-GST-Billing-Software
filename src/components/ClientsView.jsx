@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Users, Search, FileText, ChevronDown, ChevronUp, Trash2, X, MessageCircle, Mail, Plus, Edit3, Copy, Upload, Download, Eye, IndianRupee, Send, UserPlus } from 'lucide-react';
-import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import { getAllClients, getAllBills, deleteClient, saveClient, saveBill, getProfile, deleteReceipt, trashBill, getAllReceipts } from '../store';
 import { formatCurrency, INVOICE_TYPES, markPaidPatch, markUnpaidPatch, salesSign, countsAsSales, isCancelledBill, amountDue, localToday, parseLocalDate, belongsToProfile, businessKeyOf } from '../utils';
@@ -51,13 +50,13 @@ const CLIENT_SORTS = [
 ];
 
 const STATUS_COLORS = {
-  unpaid: { label: 'Unpaid', color: '#f59e0b', bg: '#fffbeb' },
-  partial: { label: 'Partial', color: '#8b5cf6', bg: '#f5f3ff' },
-  paid: { label: 'Paid', color: '#059669', bg: '#ecfdf5' },
-  overdue: { label: 'Overdue', color: '#dc2626', bg: '#fef2f2' },
+  unpaid: { label: 'Unpaid', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)' },
+  partial: { label: 'Partial', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)' },
+  paid: { label: 'Paid', color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)' },
+  overdue: { label: 'Overdue', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.14)' },
   // v1.10.74 - shown (read-only) on cancelled bills. Cancel / undo from the
   // Dashboard, which also puts the stock back.
-  cancelled: { label: 'Cancelled', color: '#64748b', bg: '#f1f5f9' },
+  cancelled: { label: 'Cancelled', color: '#94a3b8', bg: 'rgba(100, 116, 139, 0.16)' },
 };
 
 export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNewFor, onRecordPayment }) {
@@ -941,7 +940,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                         {clientName}
                         {overLimit && (
                           <span className="type-badge" title={`Owes more than the credit limit of ${formatCurrency(limit)}`}
-                            style={{ marginLeft: 8, color: '#dc2626', background: '#fef2f2', borderColor: '#fecaca', fontSize: '0.68rem', verticalAlign: 'middle' }}>
+                            style={{ marginLeft: 8, color: 'var(--danger)', background: 'var(--danger-light)', borderColor: 'rgba(248, 113, 113, 0.35)', fontSize: '0.68rem', verticalAlign: 'middle' }}>
                             Over credit limit
                           </span>
                         )}
@@ -974,7 +973,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                       <span className="client-stat-label">
                         {stats.unpaid < -0.005 ? 'Overpaid' : 'Outstanding'}
                       </span>
-                      <span className="client-stat-value" style={{ color: stats.unpaid > 0.005 ? '#dc2626' : (stats.unpaid < -0.005 ? '#0369a1' : '#059669') }}>
+                      <span className="client-stat-value" style={{ color: stats.unpaid > 0.005 ? 'var(--danger)' : (stats.unpaid < -0.005 ? 'var(--primary)' : 'var(--success)') }}>
                         {formatCurrency(Math.abs(stats.unpaid))}
                       </span>
                     </div>
@@ -1010,7 +1009,6 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                           <Send size={14} /> Send reminder
                         </button>
                       )}
-                      <HelpButton title="Quick actions for a client" doc="clients#quick-actions" size={16} style={{ alignSelf: 'center' }} />
                       <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                         {/* v1.10.85 (#148 item 6) - items under each invoice, here and in the Statement PDF. */}
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', cursor: 'pointer' }}
@@ -1029,7 +1027,6 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                           title="Aging report: outstanding invoices bucketed by how overdue they are">
                           <Download size={14} /> Aging PDF
                         </button>
-                        <HelpButton title="Statement and Aging PDFs" doc="clients#statement" size={16} style={{ alignSelf: 'center' }} />
                       </span>
                     </div>
 
@@ -1048,7 +1045,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                       ];
                       return (
                         <div style={{ padding: '0.75rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.8rem' }}>
-                          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Aging: <HelpButton title="Ageing: who is slow to pay" doc="clients#ageing" size={16} /></span>
+                          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Aging:</span>
                           {cells.map(c => (
                             <span key={c.label} style={{ display: 'inline-flex', gap: 4, alignItems: 'baseline' }}>
                               <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>{c.label}</span>
@@ -1172,7 +1169,6 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                           <Plus size={13} /> Save as Client
                         </button>
                       )}
-                      <HelpButton title="A client's account" doc="clients#ledger" size={16} style={{ alignSelf: 'center' }} />
                     </div>
                   </div>
                 )}

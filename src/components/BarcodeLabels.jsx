@@ -4,11 +4,10 @@
 // (labelSheetHtml in an iframe); Print builds every sheet in a hidden frame
 // and opens the browser's print window.
 import { useEffect, useMemo, useState } from 'react';
-import { Printer, X, Wand2 } from 'lucide-react';
+import { Printer, X, Barcode } from 'lucide-react';
 import { getAllProducts, getProfile, saveProduct } from '../store';
 import { formatCurrency, getCountryConfig } from '../utils';
 import { LABEL_LAYOUTS, labelQtysFromBill, labelSheetHtml, layoutById, mrpOf, nextInternalCode, codeFitsLabel } from '../utils/barcode';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 
 const PREFS_KEY = 'fgsb_labelPrefs';
@@ -122,13 +121,13 @@ export default function BarcodeLabels({ productIds, bill, debitNotes = [], title
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" style={{ maxWidth: 940, width: 'calc(96vw / var(--ui-zoom, 1))' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>{title} <HelpButton title="Barcode labels" doc="products#barcode-labels" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>{title}</h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={18} /></button>
         </div>
         {!products ? <p className="text-muted">Loading...</p> : (
           <>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '0.75rem' }}>
-              <div className="form-group" style={{ margin: 0, minWidth: 260 }}>
+              <div className="form-group" style={{ margin: 0, minWidth: 'min(260px, 100%)', flex: '1 1 220px' }}>
                 <label className="form-label" htmlFor="label-layout">Labels</label>
                 <select id="label-layout" className="form-input" value={prefs.layout} onChange={(e) => setPref('layout', e.target.value)}>
                   {LABEL_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
@@ -171,7 +170,7 @@ export default function BarcodeLabels({ productIds, bill, debitNotes = [], title
                 <span>{noCode.length} {noCode.length === 1 ? 'product has' : 'products have'} no barcode yet, so no label.</span>
                 <button type="button" className="btn btn-secondary" onClick={makeCodes} disabled={making}
                   title="Gives each one the next code of the shop's own (20000001, 20000002, ...)">
-                  <Wand2 size={14} /> Give {noCode.length === 1 ? 'it' : 'them'} a code
+                  <Barcode size={14} /> Give {noCode.length === 1 ? 'it' : 'them'} a code
                 </button>
               </p>
             )}

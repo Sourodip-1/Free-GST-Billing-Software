@@ -21,7 +21,6 @@ import { fileToSheets, bestSheet } from '../utils/importFile';
 import { productKey } from '../utils/purchaseStock';
 import { purchaseUnitCost } from '../utils/purchaseOrders';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import { BarButton } from './PageHeader';
 
 // v1.10.86 (#209) - a Flipkart orders report: each invoice gets Flipkart's
@@ -203,7 +202,7 @@ export default function BulkCsvImport({ kind = 'sales', onDone }) {
         <div className="modal-overlay" onClick={close}>
           <div className="modal-content" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 className="section-title" style={{ margin: 0 }}>{sales ? 'Sales invoices' : 'Purchase bills'}: Import / export CSV <HelpButton title="CSV import" doc={sales ? 'dashboard#csv' : 'purchases#csv-purchases'} size={16} style={{ marginLeft: 6 }} /></h3>
+              <h3 className="section-title" style={{ margin: 0 }}>{sales ? 'Sales invoices' : 'Purchase bills'}: Import / export CSV</h3>
               <button type="button" className="icon-btn" onClick={close} title="Close"><X size={16} /></button>
             </div>
             <p className="text-muted" style={{ fontSize: '0.85rem' }}>
@@ -242,7 +241,7 @@ export default function BulkCsvImport({ kind = 'sales', onDone }) {
                 <strong>{plan.fileName}</strong>: {ready} {sales ? 'invoice' : 'bill'}{ready === 1 ? '' : 's'} ready
                 {r.skipped.length > 0 && <> · {r.skipped.length} already there (skipped)</>}
                 {sales && r.newClients.length > 0 && <> · {r.newClients.length} new client{r.newClients.length === 1 ? '' : 's'}</>}
-                {(r.warnings || []).map((w) => <p key={w} style={{ color: 'var(--warning, #b45309)', margin: '0.5rem 0 0' }}>{w}</p>)}
+                {(r.warnings || []).map((w) => <p key={w} style={{ color: 'var(--warn-text)', margin: '0.5rem 0 0' }}>{w}</p>)}
                 {r.errors.length > 0 && (
                   <>
                     <p style={{ color: 'var(--danger)', margin: '0.5rem 0 0.25rem' }}>{r.errors.length} problem{r.errors.length === 1 ? '' : 's'} (these are not imported; fix the file and choose it again):</p>
@@ -253,7 +252,7 @@ export default function BulkCsvImport({ kind = 'sales', onDone }) {
                 )}
               </div>
             )}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '1rem', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-secondary" onClick={close} disabled={busy} title="Close without importing">Close</button>
               <button type="button" className="btn btn-primary" onClick={runImport} disabled={busy || !ready}
                 title={ready ? `Add the ready ${sales ? 'invoices' : 'bills'} to your books` : 'Choose a file with rows ready to import first'}>

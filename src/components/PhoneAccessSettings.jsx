@@ -5,7 +5,6 @@
 // (page "phone"); change them together.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Smartphone, Trash2, QrCode } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import { getPhoneAccess, setPhoneAccess, newPairingCode, removePairedDevice } from '../store';
 import { LOCK_CHANGED_EVENT } from '../utils/appLock';
@@ -141,7 +140,7 @@ export default function PhoneAccessSettings() {
     try { await removePairedDevice(d.id); toast(`${d.name} removed`, 'success'); load(); } catch { toast('Could not remove it', 'error'); }
   };
 
-  const title = <h3 className="section-title" style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Smartphone size={18} /> Use on phone or tablet <HelpButton title="Use on a phone or tablet" doc="phone" size={16} /></h3>;
+  const title = <h3 className="section-title" style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}><Smartphone size={18} /> Use on phone or tablet</h3>;
   if (refused) return <div>{title}<p style={muted}>You are using the app on a paired phone or tablet. Phone access is turned on or off, and devices removed, on the PC itself.</p></div>;
   if (!status) return null;
   const on = status.enabled;
@@ -175,7 +174,7 @@ export default function PhoneAccessSettings() {
         <>
           {/* .notice is a flex row: one span keeps the sentence as text. */}
           <p className="notice notice-note" style={{ fontSize: '0.85rem' }}><span>
-            <b>Windows may ask</b> whether to allow <i>Node.js JavaScript Runtime</i> on networks. Tick <b>Private networks</b> (your home or shop Wi-Fi), leave <b>Public networks</b> unticked, and click <b>Allow</b>. If you clicked Cancel, phones cannot connect: see the ? for how to fix it.
+            <b>Windows may ask</b> whether to allow <i>Node.js JavaScript Runtime</i> on networks. Tick <b>Private networks</b> (your home or shop Wi-Fi), leave <b>Public networks</b> unticked, and click <b>Allow</b>. If you clicked Cancel, phones cannot connect until you allow it in Windows Firewall.
           </span></p>
           {pair ? <PairPanel key={pair.code} pair={pair} onNew={showCode} devices={status.devices} onPaired={setStatus} /> : (
             <button title="Show a QR code to scan with the phone or tablet" type="button" className="btn btn-primary" onClick={showCode} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}><QrCode size={16} /> Pair a phone or tablet</button>

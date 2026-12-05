@@ -36,7 +36,7 @@ eq(items(old, 'stock'), ['inventory', 'purchases', 'suppliers'], 'saved order fi
 // v1.10.88 - Expenses is in Money & reports now; there it keeps its saved place.
 eq(items(old, 'money'), ['reports', 'expenses', 'cashbook', 'filing', 'incometax'], 'Expenses joins Money & reports in its saved order');
 eq(items(old, 'money')[0], 'reports', 'Reports first in Money & reports, as saved');
-eq(orderedMenu(old).filter(m => m.section === 'bottom').map(m => m.id), ['settings', 'support'], 'bottom part keeps its saved order');
+eq(orderedMenu(old).filter(m => m.section === 'bottom').map(m => m.id), ['settings'], 'bottom part keeps its saved order');
 eq(orderedMenu(old).length, MENU_ITEMS.length, 'unknown ids ignored, nothing lost');
 
 console.log('Move inside a group');
@@ -82,7 +82,7 @@ eq(normalOrder(stepItem([], 'dashboard', -1)), normalOrder([]), 'very first item
 eq(normalOrder(stepItem([], 'incometax', 1)), normalOrder([]), 'very last item cannot go down');
 eq(items(moveMenuItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'clients', 'new'], 'Settings -> Features arrows use the same steps');
 o = moveMenuItem(moveItem([], 'cashbook', 'sales'), 'settings', -1);
-eq([groupOfItem(o, 'cashbook'), orderedMenu(o).filter(m => m.section === 'bottom').map(m => m.id)], ['sales', ['settings', 'support']], 'moving a bottom item keeps the groups');
+eq([groupOfItem(o, 'cashbook'), orderedMenu(o).filter(m => m.section === 'bottom').map(m => m.id)], ['sales', ['settings']], 'moving a bottom item keeps the groups');
 
 console.log('Switched-off items');
 const shown = (id) => id !== 'receipts'; // Receipts switched off
@@ -99,7 +99,7 @@ eq(MAIN.filter(id => !menuGroups(['group:sales', 'dashboard']).some(g => g.items
 eq(items(['group:stock', 'group:sales', 'dashboard'], 'sales'), ['dashboard', 'new', 'clients', 'receipts', 'recurring'], 'missing items go to the end of their default group');
 
 console.log('v1.10.88: Suppliers added, Expenses moved');
-const grouped87 = ['group:sales', 'dashboard', 'new', 'clients', 'receipts', 'recurring', 'group:stock', 'inventory', 'purchases', 'expenses', 'group:money', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'support'];
+const grouped87 = ['group:sales', 'dashboard', 'new', 'clients', 'receipts', 'recurring', 'group:stock', 'inventory', 'purchases', 'expenses', 'group:money', 'cashbook', 'reports', 'filing', 'incometax', 'settings'];
 eq(shape(grouped87), DEFAULT, 'a saved menu with the old Stock & buying group gets the new groups');
 const money87 = ['group:money', 'reports', 'cashbook', 'filing', 'incometax', 'group:sales', 'dashboard', 'group:stock', 'inventory', 'purchases', 'expenses'];
 eq(items(money87, 'money').slice(0, 3), ['reports', 'expenses', 'cashbook'], 'Expenses goes just before Cash & bank in a rearranged Money & reports');
@@ -123,7 +123,7 @@ eq(toggleGroup(['sales', 'money'], 'sales'), ['money'], 'open');
 console.log('Taken out of the menu (Customise menu)');
 eq(hiddenItems(undefined), [], 'nothing saved (older versions) = everything shown');
 eq(hiddenItems('x'), [], 'bad saved value is safe');
-eq(['dashboard', 'new', 'clients', 'settings', 'support'].filter(canHide), [], 'core screens, Support & About and Settings can never be taken out');
+eq(['dashboard', 'new', 'clients', 'settings'].filter(canHide), [], 'core screens and Settings can never be taken out');
 eq(['inventory', 'reports'].every(canHide), true, 'other screens can');
 eq(['guide', 'darkMode', 'ghost'].filter(canHide), [], 'top-right buttons and unknown ids are not menu items here');
 eq(hiddenItems(['reports', 'settings', 'ghost', 'reports', 'dashboard', 'controlpanel']), ['reports'], 'saved list cleaned: unknown (also the old controlpanel), locked and repeated ids dropped');

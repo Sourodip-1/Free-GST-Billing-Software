@@ -6,7 +6,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Smartphone } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import { getPhoneAccess, newPairingCode } from '../store';
 import { PairPanel } from './PhoneAccessSettings';
@@ -48,7 +47,6 @@ export default function PhonePairButton({ className, onOpenSettings }) {
           <div className="modal-content" role="dialog" aria-labelledby="phone-pair-title" style={{ maxWidth: shown.pair ? '720px' : '460px' }} onClick={(e) => e.stopPropagation()}>
             <h3 id="phone-pair-title" className="section-title" style={{ margin: '0 0 0.75rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <Smartphone size={20} /> Pair a phone or tablet
-              <HelpButton title="Use on a phone or tablet" doc="phone" size={16} />
             </h3>
             {shown.pair
               ? <PairPanel key={shown.pair.code} pair={shown.pair} onNew={open} devices={shown.status.devices} showDevices />

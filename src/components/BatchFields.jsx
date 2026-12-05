@@ -2,8 +2,7 @@
 // Features). The logic is in utils/batches.js; these only show it. Nothing
 // here is drawn while the switch is off (the screens check batchesOn()).
 import { useState } from 'react';
-import { X } from 'lucide-react';
-import HelpButton from './HelpButton';
+import { X, AlertOctagon, Clock } from 'lucide-react';
 import { toast } from './Toast';
 import { localToday } from '../utils';
 import { parseExpiry, expiryText, isExpired, daysToExpiry, batchKey, UNBATCHED } from '../utils/batches';
@@ -63,12 +62,13 @@ export function BatchListModal({ product, rows, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Batches of ${product.name}`}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Batches of {product.name} <HelpButton title="Stock by batch" doc="products#batches" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Batches of {product.name}</h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={18} /></button>
         </div>
         {rows.length === 0 ? (
           <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>No batches yet. Enter the batch no. and expiry on its purchase bills.</p>
         ) : (
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={`Batches of ${product.name}`}>
           <table className="data-table" style={{ minWidth: 0, fontSize: '0.86rem' }}>
             <thead><tr><th>Batch</th><th>Expiry</th><th style={num}>Stock ({unit})</th></tr></thead>
             <tbody>
@@ -92,6 +92,7 @@ export function BatchListModal({ product, rows, onClose }) {
               </tr>
             </tbody>
           </table>
+          </div>
         )}
         <div className="flex gap-2 justify-end mt-4">
           <button type="button" className="btn btn-secondary" onClick={onClose} title="Close this window">Close</button>
@@ -105,9 +106,9 @@ export function BatchListModal({ product, rows, onClose }) {
 export function ExpiryNotices({ expiring, expired, showExpiring, showExpired, days, onOpen }) {
   const list = (rows) => rows.slice(0, 3).map((r) => `${r.name} ${r.batch} (${expiryText(r.expiry)}, ${r.qty} left)`).join(' · ')
     + (rows.length > 3 ? ` · +${rows.length - 3} more` : '');
-  const item = (rows, cls, icon, heading) => (
+  const item = (rows, cls, Icon, heading) => (
     <button title="Open Products to see the batches" type="button" className={`notice ${cls}`} onClick={onOpen} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-      <span className="notice-icon">{icon}</span>
+      <span className="notice-icon"><Icon size={16} aria-hidden="true" /></span>
       <div style={{ flex: 1 }}>
         <strong>{heading}</strong>
         <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>{list(rows)}</div>
@@ -116,8 +117,8 @@ export function ExpiryNotices({ expiring, expired, showExpiring, showExpired, da
   );
   return (
     <>
-      {showExpired && expired.length > 0 && item(expired, 'notice-danger', '⛔', `${expired.length} batch${expired.length !== 1 ? 'es' : ''} expired with stock left`)}
-      {showExpiring && expiring.length > 0 && item(expiring, 'notice-warn', '⏳', `${expiring.length} batch${expiring.length !== 1 ? 'es' : ''} expiring within ${days} days`)}
+      {showExpired && expired.length > 0 && item(expired, 'notice-danger', AlertOctagon, `${expired.length} batch${expired.length !== 1 ? 'es' : ''} expired with stock left`)}
+      {showExpiring && expiring.length > 0 && item(expiring, 'notice-warn', Clock, `${expiring.length} batch${expiring.length !== 1 ? 'es' : ''} expiring within ${days} days`)}
     </>
   );
 }

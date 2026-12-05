@@ -8,7 +8,6 @@ import { formatCurrency, INVOICE_TYPES, belongsToProfile, isUnassignedToBusiness
 import UnassignedBanner from './UnassignedBanner';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 
 const FREQUENCIES = [
@@ -307,7 +306,7 @@ export default function RecurringInvoices() {
 
       {dueTemplates.length > 0 && (
         <div className="glass-panel p-4 mb-6" style={{ borderLeft: '4px solid #f59e0b', background: 'var(--warn-bg)', color: 'var(--warn-text)' }}>
-          <h4 style={{ marginBottom: '0.5rem', color: 'var(--warn-text)' }}>{dueTemplates.length} invoice{dueTemplates.length > 1 ? 's' : ''} due for generation<HelpButton title="Invoices due for generation" doc="recurring#due-banner" size={16} /></h4>
+          <h4 style={{ marginBottom: '0.5rem', color: 'var(--warn-text)' }}>{dueTemplates.length} invoice{dueTemplates.length > 1 ? 's' : ''} due for generation</h4>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             {dueTemplates.length > 1 && (
               <button type="button" className="btn btn-primary" style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem' }} disabled={generating}
@@ -333,13 +332,12 @@ export default function RecurringInvoices() {
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px', maxHeight: 'calc(90vh / var(--ui-zoom, 1))' }}>
             <h3 className="section-title">
               {editingId ? 'Edit Template' : 'New Recurring Invoice'}
-              <HelpButton title={editingId ? 'Edit Template' : 'New Recurring Invoice'} doc={editingId ? 'recurring#edit-template' : 'recurring#template-form'} size={16} />
             </h3>
 
             {/* Client picker */}
             {!editingId && clients.length > 0 && !form.clientName && (
               <div style={{ marginBottom: '1rem' }}>
-                <label className="form-label">Quick Select Client<HelpButton title="Quick Select Client" doc="recurring#quick-select-client" size={14} /></label>
+                <label className="form-label">Quick Select Client</label>
                 <div className="client-picker">
                   {clients.map(cli => (
                     <button title={`Use ${cli.name} for this template`} key={cli.id} className="client-picker-item" onClick={() => selectClient(cli)}>
@@ -406,7 +404,7 @@ export default function RecurringInvoices() {
             </div>
 
             {/* Line Items */}
-            <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Line Items<HelpButton title="Line Items" doc="recurring#line-items" size={14} /></h4>
+            <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>Line Items</h4>
             {form.items.map((item, idx) => (
               <div key={idx} className="line-item-row" style={{ alignItems: 'flex-end' }}>
                 <div className="line-item-field" style={{ flex: 2 }}>
@@ -446,7 +444,7 @@ export default function RecurringInvoices() {
 
       {/* Templates List */}
       <div className="glass-panel">
-        <div className="table-header"><h3>Recurring Templates<HelpButton title="Recurring Templates" doc="recurring#list" size={16} /></h3></div>
+        <div className="table-header"><h3>Recurring Templates</h3></div>
         {templates.length === 0 ? (
           <div className="empty-state">
             <RefreshCw size={48} />
@@ -483,8 +481,8 @@ export default function RecurringInvoices() {
                       </td>
                       <td>
                         <span className="status-badge" style={{
-                          background: tpl.active !== false ? '#ecfdf5' : '#f3f4f6',
-                          color: tpl.active !== false ? '#059669' : '#6b7280',
+                          background: tpl.active !== false ? 'var(--success-light)' : 'var(--bg-tertiary)',
+                          color: tpl.active !== false ? 'var(--success)' : 'var(--text-secondary)',
                         }}>
                           {tpl.active !== false ? 'Active' : 'Paused'}
                         </span>
@@ -519,6 +517,7 @@ function MadeList({ made, onClose, onPrint, onWhatsApp }) {
       <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="recurring-made-title"
         onClick={e => e.stopPropagation()} style={{ maxWidth: '520px' }}>
         <h3 className="section-title" id="recurring-made-title">{made.length} invoices generated</h3>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Generated recurring invoices">
         <table className="data-table">
           <tbody>
             {made.map(m => (
@@ -535,6 +534,7 @@ function MadeList({ made, onClose, onPrint, onWhatsApp }) {
             ))}
           </tbody>
         </table>
+        </div>
         <div className="flex gap-2 justify-end mt-4">
           <button type="button" className="btn btn-secondary" onClick={onClose} title="Close this list">Close</button>
         </div>

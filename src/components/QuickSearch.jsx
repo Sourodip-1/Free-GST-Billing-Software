@@ -6,7 +6,6 @@ import { HOW_TO, VIEW_LABELS, matchHowTo, matchHelp, whereLabel } from '../utils
 import HELP_INDEX from '../utils/helpIndex.json';
 import { openCustomiseMenu } from './MenuCustomise';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import { spotlight } from '../utils/spotlight';
 import { SETTINGS_ITEMS, tabName } from '../utils/settingsIndex';
 
@@ -45,7 +44,7 @@ export default function QuickSearch({
 
   // A screen switched off in Settings -> Features is not opened (App would
   // send it back to the Dashboard): Features opens instead, with a word why.
-  const canOpen = (view) => view === 'settings' || view === 'support' || navItems.some((i) => i.id === view);
+  const canOpen = (view) => view === 'settings' || navItems.some((i) => i.id === view);
   const takeMeThere = ({ view, section, find, click, action }) => {
     if (action === 'customise-menu') openCustomiseMenu();
     else if (action === 'dark-mode') onDarkMode();
@@ -79,8 +78,6 @@ export default function QuickSearch({
       if (item.id !== 'new') acts.push({ label: `Go to ${item.label}`, run: item.onClick || (() => onView(item.id)) });
     });
     acts.push({ label: 'Go to Settings', run: () => onView('settings') });
-    // v1.10.86 - 'Go to Control Panel' went: its jobs are Settings jumps (utils/settingsIndex.js).
-    acts.push({ label: 'Go to Support & About', run: () => onView('support') });
     if (topIds.includes('guide')) acts.push({ label: 'Open the User Guide', run: onOpenDocs });
     acts.push({ label: 'Toggle dark mode', run: onDarkMode });
     acts.push({ label: 'Show keyboard shortcuts', hint: 'Ctrl+/', run: onShortcuts });
@@ -91,16 +88,16 @@ export default function QuickSearch({
   const records = useMemo(() => ({
     // v1.10.5 - an invoice opens for editing, as a Dashboard row click does.
     invoices: corpus.bills.map((b) => ({
-      name: b.invoiceNumber || '', label: `📄 ${b.invoiceNumber || 'INV-?'} — ${b.clientName || 'No client'}`,
+      name: b.invoiceNumber || '', label: `${b.invoiceNumber || 'INV-?'} — ${b.clientName || 'No client'}`,
       hint: b.invoiceDate ? new Date(b.invoiceDate).toLocaleDateString('en-IN') : '', run: () => onEditInvoice(b),
     })),
     clients: corpus.clients.map((c) => ({
-      name: c.name || '', label: `👤 ${c.name} — client${c.gstin ? ' · GSTIN: ' + c.gstin : ''}`,
+      name: c.name || '', label: `${c.name} — client${c.gstin ? ' · GSTIN: ' + c.gstin : ''}`,
       hint: c.phone || c.email || '', run: () => onView('clients'),
     })),
     // v1.10.83 - a product result opens Products, so none while it is hidden.
     products: navItems.some((i) => i.id === 'inventory') ? corpus.products.map((p) => ({
-      name: p.name || '', label: `📦 ${p.name} — product${p.hsn ? ' · HSN: ' + p.hsn : ''}`,
+      name: p.name || '', label: `${p.name} — product${p.hsn ? ' · HSN: ' + p.hsn : ''}`,
       hint: trackedStock(p) === null ? '' : trackedStock(p) + ' in stock', run: () => onView('inventory'),
     })) : [],
   }), [corpus, navItems, onEditInvoice, onView]);
@@ -111,14 +108,16 @@ export default function QuickSearch({
     const screens = actions.filter(has);
     // v1.10.88 - the same list as the search box at the top of Settings.
     const settings = SETTINGS_ITEMS.filter((s) => !q || `${s.label} ${s.k || ''}`.toLowerCase().includes(q))
-      .map((s) => ({ label: `⚙️ Settings → ${tabName(s.id)} → ${s.label}`, run: () => takeMeThere({ view: 'settings', section: s.id, find: s.find }) }));
+      .map((s) => ({ label: `Settings → ${tabName(s.id)} → ${s.label}`, run: () => takeMeThere({ view: 'settings', section: s.id, find: s.find }) }));
     const howTo = matchHowTo(q).map((h) => ({
       label: h.q, sub: `Opens ${whereLabel(h.go)}`, guide: h.doc, how: true, run: () => takeMeThere(h.go),
     }));
     const shownDocs = new Set(howTo.map((h) => h.guide));
-    const help = matchHelp(q, HELP_INDEX).filter((x) => !shownDocs.has(x.doc)).map((x) => ({
-      label: x.title, sub: x.page, hint: 'Opens in your browser', doc: true, run: () => openGuide(x.doc),
-    }));
+    const help = matchHelp(q, HELP_INDEX)
+      .filter((x) => !shownDocs.has(x.doc) && !/^(support($|#)|dashboard#support-card|dashboard#star-banner|shortcuts#support)/.test(x.doc) && !/support & about|support card|star or support|dicecodes|free forever/i.test(x.title))
+      .map((x) => ({
+        label: x.title, sub: x.page, hint: 'Opens in your browser', doc: true, run: () => openGuide(x.doc),
+      }));
     const recs = q ? [
       ['Invoices', records.invoices], ['Clients', records.clients], ['Products', records.products],
     ].map(([title, list]) => [title, list.filter(has).slice(0, RECORDS_PER_KIND)]) : [];
@@ -204,7 +203,7 @@ export default function QuickSearch({
           ))}
         </div>
         <div className="qs-foot">
-          <span><Command size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} /><span className="qs-keys">↑↓ move · Enter open · Shift+Enter guide · </span>{HOW_TO.length} how-to answers <HelpButton title="Quick search" doc="shortcuts#command-palette" size={16} /></span>
+          <span><Command size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} /><span className="qs-keys">↑↓ move · Enter open · Shift+Enter guide · </span>{HOW_TO.length} how-to answers</span>
           <button title="See all keyboard shortcuts" type="button" className="qs-link" onClick={() => { onClose(); onShortcuts(); }}>All shortcuts (Ctrl+/)</button>
         </div>
       </div>

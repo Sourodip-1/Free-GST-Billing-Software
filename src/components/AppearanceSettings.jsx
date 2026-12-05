@@ -4,21 +4,18 @@
 // row density. Each choice applies and is remembered at once (no Save).
 import { useEffect, useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
-import HelpButton from './HelpButton';
 import {
   APP_COLOURS, DEFAULT_COLOUR, getAppColour, setAppColour,
   TEXT_SIZES, getTextSize, setTextSize, getCompact, setCompact,
   A11Y, A11Y_EVENT, getA11y, setA11y, THEME_EVENT, getDark, setDark,
 } from '../utils/appLook';
 import { getMenuDots, setMenuDots } from '../store';
-import { screenNewsOn, setScreenNewsOn } from '../utils/screenNews';
 
 export default function AppearanceSettings() {
   const [colour, setColour] = useState(getAppColour);
   const [size, setSize] = useState(getTextSize);
   const [compact, setCompactState] = useState(getCompact);
   const [dots, setDots] = useState(getMenuDots);
-  const [news, setNews] = useState(screenNewsOn);
   const readA11y = () => Object.fromEntries(A11Y.map((a) => [a.id, getA11y(a.id)]));
   const [a11y, setA11yState] = useState(readA11y);
   const [dark, setDarkState] = useState(getDark);
@@ -42,7 +39,7 @@ export default function AppearanceSettings() {
 
   return (
     <>
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Appearance <HelpButton title="Appearance" doc="settings#appearance" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Appearance</h3>
       <p className="save-note">Saves as you change it.</p>
       <p className="page-subtitle" style={{ margin: '0 0 1rem', maxWidth: '72ch' }}>
         How the app looks on this computer. Your invoices, PDFs and prints do not change: their colour and size are in Print &amp; PDF.
@@ -101,19 +98,6 @@ export default function AppearanceSettings() {
           <span style={{ margin: 0 }}>
             <b style={{ color: 'var(--text)', fontSize: '0.92rem' }}>Red dots in the menu</b>
             <span>A red dot on a menu item when something there needs you: overdue invoices, low stock, a GST return due, a recurring invoice, an update, or a screen with something new. Point at a dot to see why. The bell at the top keeps working when this is off. To stop one kind of reminder, use Features → Reminders.</span>
-          </span>
-        </label>
-      </div>
-
-      {/* v1.10.88 - "New on this screen" after an update (utils/screenNews.js). */}
-      <div className="look-row">
-        <label className="look-row-label" style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', cursor: 'pointer' }}
-          title="Untick to stop the small New on this screen window after updates">
-          <input type="checkbox" checked={news} onChange={(e) => setNews(setScreenNewsOn(e.target.checked))}
-            style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }} />
-          <span style={{ margin: 0 }}>
-            <b style={{ color: 'var(--text)', fontSize: '0.92rem' }}>Show what&apos;s new on each screen after an update</b>
-            <span>The first time you open a screen that changed, a small window lists what is new there. Once per screen.</span>
           </span>
         </label>
       </div>

@@ -2,7 +2,6 @@
 // shows while some are ticked, like the Dashboard's.
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import HelpButton from './HelpButton';
 
 // `rows` are the rows on screen: a ticked row that a filter hides is not
 // counted, so a bulk action never reaches a row the user cannot see.
@@ -22,7 +21,7 @@ export function useTicks(rows) {
 
 export const bulkBtn = { fontSize: '0.75rem', padding: '0.3rem 0.6rem' };
 
-export default function BulkBar({ count, onClear, doc, children }) {
+export default function BulkBar({ count, onClear, children }) {
   if (!count) return null;
   return (
     <div className="bulk-bar" style={{
@@ -31,7 +30,7 @@ export default function BulkBar({ count, onClear, doc, children }) {
       background: 'var(--info-bg)', border: '1px solid var(--info-border)',
       borderRadius: '8px', color: 'var(--info-text)',
     }}>
-      <strong style={{ fontSize: '0.88rem' }}>{count} selected {doc && <HelpButton title="Ticking several rows" doc={doc} size={14} />}</strong>
+      <strong style={{ fontSize: '0.88rem' }}>{count} selected</strong>
       {children}
       <button type="button" className="icon-btn" onClick={onClear} title="Clear selection" aria-label="Clear selection" style={{ marginLeft: 'auto' }}>
         <X size={14} />

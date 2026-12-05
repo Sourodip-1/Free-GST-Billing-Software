@@ -1,9 +1,8 @@
 // v1.10.88 - Settings -> Features -> Reminders: one switch for each kind of
-// reminder in the 🔔 bell (utils/attention.js REMINDER_KINDS). Off hides it
-// in the bell and its red dot in the menu. Saves as you change it, on this
+// reminder in the notifications bell (utils/attention.js REMINDER_KINDS). Off hides it
+// in the bell and its indicator in the menu. Saves as you change it, on this
 // computer (store.js setReminderSwitch, mirrored to the data folder).
 import { useState } from 'react';
-import HelpButton from './HelpButton';
 import { getReminderSwitches, setReminderSwitch, getEnabledModules } from '../store';
 import { REMINDER_KINDS, reminderOn } from '../utils/attention';
 
@@ -15,10 +14,10 @@ export default function ReminderSettings() {
   const groups = [...new Set(REMINDER_KINDS.map((k) => k.group))];
   return (
     <>
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Reminders <HelpButton title="Reminders" doc="settings#reminders" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Reminders</h3>
       <p className="save-note">Saves as you change it.</p>
       <p className="page-subtitle" style={{ margin: '0 0 0.75rem', maxWidth: '72ch' }}>
-        What the 🔔 bell at the top reminds you about. Untick one to stop it in the bell and its red dot in the menu. The tax reminders start on only when you use that feature.
+        Choose which reminders appear in the notifications bell. Tax reminders activate automatically when their module is enabled.
       </p>
       {groups.map((g) => (
         <div key={g} style={{ marginBottom: '0.75rem' }}>

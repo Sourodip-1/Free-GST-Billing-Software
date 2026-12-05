@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
+import ProblemLog from './ProblemLog';
 import { docsLink, localToday } from '../utils';
 import { markBackupCopied } from '../utils/backupReminder';
 import { runUpdateNow } from '../store';
@@ -107,26 +107,26 @@ export function BackupFiles({ status }) {
   const { busy, can, label, runAction, launchScript } = act;
   return (
     <div id="section-backupzip" className="settings-row">
-      <h4 className="settings-row-title">Backup file (ZIP) <HelpButton title="Backup file (ZIP)" doc="backup#backup-zip" size={16} style={{ marginLeft: 6 }} /></h4>
+      <h4 className="settings-row-title">Backup file (ZIP)</h4>
       {status?.code === 'pc-only' ? <PcOnly /> : (
         <>
           <p className="page-subtitle mb-4">Your whole data folder as one ZIP, to keep on a pen drive or carry to a new computer. Create one, or restore your data from one.</p>
           <div className="app-actions-grid">
-            <ActionCard icon={<Download size={22} />} title="Backup Data" doc="backup#backup" tip="Save your whole data folder as one ZIP file"
+            <ActionCard icon={<Download size={22} />} title="Backup Data" tip="Save your whole data folder as one ZIP file"
               body="Zips your data folder into Documents/FreeGSTBill Backups, with the date and time. New computer? Copy that ZIP to it, install the app there, then Restore Backup."
               buttonLabel={label('backup', 'Create Backup', 'Backing up…')}
               disabled={!!busy || !can('backup')} onClick={() => runAction('backup')} />
-            <ActionCard icon={<Upload size={22} />} title="Restore Backup" doc="backup#restore" tip="Pick a backup ZIP to bring your data back from"
+            <ActionCard icon={<Upload size={22} />} title="Restore Backup" tip="Pick a backup ZIP to bring your data back from"
               body="Pick a backup ZIP. Your data as it is now is saved first, as a safety net."
               buttonLabel={label('restore', 'Choose Backup ZIP', 'Restoring…')}
               disabled={!!busy || !can('restore')} onClick={() => launchScript('restore')} />
             {/* v1.10.86 (maintainer, 19 Nov) - "Move to Another PC" folded into
                  Create Backup: the same ZIP moves the books (Backup, then Restore
                  on the new PC). The launcher keeps its own Move option. */}
-            <ActionCard icon={<FolderOpen size={22} />} title="Open Data Folder" doc="backup#where-data-lives" tip="Open the folder where your data is kept"
+            <ActionCard icon={<FolderOpen size={22} />} title="Open Data Folder" tip="Open the folder where your data is kept"
               body="The folder where your bills, clients, products and settings are kept."
               buttonLabel="Open" disabled={!!busy} onClick={() => runAction('open-data-folder')} />
-            <ActionCard icon={<FolderOpen size={22} />} title="Open Backups Folder" doc="backup#backup-zip" tip="Open the folder where your backup ZIPs are kept"
+            <ActionCard icon={<FolderOpen size={22} />} title="Open Backups Folder" tip="Open the folder where your backup ZIPs are kept"
               body="Documents/FreeGSTBill Backups, where every backup ZIP is kept."
               buttonLabel="Open" disabled={!!busy} onClick={() => runAction('open-backups-folder')} />
           </div>
@@ -151,17 +151,18 @@ export function AppAndUpdates({ status }) {
   return (
     <>
       <div id="section-updates" className="glass-panel p-6 mb-6" style={{ order: 11 }}>
-        <h3 className="section-title">App &amp; updates <HelpButton title="App & updates" doc="settings#updates" size={16} style={{ marginLeft: 6 }} /></h3>
-        <p className="save-note">Nothing to save: each button works when you click it.</p>
+        <h3 className="section-title">App &amp; updates</h3>
+        <p className="save-note">Actions run immediately when clicked.</p>
         {status && !status.error && <p className="page-subtitle mb-4">{installedWith(status)}</p>}
         {status && !status.error && <AppInfo status={status} />}
         <UpdateRow act={act} status={status} />
         {act.lastResult?.action === 'update' && <ResultPanel result={act.lastResult} />}
         {status && !status.error && <TechDetails status={status} />}
+        <ProblemLog />
       </div>
       <div id="section-app" className="glass-panel p-6 mb-6" style={{ order: 11 }}>
-        <h3 className="section-title">Restart, stop or remove the app <HelpButton title="Restart, stop or remove the app" doc="settings#restart" size={16} style={{ marginLeft: 6 }} /></h3>
-        <p className="save-note">Nothing to save: each button works when you click it.</p>
+        <h3 className="section-title">Restart, stop or remove the app</h3>
+        <p className="save-note">Actions run immediately when clicked.</p>
         {pcOnly ? <PcOnly /> : <AppActions act={act} status={status} />}
       </div>
     </>
@@ -232,7 +233,7 @@ function UpdateRow({ act, status }) {
         <div className="notice notice-warn" style={{ marginBottom: '1rem' }}>
           <AlertCircle size={18} />
           <div>
-            <strong>Update and backup scripts not found.</strong> <HelpButton title="Update and backup scripts not found" doc="settings#scripts-missing" size={16} /> They come with the downloaded ZIP, in the
+            <strong>Update and backup scripts not found.</strong> They come with the downloaded ZIP, in the
             <code> _system</code> folder next to the app. If you started the app from source code, or copied it
             without those files, download the latest ZIP from GitHub. Your data can still be saved with
             <em> Export Backup…</em> in the Backups card on the Data &amp; Backups tab.
@@ -302,25 +303,25 @@ function AppActions({ act, status }) {
   return (
     <>
       <div className="app-actions-grid">
-        <ActionCard icon={<RotateCcw size={22} />} title="Restart the App" doc="settings#restart" tip="Restart the app and reload this page"
+        <ActionCard icon={<RotateCcw size={22} />} title="Restart the App" tip="Restart the app and reload this page"
           body="Something not working or stuck? Restarts the app in a few seconds and reloads this page. Save an open invoice first."
           buttonLabel={busy === 'restart' ? 'Restarting…' : 'Restart'} disabled={!!busy} onClick={restartApp} />
         {/* v1.10.84 (maintainer) - not in the Windows Setup's app: its window's
              tray icon has Quit (window AND server), and a server stopped from
              inside the window is started again by the window's self-repair. */}
         {!status?.installed && (
-          <ActionCard icon={<StopCircle size={22} />} title="Stop Server" doc="settings#stop" tip="Turn the app off until you open it again"
+          <ActionCard icon={<StopCircle size={22} />} title="Stop Server" tip="Turn the app off until you open it again"
             body="Turns the app off. It stops answering until you open it again from its icon or launcher."
             buttonLabel={label('stop', 'Stop Server', 'Stopping…')}
             disabled={!!busy || !can('stop')} onClick={() => launchScript('stop')} variant="danger" />
         )}
         {status?.installed ? (
           // The Setup's app is removed like other Windows programs.
-          <ActionCard icon={<Trash2 size={22} />} title="Remove the App" doc="settings#remove" tip="Open Windows Apps to uninstall Free GST Billing"
+          <ActionCard icon={<Trash2 size={22} />} title="Remove the App" tip="Open Windows Apps to uninstall Free GST Billing"
             body="Remove it like other Windows programs: Settings → Apps → Installed apps → Free GST Billing → Uninstall. It asks before deleting your books; the answer is No unless you choose Yes."
             buttonLabel="Open Windows Apps" disabled={!!busy} onClick={() => runAction('open-apps-settings')} variant="danger" />
         ) : (
-          <ActionCard icon={<Trash2 size={22} />} title="Remove the App" doc="settings#remove" tip="Uninstall the app from this computer"
+          <ActionCard icon={<Trash2 size={22} />} title="Remove the App" tip="Uninstall the app from this computer"
             body="Uninstalls the app and its icons from this computer. You choose whether your data, PDFs and backups go too."
             buttonLabel={status && !status.canRemove ? 'How to remove it' : 'Remove…'}
             disabled={!!busy || !status || !!status.error} onClick={openRemove} variant="danger" />
@@ -431,7 +432,6 @@ function ResultPanel({ result }) {
       <h4 style={{ margin: '0 0 0.6rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         {result.ok ? <CheckCircle size={18} color="#22c55e" /> : <AlertCircle size={18} color="#ef4444" />}
         {prettyAction(result.action)} — {result.ok ? 'OK' : 'Failed'}
-        <HelpButton title="The result panel" doc="settings#result" size={16} />
       </h4>
       {result.stdout && (
         <details open>
@@ -466,13 +466,13 @@ function StatCell({ label, value, small = false }) {
   );
 }
 
-function ActionCard({ icon, title, tip, body, buttonLabel, disabled, onClick, variant, doc }) {
+function ActionCard({ icon, title, tip, body, buttonLabel, disabled, onClick, variant }) {
   const danger = variant === 'danger' ? { background: '#dc2626', color: '#fff', borderColor: '#dc2626' } : {};
   return (
     <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--primary)' }}>
         {icon}
-        <h4 style={{ margin: 0, fontSize: '0.95rem' }}>{title} <HelpButton title={title} doc={doc} size={16} /></h4>
+        <h4 style={{ margin: 0, fontSize: '0.95rem' }}>{title}</h4>
       </div>
       <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', flex: 1 }}>{body}</p>
       <button title={tip} className="btn btn-secondary" disabled={disabled} onClick={onClick}

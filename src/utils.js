@@ -661,6 +661,7 @@ export const ORDER_DETAIL_FIELDS = [
   { key: 'otherReferences', label: 'Other references' },
   { key: 'deliveryNote', label: 'Delivery Note' },
   { key: 'deliveryNoteDate', label: 'Delivery note date', type: 'date' },
+  { key: 'ewayBillNo', label: 'Eway Bill Number', placeholder: 'e.g. 123456789012' },
   { key: 'dispatchDocNo', label: 'Dispatch Doc No' },
   { key: 'dispatchedThrough', label: 'Dispatched through', placeholder: 'e.g. VRL Logistics, by road' },
   { key: 'destination', label: 'Destination' },
@@ -680,6 +681,7 @@ export const invoiceOptionOn = (options, key, style = options?.pdfStyle) => {
   const v = options?.[key];
   if (v !== undefined && v !== null) return !!v;
   if (OPTIONS_OFF_BY_DEFAULT.includes(key)) return false;
+  if (key === 'showHsnSummary' && style === 'tally-classic') return true;
   if (OPTIONS_ON_FOR_TALLY.includes(key)) return style === 'tally';
   return true;
 };
@@ -2164,8 +2166,8 @@ export const isValidUpiId = (s) => /^[\w.-]+@[\w.-]+$/.test(String(s || '').trim
 // v1.10.83 - the sidebar is listed item by item in MENU_ITEMS (order,
 // switch, one plain line each), and the other modules are grouped by the
 // screen they live on, so the Features tab reads like the app itself.
-// `module: null` = always shown (Settings, Support & About with the
-// DiceCodes branding, and Lock app, which only appears once a PIN is set).
+// `module: null` = always shown (Settings, and Lock app, which only appears
+// once a PIN is set).
 // `section` is the part of the sidebar: 'main' (top) or 'bottom'.
 export const MENU_ITEMS = [
   // v1.10.88 - the menu says what the screen holds (the id stays 'dashboard';
@@ -2195,7 +2197,6 @@ export const MENU_ITEMS = [
   { id: 'phone', label: 'Pair a phone', module: 'phoneButton', section: 'top', help: 'In the gear menu: the QR code to use the app on a phone or tablet on the same Wi-Fi.' },
   { id: 'offline', label: 'Offline mode', module: 'offlineButton', section: 'top', help: 'In the gear menu: turn Offline mode on or off, and see what changes.' },
   { id: 'darkMode', label: 'Dark mode', module: 'darkMode', section: 'top', help: 'In the gear menu: light or dark screens.' },
-  { id: 'support', label: 'Support & About', module: null, section: 'bottom', help: 'Who makes this app, version and how to get help.' },
   // v1.10.86 - Control Panel moved into Settings (App & updates, Data & Backups).
   // A saved order or hidden list naming 'controlpanel' still loads: unknown ids are ignored.
   { id: 'settings', label: 'Settings', module: null, section: 'bottom', help: 'Always here, so you can turn things back on.' },

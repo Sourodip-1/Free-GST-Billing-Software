@@ -21,7 +21,6 @@ import {
 } from '../utils/bankMatch';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import ComboInput from './ComboInput';
 
@@ -376,13 +375,12 @@ export default function BankMatching({ tabs }) {
           </button>
           <input ref={fileRef} type="file" accept=".csv,.xlsx,text/csv" style={{ display: 'none' }} aria-label="Bank statement file"
             onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ''; }} />
-          <HelpButton title="Importing a statement" doc="cash-book#bank-import" size={16} />
         </div>
         <p style={{ ...muted, margin: '0.5rem 0 0' }}>Download the statement from net-banking as CSV or Excel (.xlsx). Lines already imported are skipped, so an overlapping statement is safe.</p>
       </div>
 
       {lines.length > 0 && (
-        <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))' }}>
           {statCard(<ListChecks size={22} />, 'blue', 'Lines', summary.lines, `${statements.length} statement${statements.length === 1 ? '' : 's'}`)}
           {statCard(<Check size={22} />, 'green', 'Matched', summary.matched, summary.ignored ? `${summary.ignored} ignored` : '')}
           {statCard(<Landmark size={22} />, 'amber', 'To match', summary.unmatched, `In ${formatCurrency(summary.unmatchedIn)} · Out ${formatCurrency(summary.unmatchedOut)}`)}
@@ -429,7 +427,7 @@ export default function BankMatching({ tabs }) {
                   <th>Description</th>
                   <th style={{ textAlign: 'right' }}>Money in</th>
                   <th style={{ textAlign: 'right' }}>Money out</th>
-                  <th>Match <HelpButton title="How lines are matched" doc="cash-book#bank-suggestions" size={14} /></th>
+                  <th>Match</th>
                   <th className="col-center">Actions</th>
                 </tr>
               </thead>

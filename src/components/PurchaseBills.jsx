@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { ShoppingCart, Plus, Edit3, Trash2, Search, X, Save, Download, Wand2, Eye, ClipboardList, IndianRupee, RotateCcw, FileText, CheckCircle, UserPlus, ArrowLeft } from 'lucide-react';
-import HelpButton from './HelpButton';
+import { ShoppingCart, Plus, Edit3, Trash2, Search, X, Save, Download, ScanLine, Eye, ClipboardList, IndianRupee, RotateCcw, FileText, CheckCircle, UserPlus, ArrowLeft } from 'lucide-react';
 import PageHeader, { BarButton } from './PageHeader';
 import { getAllPurchases, savePurchase, deletePurchase, getAllProducts, saveProduct, getProfile, getEnabledModules, getAllPurchaseOrders, savePurchaseOrder, getNextPoNumber, getAllDebitNotes, saveDebitNote } from '../store';
 import { formatCurrency, getFYOptions, belongsToProfile, isUnassignedToBusiness, isInterstateSupply, localToday, roundQty, splitPurchaseTax, isModuleEnabled, businessKeyOf, getAllUnits, TDS_SECTIONS_2025, tdsSectionsFor, movedSection, sectionShort } from '../utils';
@@ -1564,7 +1563,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
               </div>
             ) : (
             <div className="form-group">
-              <label className="form-label">Payment Status <HelpButton title="Paying suppliers" doc="purchases#payment-status" size={13} /></label>
+              <label className="form-label">Payment Status</label>
               {/* v1.10.83 (#123) - with payments recorded, they decide the
                   status: change them from the ₹ button in the list. A part
                   payment needs its amount, so Partly paid is not offered here
@@ -1607,7 +1606,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                 onChange={e => updateSupplierGstin(e.target.value)} placeholder="15-digit GSTIN" maxLength={15} />
             </div>
             {/* v1.10.29 — Supplier address for the PDF. Optional; full width row. */}
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">Supplier Address (optional)</label>
               <input type="text" className="form-input" value={form.supplierAddress || ''}
                 onChange={e => updateField('supplierAddress', e.target.value)}
@@ -1619,7 +1618,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                 <input type="text" className="form-input" value={form.poNumber}
                   onChange={e => updateField('poNumber', e.target.value)} placeholder="PO/26-27/0001" />
               </div>
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Notes / terms (optional)</label>
                 <textarea className="form-input" rows={3} value={form.note}
                   onChange={e => updateField('note', e.target.value)} placeholder="Delivery address, payment terms, packing..." />
@@ -1632,11 +1631,11 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                 onChange={e => updateField('invoiceNumber', e.target.value)} placeholder="As printed on their bill" />
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="purchase-voucher-no">Purchase no. <HelpButton title="Purchase number" doc="purchases#purchase-number" size={13} /></label>
+              <label className="form-label" htmlFor="purchase-voucher-no">Purchase no.</label>
               <input id="purchase-voucher-no" type="text" className="form-input" value={form.voucherNumber || ''}
                 onChange={e => updateField('voucherNumber', e.target.value)} placeholder={editingId ? 'None (saved before purchase numbers)' : 'PUR/26-27/0001'} />
             </div>
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">Note (optional)</label>
               <input type="text" className="form-input" value={form.note}
                 onChange={e => updateField('note', e.target.value)} placeholder="Any note..." />
@@ -1649,7 +1648,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                   onChange={(id, name) => setForm(prev => ({ ...prev, costCentre: id, costCentreName: name }))} />
               </div>
             )}
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', cursor: 'pointer' }}>
                 <input type="checkbox" checked={!!form.interstate}
                   onChange={e => updateField('interstate', e.target.checked)}
@@ -1664,7 +1663,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
             </div>
             {/* v1.10.86 - reverse charge: you pay this bill's GST to the government. */}
             {!isPo && (
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', cursor: 'pointer' }}>
                   <input type="checkbox" className="purchase-rcm" checked={!!form.reverseCharge}
                     onChange={e => updateField('reverseCharge', e.target.checked)}
@@ -1683,7 +1682,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
 
         <section className="glass-panel purchase-section">
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
-            <h2 className="purchase-section-title" style={{ margin: 0 }}>Items <HelpButton title="Items on the bill" doc="purchases#purchase-items" size={16} /></h2>
+            <h2 className="purchase-section-title" style={{ margin: 0 }}>Items</h2>
             {/* v1.10.85 (#171, #160) - extra columns, off until wanted. */}
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', cursor: 'pointer', color: 'var(--text-muted)' }}>
               <input type="checkbox" checked={showDiscountCol} disabled={showDiscountCol && !lineCols.discount}
@@ -1897,7 +1896,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
               the items, GST on what is left (as a trade discount on invoices). */}
           {!isPo && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', flexWrap: 'wrap' }}>
-              <label htmlFor="bill-discount" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Discount on whole bill <HelpButton title="Discount on the whole bill" doc="purchases#bill-discount" size={14} /></label>
+              <label htmlFor="bill-discount" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Discount on whole bill</label>
               <input id="bill-discount" type="number" min="0" step="any" className="form-input" style={{ width: 110 }} placeholder="0"
                 value={form.billDiscountValue} onFocus={e => e.target.select()}
                 onChange={e => updateField('billDiscountValue', e.target.value)} />
@@ -1925,13 +1924,12 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                   }}
                     style={{ width: 14, height: 14, accentColor: 'var(--primary)' }} />
                   <span><strong>TDS deducted</strong> — you keep back income-tax TDS from this supplier's payment and deposit it yourself</span>
-                  <HelpButton title="TDS on a purchase bill" doc="purchases#purchase-tds" size={14} />
                 </label>
                 {form.tdsOn && (
                   <PurchaseTdsFields form={form} setForm={setForm} taxable={formTotals.taxable} purchases={purchases} editingId={editingId} />
                 )}
             </div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', cursor: 'pointer', marginTop: '0.6rem', color: '#475569' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', cursor: 'pointer', marginTop: '0.6rem', color: 'var(--text-secondary)' }}>
               <input type="checkbox" checked={!!form.applyRoundOff}
                 onChange={e => updateField('applyRoundOff', e.target.checked)}
                 style={{ width: 14, height: 14, accentColor: 'var(--primary)' }} />
@@ -1998,7 +1996,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
         help={{ title: 'Purchases — how to use', doc: 'purchases' }}
         subtitle="Track supplier invoices for ITC claims in GSTR-3B"
         secondary={tab !== 'orders' && tab !== 'suppliers' && <>
-          <BarButton icon={Wand2} label="Import from image (OCR)" onClick={() => setShowOCR(true)}
+          <BarButton icon={ScanLine} label="Import from image (OCR)" onClick={() => setShowOCR(true)}
             title="Import from image (OCR): fill in a bill from a photo or scan of it" />
           <BulkCsvImport kind="purchase" onDone={() => { loadPurchases(); loadProducts(); }} />
         </>}
@@ -2064,7 +2062,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
           <div className="modal-overlay" onClick={() => setViewPurchase(null)}>
             <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <h3 className="section-title" style={{ margin: 0 }}>Purchase Bill · {p.invoiceNumber || '—'} <HelpButton title="Viewing a purchase bill" doc="purchases#view-bill" size={16} /></h3>
+                <h3 className="section-title" style={{ margin: 0 }}>Purchase Bill · {p.invoiceNumber || '—'}</h3>
                 <button className="icon-btn" onClick={() => setViewPurchase(null)} title="Close"><X size={18} /></button>
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
@@ -2164,7 +2162,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
               </div>
               {hasPurchasePayments(p) && (
                 <div style={{ marginTop: '1rem' }}>
-                  <div className="form-label">Payments made <HelpButton title="Payment history" doc="purchases#payment-history" size={14} /></div>
+                  <div className="form-label">Payments made</div>
                   <div className="payment-history">
                     {p.payments.map((x, i) => (
                       <div key={x.id || i} className="payment-row" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
@@ -2217,7 +2215,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
         <div className="stat-card">
           <div className="stat-icon stat-icon-amber"><IndianRupee size={22} /></div>
           <div>
-            <p className="stat-label">Owed to suppliers <HelpButton title="Owed to suppliers" doc="purchases#owed-to-suppliers" size={13} /></p>
+            <p className="stat-label">Owed to suppliers</p>
             <h2 className="stat-value" style={{ color: totalStats.owed > 0.005 ? 'var(--danger)' : undefined, '--len': formatCurrency(totalStats.owed).length }}>{formatCurrency(totalStats.owed)}</h2>
             {/* v1.10.88 (#238) - opening balances of saved suppliers, not in the bills above. */}
             {openingOwed > 0.005 && <p className="text-muted" style={{ fontSize: '0.72rem', margin: 0 }} title="Saved suppliers' opening balances still to pay (Suppliers button)">plus {formatCurrency(openingOwed)} opening balances</p>}
@@ -2264,7 +2262,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
       {tab === 'bills' && (
       <div className="glass-panel">
         <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-          <h3>Purchase Records <HelpButton title="Purchase Records" doc="purchases#purchase-list" size={16} /></h3>
+          <h3>Purchase Records</h3>
           {/* v1.10.86 - (#194) opens on the supplier searched for, when the list shows only one. */}
           {purchases.length > 0 && (
             <button type="button" className="btn btn-secondary" style={{ marginLeft: 'auto' }}

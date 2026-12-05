@@ -5,7 +5,6 @@ import { formatCurrency, numberToWords, belongsToProfile, isUnassignedToBusiness
 import UnassignedBanner from './UnassignedBanner';
 import { toast } from './Toast';
 import { confirmAction, promptAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import ReceiptForm, { stripReceiptFromBill, saveBillPayments } from './ReceiptForm';
 import { isReceiptsPayment } from '../utils/bankMatch';
@@ -218,7 +217,7 @@ export default function ReceiptVoucher() {
 
       {/* Receipts Table */}
       <div className="glass-panel">
-        <div className="table-header"><h3>Payment Receipts<HelpButton title="Payment Receipts" doc="receipts#receipt-list" size={16} /></h3></div>
+        <div className="table-header"><h3>Payment Receipts</h3></div>
         {filtered.length === 0 ? (
           <div className="empty-state">
             <Receipt size={48} />

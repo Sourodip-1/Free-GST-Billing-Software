@@ -4,7 +4,6 @@ import { getAllBills, getAllExpenses, getAllPurchases, getProfile, getAllDebitNo
 import { debitNoteTotals } from '../utils/debitNotes';
 import { formatCurrency } from '../utils';
 import { getPrintSettings } from '../utils/printSettings';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 
 // v1.10.31 — Parse the user's chosen PDF accent (hex like "#1e40af") into
@@ -275,7 +274,7 @@ export default function IncomeTax() {
           <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start' }}>
             <Info size={18} style={{ color: '#b45309', flexShrink: 0, marginTop: 2 }} />
             <div style={{ fontSize: '0.88rem', lineHeight: 1.5 }}>
-              <strong>These figures are for {yearLabel(fy)}, not the current FY {getFinancialYearLabel()}.<HelpButton title="Which year the figures are for" doc="income-tax#which-year" size={16} /></strong>
+              <strong>These figures are for {yearLabel(fy)}, not the current FY {getFinancialYearLabel()}.</strong>
               <div style={{ marginTop: '0.35rem', color: 'var(--text-muted)' }}>
                 The tax slabs, rebate limits and capital-gains rates built into this
                 app go up to {yearLabel(TAX_YEARS[0])}. Rates for FY {getFinancialYearLabel()} are
@@ -301,10 +300,6 @@ export default function IncomeTax() {
               title={t.help}>
               <t.icon size={15} /> {t.label}
             </button>
-          ))}
-          {/* The ? opens the guide at the tab on screen. */}
-          {TABS.filter(t => t.key === tab).map(t => (
-            <HelpButton key={t.key} title={t.label} doc={t.doc} size={16} style={{ alignSelf: 'center' }} />
           ))}
         </div>
       </div>
@@ -410,8 +405,8 @@ function PresumptiveTab({ presumptiveInputs, setPresumptiveInputs, presumptive, 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '1rem' }}>
       <div className="glass-panel p-4">
-        <h3 className="section-title" style={{ marginTop: 0 }}>Section<HelpButton title="Section: 44AD, 44ADA or 44AE" doc="income-tax#presumptive-sections" size={16} /></h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', marginBottom: '1rem' }}>
+        <h3 className="section-title" style={{ marginTop: 0 }}>Section</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', gap: '0.5rem', marginBottom: '1rem' }}>
           {[
             { key: '44AD',  label: '§44AD',  hint: 'Trading / Retail / Manufacturing' },
             { key: '44ADA', label: '§44ADA', hint: 'Professionals (CA, doctor, lawyer, consultant)' },
@@ -456,7 +451,7 @@ function PresumptiveTab({ presumptiveInputs, setPresumptiveInputs, presumptive, 
       <div>
         {presumptive && (
           <div className="glass-panel p-4" style={{ marginBottom: '1rem' }}>
-            <h3 className="section-title" style={{ marginTop: 0 }}>Presumptive computation<HelpButton title="Presumptive computation" doc="income-tax#presumptive-computation" size={16} /></h3>
+            <h3 className="section-title" style={{ marginTop: 0 }}>Presumptive computation</h3>
             {presumptiveInputs.section !== '44AE' && (
               <>
                 <Row label="Turnover / gross receipts" value={presumptive.turnover} />
@@ -489,7 +484,7 @@ function PresumptiveTab({ presumptiveInputs, setPresumptiveInputs, presumptive, 
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
             <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--primary)' }} />
             <div>
-              <strong>Why presumptive taxation?<HelpButton title="Why presumptive taxation?" doc="income-tax#why-presumptive" size={16} /></strong>
+              <strong>Why presumptive taxation?</strong>
               <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.2rem', lineHeight: 1.6 }}>
                 <li>Skip full books of account + audit (§44AB)</li>
                 <li>Skip advance-tax installments — pay 100% by 15 March</li>
@@ -527,8 +522,8 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
   return (
     <>
       <div className="glass-panel p-4" style={{ marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Advance Tax Schedule<HelpButton title="Advance Tax Schedule" doc="income-tax#advance-schedule" size={16} /></h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <h3 className="section-title" style={{ margin: 0 }}>Advance Tax Schedule</h3>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <label style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <input type="checkbox" checked={advanceInputs.mode === 'presumptive'}
@@ -541,7 +536,7 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
           Based on your recommended <strong style={{ textTransform: 'uppercase' }}>{recommended}</strong> Regime total tax of <strong>{formatCurrency(totalTax)}</strong>.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '1rem', marginBottom: '1rem' }}>
           <NumberInput label="TDS already deducted" hint="From salary, contract payments, interest — as per Form 26AS" value={advanceInputs.tdsCredit} onChange={v => set({ tdsCredit: v })} />
           <div>
             <Row label="Total tax liability" value={totalTax} />
@@ -551,7 +546,7 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
         </div>
 
         {!schedule.applies && (
-          <div style={{ padding: '0.75rem', background: 'var(--success-bg, #ecfdf5)', borderRadius: 6, fontSize: '0.85rem' }}>
+          <div style={{ padding: '0.75rem', background: 'var(--info-bg)', border: '1px solid var(--info-border)', color: 'var(--info-text)', borderRadius: 6, fontSize: '0.85rem' }}>
             <Check size={14} style={{ display: 'inline', marginRight: 4 }} />
             {schedule.note}
           </div>
@@ -561,6 +556,7 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
       {schedule.applies && (
         <>
           <div className="glass-panel p-0" style={{ marginBottom: '1rem', overflow: 'hidden' }}>
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Advance tax schedule">
             <table className="data-table" style={{ marginBottom: 0 }}>
               <thead>
                 <tr>
@@ -587,14 +583,15 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1rem', marginBottom: '1rem' }}>
             <div className="glass-panel p-4">
-              <h4 style={{ marginTop: 0, marginBottom: '0.5rem' }}>Payments made<HelpButton title="Payments made" doc="income-tax#advance-payments" size={16} /></h4>
+              <h4 style={{ marginTop: 0, marginBottom: '0.5rem' }}>Payments made</h4>
               {(advanceInputs.payments || []).length === 0 && <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>No advance-tax payments recorded yet.</p>}
               {(advanceInputs.payments || []).map((p, i) => (
-                <div key={i} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
+                <div key={i} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                   <input type="date" className="form-input" style={{ fontSize: '0.82rem', padding: '0.35rem' }}
                     value={p.date} onChange={e => updatePayment(i, { date: e.target.value })} />
                   <input type="number" className="form-input" style={{ fontSize: '0.82rem', padding: '0.35rem' }}
@@ -609,7 +606,7 @@ function AdvanceTaxTab({ advanceInputs, setAdvanceInputs, schedule, totalTax, re
             </div>
 
             <div className="glass-panel p-4">
-              <h4 style={{ marginTop: 0, marginBottom: '0.5rem' }}>Interest under §234B / §234C<HelpButton title="Interest under 234B / 234C" doc="income-tax#interest-234" size={16} /></h4>
+              <h4 style={{ marginTop: 0, marginBottom: '0.5rem' }}>Interest under §234B / §234C</h4>
               <Row label="§234C — installment shortfall" value={interest234C} muted={!interest234C} />
               <Row label="§234B — post year-end delay (1% per month)" value={interest234B} muted={!interest234B} />
               <Row label="Total interest" value={interest234B + interest234C} bold />
@@ -648,7 +645,7 @@ function RegimeCalculatorTab({ inputs, setInputs, comparison, onReset }) {
       {/* Left column: inputs */}
       <div className="glass-panel p-4">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Your income<HelpButton title="Your income" doc="income-tax#your-income" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Your income</h3>
           <button className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }} onClick={onReset} title="Clear all the income figures and start again">
             <X size={14} /> Reset
           </button>
@@ -676,15 +673,15 @@ function RegimeCalculatorTab({ inputs, setInputs, comparison, onReset }) {
           </label>
         </div>
         <NumberInput label="Gross Salary (Form 16 box 1)" hint="Enter zero if you don't have salary income. Standard Deduction is applied automatically." value={inputs.salary} onChange={v => set({ salary: v })} />
-        <NumberInput label="Business / Professional Income" hint={inputs._autofillHint ? '✨ Auto-filled from your invoices minus purchases + expenses this FY. Override if needed.' : 'Net profit from your books.'} value={inputs.businessIncome} onChange={v => set({ businessIncome: v, _autofillHint: false })} />
+        <NumberInput label="Business / Professional Income" hint={inputs._autofillHint ? 'Auto-filled from your invoices minus purchases + expenses this FY. Override if needed.' : 'Net profit from your books.'} value={inputs.businessIncome} onChange={v => set({ businessIncome: v, _autofillHint: false })} />
         <NumberInput label="House Property (rent received)" hint="Rent received less municipal tax and the 30% standard deduction. Enter home-loan interest separately under §24b below." value={inputs.housePropertyIncome} onChange={v => set({ housePropertyIncome: v })} />
         <NumberInput label="Other Sources (bank interest, dividends, etc.)" hint="Includes savings-account interest; 80TTA claims that separately." value={inputs.otherSources} onChange={v => set({ otherSources: v })} />
 
-        <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Capital gains (special rates)<HelpButton title="Capital gains (special rates)" doc="income-tax#capital-gains" size={16} /></h4>
+        <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Capital gains (special rates)</h4>
         <NumberInput label="STCG on listed equity (§111A)" hint="Taxed flat at 20%. Excludes debt / property STCG (those go into slab)." value={inputs.stcgAtSpecialRate} onChange={v => set({ stcgAtSpecialRate: v })} />
         <NumberInput label="LTCG on listed equity (§112A)" hint="First ₹1.25 lakh exempt; the rest taxed flat at 12.5%." value={inputs.ltcgAtSpecialRate} onChange={v => set({ ltcgAtSpecialRate: v })} />
 
-        <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Deductions (Old Regime only)<HelpButton title="Deductions (Old Regime only)" doc="income-tax#deductions" size={16} /></h4>
+        <h4 style={{ marginTop: '1rem', marginBottom: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)' }}>Deductions (Old Regime only)</h4>
         <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 0, marginBottom: '0.5rem' }}>
           Under New Regime (default from FY 2023-24), only Section 80CCD(2) — employer NPS contribution — is allowed.
           These deductions ONLY reduce your Old-Regime tax.
@@ -704,7 +701,6 @@ function RegimeCalculatorTab({ inputs, setInputs, comparison, onReset }) {
         <div className="glass-panel p-4" style={{ marginBottom: '1rem' }}>
           <h3 className="section-title" style={{ marginTop: 0 }}>
             Recommended: <span style={{ color: comparison.recommended === 'new' ? '#059669' : '#8b5cf6', textTransform: 'uppercase' }}>{comparison.recommended} Regime</span>
-            <HelpButton title="Recommended regime" doc="income-tax#recommended" size={16} />
           </h3>
           <p style={{ fontSize: '0.85rem', margin: '0 0 0.75rem 0' }}>
             Saves you <strong>{formatCurrency(comparison.savings)}</strong> compared to the other regime.
@@ -713,7 +709,7 @@ function RegimeCalculatorTab({ inputs, setInputs, comparison, onReset }) {
           </p>
         </div>
 
-        <div className="regime-cards" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+        <div className="regime-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '0.5rem' }}>
           <RegimeCard title="Old Regime" result={comparison.old} highlighted={comparison.recommended === 'old'} color="#8b5cf6" />
           <RegimeCard title="New Regime" result={comparison.new} highlighted={comparison.recommended === 'new'} color="#059669" />
         </div>
@@ -739,7 +735,7 @@ function RegimeCard({ title, result, highlighted, color }) {
       border: highlighted ? `2px solid ${color}` : '1px solid var(--border)',
       background: highlighted ? `${color}15` : undefined,
     }}>
-      <h4 style={{ margin: 0, marginBottom: '0.5rem', color }}>{title}<HelpButton title={title} doc="income-tax#old-vs-new" size={16} /></h4>
+      <h4 style={{ margin: 0, marginBottom: '0.5rem', color }}>{title}</h4>
       <Row label="Gross Total Income" value={result.grossTotalIncome} />
       <Row label="Standard Deduction" value={-result.standardDeduction} muted={!result.standardDeduction} />
       <Row label="Chapter VI-A" value={-result.allowedDeductions} muted={!result.allowedDeductions} />
@@ -859,7 +855,7 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
         </div>
 
         <div style={{ marginTop: '1.5rem' }}>
-          <h4 style={{ fontSize: '0.9rem', marginBottom: '0.5rem' }}>How to get the CSV<HelpButton title="How to get the CSV" doc="income-tax#bank-csv" size={16} /></h4>
+          <h4 style={{ fontSize: '0.9rem', marginBottom: '0.5rem' }}>How to get the CSV</h4>
           <ul style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.7, margin: 0, paddingLeft: '1.2rem' }}>
             <li><strong>Net-banking</strong> → Accounts → Statements → Download as CSV / Excel (save as CSV)</li>
             <li><strong>Mobile app</strong> → Account statement → Share → Export CSV</li>
@@ -873,9 +869,9 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
 
   return (
     <>
-      <div className="glass-panel p-4" style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="glass-panel p-4" style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
-          <h3 className="section-title" style={{ margin: 0 }}>{bankImport.bankName} — {bankImport.transactions.length} transactions<HelpButton title="Reviewing the transactions" doc="income-tax#bank-review" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>{bankImport.bankName} — {bankImport.transactions.length} transactions</h3>
           <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             Review each row's category. Auto-categorised — override any you disagree with.
           </p>
@@ -893,14 +889,14 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
       {/* Category totals strip */}
       <div className="glass-panel p-3" style={{ marginBottom: '1rem', display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.82rem' }}>
         {Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([cat, amt]) => (
-          <span key={cat} style={{ background: CATEGORY_COLORS[cat] || '#e2e8f0', padding: '0.25rem 0.6rem', borderRadius: 4 }}>
+          <span key={cat} style={{ background: CATEGORY_COLORS[cat] || 'var(--bg-tertiary)', color: 'var(--text)', border: '1px solid var(--border)', padding: '0.25rem 0.6rem', borderRadius: 4 }}>
             <strong>{CATEGORY_LABELS[cat] || cat}:</strong> {formatCurrency(amt)}
           </span>
         ))}
       </div>
 
       {/* Transactions grid */}
-      <div className="glass-panel" style={{ overflow: 'auto', maxHeight: 'calc(60vh / var(--ui-zoom, 1))' }}>
+      <div className="glass-panel table-scroll" tabIndex={0} role="region" aria-label="Imported bank transactions" style={{ maxHeight: 'calc(60vh / var(--ui-zoom, 1))' }}>
         <table className="data-table" style={{ minWidth: '900px' }}>
           <thead>
             <tr>
@@ -1068,9 +1064,9 @@ function SummaryTab({ bills, expenses, purchases, profile, comparison, inputs, p
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1rem' }}>
         <div className="glass-panel p-4">
-          <h3 className="section-title">Income breakdown<HelpButton title="Income breakdown" doc="income-tax#income-breakdown" size={16} /></h3>
+          <h3 className="section-title">Income breakdown</h3>
           <Row label="Sales / Turnover" value={sales} />
           <Row label="Less: Trading purchases" value={-trading} />
           <Row label="Less: Business expenses" value={-businessExpenses} />
@@ -1090,7 +1086,7 @@ function SummaryTab({ bills, expenses, purchases, profile, comparison, inputs, p
         </div>
 
         <div className="glass-panel p-4">
-          <h3 className="section-title">Tax snapshot<HelpButton title="Tax snapshot" doc="income-tax#tax-snapshot" size={16} /></h3>
+          <h3 className="section-title">Tax snapshot</h3>
           <p style={{ fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>
             Recommended regime: <strong style={{ color: comparison.recommended === 'new' ? '#059669' : '#8b5cf6', textTransform: 'uppercase' }}>{comparison.recommended}</strong>
           </p>
@@ -1101,7 +1097,7 @@ function SummaryTab({ bills, expenses, purchases, profile, comparison, inputs, p
           <div style={{ marginTop: '0.75rem', padding: '0.5rem', background: 'var(--bg-secondary)', borderRadius: 6, fontSize: '0.75rem', color: 'var(--text-muted)' }}>
             {under44ADEligible && (
               <>
-                <strong>💡 You may qualify for Section 44AD presumptive taxation.</strong> If your turnover is under ₹2Cr,
+                <strong>You may qualify for Section 44AD presumptive taxation.</strong> If your turnover is under ₹2Cr,
                 you can declare 6% (digital receipts) or 8% (cash) of turnover as income and skip maintaining full books.
                 File ITR-4 (Sugam) if you opt in.
                 <br /><br />
@@ -1115,10 +1111,10 @@ function SummaryTab({ bills, expenses, purchases, profile, comparison, inputs, p
         </div>
       </div>
 
-      <div className="glass-panel p-4" style={{ marginTop: '1rem', background: 'linear-gradient(135deg, rgba(30,64,175,0.05) 0%, rgba(5,150,105,0.05) 100%)', border: '1px solid var(--primary)' }}>
+      <div className="glass-panel p-4" style={{ marginTop: '1rem', background: 'var(--bg-secondary)', border: '1px solid var(--primary)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h3 className="section-title" style={{ margin: 0, color: 'var(--primary)' }}>ITR-4 (Sugam) Filing Summary PDF<HelpButton title="ITR-4 (Sugam) Filing Summary PDF" doc="income-tax#itr4-pdf" size={16} /></h3>
+            <h3 className="section-title" style={{ margin: 0, color: 'var(--primary)' }}>ITR-4 (Sugam) Filing Summary PDF</h3>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0.25rem 0 0' }}>
               One PDF with every ITR-4 field pre-computed. Copy each value into the corresponding box on incometax.gov.in — or hand the PDF to your CA.
             </p>
@@ -1130,7 +1126,7 @@ function SummaryTab({ bills, expenses, purchases, profile, comparison, inputs, p
       </div>
 
       <div className="glass-panel p-4" style={{ marginTop: '1rem' }}>
-        <h3 className="section-title">Not included yet<HelpButton title="Not included yet" doc="income-tax#not-included" size={16} /></h3>
+        <h3 className="section-title">Not included yet</h3>
         <ul style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, paddingLeft: '1.2rem', lineHeight: 1.7 }}>
           <li><strong>Form 16 upload + parse</strong> — auto-extract salary + TDS + exemptions</li>
           <li><strong>Capital Gains module</strong> — Zerodha / Groww / ICICI Direct CSV import</li>
@@ -1193,15 +1189,15 @@ const CATEGORY_LABELS = {
 };
 
 const CATEGORY_COLORS = {
-  salary: '#dbeafe',
-  business_in: '#dcfce7',
-  business_out: '#fee2e2',
-  interest: '#e0f2fe',
-  rent_received: '#f3e8ff',
-  investment: '#fef3c7',
-  deduction_80C: '#ccfbf1',
-  deduction_80D: '#ccfbf1',
-  gst_paid: '#fed7aa',
-  transfer: '#e2e8f0',
-  personal: '#fce7f3',
+  salary: 'rgba(59, 130, 246, 0.16)',
+  business_in: 'rgba(16, 185, 129, 0.16)',
+  business_out: 'rgba(239, 68, 68, 0.16)',
+  interest: 'rgba(14, 165, 233, 0.16)',
+  rent_received: 'rgba(168, 85, 247, 0.16)',
+  investment: 'rgba(245, 158, 11, 0.16)',
+  deduction_80C: 'rgba(20, 184, 166, 0.16)',
+  deduction_80D: 'rgba(20, 184, 166, 0.16)',
+  gst_paid: 'rgba(249, 115, 22, 0.16)',
+  transfer: 'rgba(148, 163, 184, 0.16)',
+  personal: 'rgba(236, 72, 153, 0.16)',
 };

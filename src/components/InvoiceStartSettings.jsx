@@ -5,7 +5,6 @@ import { orderRates, rateLabel, rateTitle } from '../utils/gstRateRules';
 import { usePrintSettings } from './InvoiceDefaults';
 import { PAID_MODES } from './askPaidMode';
 import { START_KEY, DUE_CHOICES, MODE_CHOICES, startTaxRate } from '../utils/invoiceStart';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 
 // v1.10.86 - Settings -> "New invoice starts with": document type, due date,
@@ -51,7 +50,7 @@ export default function InvoiceStartSettings({ country }) {
 
   return (
     <div id="section-newinvoice" className="glass-panel p-6 mb-6" style={{ order: 3 }}>
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>New invoice starts with <HelpButton title="New invoice starts with" doc="settings#new-invoice" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>New invoice starts with</h3>
       <p className="save-note">Saves as you change it.</p>
       <p className="page-subtitle mb-4">What a new invoice is filled in with. Change any of it on the invoice itself; invoices already made, edited or duplicated keep their own.</p>
       <div className="invoice-start-grid">

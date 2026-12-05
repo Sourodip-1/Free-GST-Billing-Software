@@ -8,7 +8,6 @@
 // payment on no bill, kept on the supplier (utils/purchasePayments.js).
 import { useState } from 'react';
 import { Users, Plus, Edit3, Trash2, Save, IndianRupee, X } from 'lucide-react';
-import HelpButton from './HelpButton';
 import AccountPicker from './AccountPicker';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
@@ -128,7 +127,7 @@ export default function SuppliersTab({ suppliers, ownerProfile, onChanged }) {
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h3>Suppliers <HelpButton title="Suppliers" doc="purchases#suppliers" size={16} /></h3>
+        <h3>Suppliers</h3>
         <button className="btn btn-primary" style={{ marginLeft: 'auto' }} onClick={() => setForm(blankForm())} title="Save a new supplier's name, GSTIN and contact details"><Plus size={16} /> Add supplier</button>
       </div>
       {suppliers.length === 0 ? (
@@ -173,7 +172,7 @@ export default function SuppliersTab({ suppliers, ownerProfile, onChanged }) {
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '560px' }}>
             <h3 className="section-title">{form.id ? 'Edit supplier' : 'Add supplier'}</h3>
             {/* Two columns, one on a phone. */}
-            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))' }}>
               <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label" htmlFor="sup-name">Supplier name *</label>
                 <input id="sup-name" type="text" className="form-input" value={form.name} onChange={e => set('name', e.target.value)} autoFocus />
@@ -205,7 +204,7 @@ export default function SuppliersTab({ suppliers, ownerProfile, onChanged }) {
               </div>
               {/* v1.10.88 (#238) - opening balance, optional. */}
               <div className="form-group">
-                <label className="form-label" htmlFor="sup-opening">Opening balance (optional) <HelpButton title="Supplier opening balance" doc="purchases#supplier-opening-balance" size={14} /></label>
+                <label className="form-label" htmlFor="sup-opening">Opening balance (optional)</label>
                 <input id="sup-opening" type="number" min="0" step="any" className="form-input" value={form.openingBalance} placeholder="0"
                   onChange={e => set('openingBalance', e.target.value)} title="What you owed this supplier, or they owed you, when you started using this app" />
               </div>
@@ -235,7 +234,7 @@ export default function SuppliersTab({ suppliers, ownerProfile, onChanged }) {
         <div className="modal-overlay" onClick={() => setPay(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '480px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-              <h3 className="section-title" style={{ margin: 0 }}>Pay opening balance <HelpButton title="Supplier opening balance" doc="purchases#supplier-opening-balance" size={16} /></h3>
+              <h3 className="section-title" style={{ margin: 0 }}>Pay opening balance</h3>
               <button type="button" className="icon-btn" onClick={() => setPay(null)} title="Close" aria-label="Close"><X size={18} /></button>
             </div>
             <p className="text-muted" style={{ fontSize: '0.85rem' }}>
@@ -252,7 +251,7 @@ export default function SuppliersTab({ suppliers, ownerProfile, onChanged }) {
               </ul>
             )}
             {supplierOpeningDue(pay.supplier) > 0.005 && (<>
-              <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+              <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))' }}>
                 <div className="form-group">
                   <label className="form-label" htmlFor="sup-pay-amount">Amount</label>
                   <input id="sup-pay-amount" type="number" min="0" step="any" className="form-input" value={pay.amount} onChange={e => setPay(p => ({ ...p, amount: e.target.value }))} title="How much you paid" />

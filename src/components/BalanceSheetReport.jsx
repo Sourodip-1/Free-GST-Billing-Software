@@ -8,7 +8,6 @@ import { formatCurrency, localToday, parseLocalDate } from '../utils';
 import { balanceSheet } from '../utils/balanceSheet';
 import { useMoneyBook } from './useMoneyBook';
 import TableExport from './TableExport';
-import HelpButton from './HelpButton';
 
 const showDate = (d) => (d ? parseLocalDate(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 const money = (v) => (Math.abs(v) < 0.005 ? formatCurrency(0) : v < 0 ? `-${formatCurrency(-v)}` : formatCurrency(v));
@@ -52,7 +51,7 @@ export default function BalanceSheetReport({ businessName }) {
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h3>Balance sheet as on {asOnLabel}<HelpButton title="Balance sheet" doc="reports#balance-sheet" size={16} /></h3>
+        <h3>Balance sheet as on {asOnLabel}</h3>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <input type="date" className="form-input" style={{ width: 'auto' }} value={asOn} onChange={(e) => setAsOn(e.target.value)} aria-label="As on" title="The date of the balance sheet" />
           <TableExport title="Balance sheet" filename={`Balance-sheet-${date}`} headers={['', 'Amount']} rows={exportRows}

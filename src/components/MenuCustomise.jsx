@@ -4,7 +4,6 @@ import { MENU_ITEMS, isModuleEnabled } from '../utils';
 import { menuGroups, normalOrder, orderedMenu, moveMenuItem, moveItem, moveGroup, stepGroup, closedGroups, toggleGroup, hiddenItems, toggleHidden, canHide } from '../utils/menuGroups';
 import { getMenuOrder, setMenuOrder, getMenuClosed, setMenuClosed, getMenuHidden, setMenuHidden, getEnabledModules } from '../store';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 
 // v1.10.86 - "Customise menu", opened by the pencil at the top of the
 // sidebar (asked for: "this button should work as arrange menu ... open a
@@ -171,13 +170,12 @@ export default function MenuCustomise({ extras, onClose, onOpenFeatures }) {
       <div ref={boxRef} tabIndex={-1} className="modal-content mc-dialog" role="dialog" aria-modal="true" aria-labelledby="mc-title"
         onClick={(e) => e.stopPropagation()}>
         <div className="mc-head">
-          <h3 id="mc-title" className="mc-title">Customise menu <HelpButton title="Customise menu" doc="shortcuts#menu-groups" size={16} /></h3>
+          <h3 id="mc-title" className="mc-title">Customise menu</h3>
           <button type="button" className="mc-close" onClick={onClose} aria-label="Close" title="Close"><X size={18} /></button>
         </div>
         <div ref={bodyRef} className={`mc-body${drag?.active ? ' mc-drag-on' : ''}`}>
           <p className="mc-intro">
-            Move items and groups with the arrows or by dragging the grip, choose which groups start open, and switch items off to take them out of the menu.
-            The screen itself stays on: <kbd>Ctrl</kbd> + <kbd>K</kbd> still finds it. Saved straight away.
+            Reorder items and groups using the arrows or drag handles, toggle default group state, or hide items from the sidebar. Hidden screens remain accessible via <kbd>Ctrl</kbd> + <kbd>K</kbd>.
           </p>
           {groups.map((g, gi) => (
             <section key={g.id} data-mc-group={g.id} className={`mc-group${held('group', g.id)}`} aria-label={g.label}>

@@ -4,7 +4,6 @@ import { getCountryConfig, getStatesForCountry, validateTaxId, detectCountryFrom
 import { fyStartDate, openingFields } from '../utils/clientLedger';
 import { getRegionMode, activePriceLevels, getEnabledModules } from '../store';
 import { PriceLevelSelect } from './PriceLevelFields';
-import HelpButton from './HelpButton';
 
 // v1.10.88 - how many of the less-used fields (under "Advanced options") are set.
 const advancedCount = (f) => [f.isSEZ, f.isDeemedExport, Number(f.creditLimit) > 0, Number(f.creditDays) > 0, f.priceLevel,
@@ -110,18 +109,18 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
   const levels = activePriceLevels();
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content" style={{ maxWidth: '520px' }}>
+    <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
-          <h3 className="section-title" style={{ margin: 0 }}>{isEditing ? 'Edit Client' : 'Add New Client'} <HelpButton title="Adding and editing a client" doc="clients#client-form" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>{isEditing ? 'Edit Client' : 'Add New Client'}</h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close"><X size={18} /></button>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label">Client / Business Name *</label>
             <input type="text" className="form-input" value={form.name} onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))} placeholder="e.g. Acme Corp" />
           </div>
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label">Address</label>
             <input type="text" className="form-input" value={form.address} onChange={e => setForm(prev => ({ ...prev, address: e.target.value }))} placeholder="Street address, locality" />
           </div>
@@ -165,7 +164,7 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
               onChange={e => { setForm(prev => ({ ...prev, gstin: e.target.value.toUpperCase() })); if (taxIdWarning) setTaxIdWarning(''); }}
               onBlur={handleTaxIdBlur}
               placeholder={cc.taxIdPlaceholder} maxLength={20} />
-            {taxIdWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>⚠ {taxIdWarning}</small>}
+            {taxIdWarning && <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>{taxIdWarning}</small>}
           </div>
           <div className="form-group">
             <label className="form-label">Email</label>
@@ -176,14 +175,13 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
             <input type="tel" className="form-input" value={form.phone} onChange={e => setForm(prev => ({ ...prev, phone: e.target.value }))} placeholder={abroad ? 'With country code, e.g. +1 415 555 0100' : '+91 98765 43210'} />
           </div>
           {abroad && (defaultCountry || 'India') === 'India' && (
-            <div className="form-group notice notice-info" style={{ gridColumn: 'span 2', display: 'block', fontSize: '0.78rem', lineHeight: 1.5, padding: '0.5rem 0.75rem', borderRadius: 6 }}>
+            <div className="form-group notice notice-info" style={{ gridColumn: '1 / -1', display: 'block', fontSize: '0.78rem', lineHeight: 1.5, padding: '0.5rem 0.75rem', borderRadius: 6 }}>
               Client outside India: no GSTIN or state is needed. Their tax ID (if they have one) and country print on the invoice, and the place of supply prints as &quot;Outside India&quot;. Invoices to them are exports: with a LUT, no IGST is charged.
-              <HelpButton title="Billing clients abroad (exports)" doc="gst-basics#exports" size={14} />
             </div>
           )}
           {/* v1.10.88 - the less-used fields, folded away (closed for a new client). */}
           <details className="fold-section" open={advancedOpen} data-testid="client-advanced"
-            style={{ gridColumn: 'span 2' }}
+            style={{ gridColumn: '1 / -1' }}
             onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
             <summary title={advancedOpen ? 'Hide the advanced options' : 'Show SEZ, credit limit and days, opening balance, PAN and print preferences'}>
               <span className="fold-title">Advanced options{!advancedOpen && advancedCount(form) > 0 ? ` · ${advancedCount(form)} set` : ''}</span>
@@ -191,7 +189,7 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
             </summary>
             <div className="fold-body">
               {form.country === 'India' && (
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
                     <input type="checkbox" checked={!!form.isSEZ}
                       onChange={e => setForm(prev => ({ ...prev, isSEZ: e.target.checked }))}
@@ -209,10 +207,10 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
               )}
 
               {/* v1.10.85 - credit limit and price level, both optional. v1.10.88 - and credit days. */}
-              <div className="form-group" style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', alignItems: 'end', gap: '0.6rem', marginTop: 0 }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', alignItems: 'end', gap: '0.6rem', marginTop: 0 }}>
                 <div>
                   <label htmlFor="client-credit-limit" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: 3 }}>
-                    Credit limit <HelpButton title="Credit limit" doc="clients#credit-limit" size={14} />
+                    Credit limit
                   </label>
                   <input id="client-credit-limit" type="number" min="0" step="any" className="form-input" style={{ fontSize: '0.8rem', padding: '0.35rem' }}
                     value={form.creditLimit} placeholder="No limit"
@@ -221,7 +219,7 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
                 </div>
                 <div>
                   <label htmlFor="client-credit-days" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: 3 }}>
-                    Credit days <HelpButton title="Credit days" doc="clients#credit-days" size={14} />
+                    Credit days
                   </label>
                   <input id="client-credit-days" type="number" min="0" max="365" step="1" className="form-input" style={{ fontSize: '0.8rem', padding: '0.35rem' }}
                     value={form.creditDays} placeholder="None"
@@ -233,10 +231,10 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
 
               {/* v1.10.86 (#214) - opening balance, optional. v1.10.88 - the three
                   boxes on one line (alignItems end), whatever their labels wrap to. */}
-              <div className="form-group" style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', alignItems: 'end', gap: '0.6rem' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', alignItems: 'end', gap: '0.6rem' }}>
                 <div>
                   <label htmlFor="client-opening" style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: 3 }}>
-                    Opening balance <HelpButton title="Opening balance" doc="clients#opening-balance" size={14} />
+                    Opening balance
                   </label>
                   <input id="client-opening" type="number" min="0" step="any" className="form-input" style={{ fontSize: '0.8rem', padding: '0.35rem' }}
                     value={form.openingBalance} placeholder="0 (optional)"
@@ -274,14 +272,14 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
               {/* v1.9.1 — per-client print preferences. All optional; leave blank
                   to use the app-wide defaults from Settings. When set, they
                   auto-apply the next time an invoice is created for this client. */}
-              <div className="form-group" style={{ gridColumn: 'span 2', paddingTop: '0.5rem', borderTop: '1px solid var(--border)', marginTop: '0.5rem' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1', paddingTop: '0.5rem', borderTop: '1px solid var(--border)', marginTop: '0.5rem' }}>
                 <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem' }}>
-                  Print preferences (optional) <HelpButton title="Client print preferences" doc="clients#client-print-prefs" size={16} />
+                  Print preferences (optional)
                 </div>
                 <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>
                   Auto-applied when you create a new invoice for this client. Leave blank to use app-wide defaults.
                 </p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: '0.6rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, marginBottom: 3 }}>Preferred paper size</label>
                     <select className="form-input" style={{ fontSize: '0.8rem', padding: '0.35rem' }}
@@ -303,7 +301,7 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
                       {currencyCodes.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </div>
-                  <label style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer', marginTop: '0.2rem' }}>
+                  <label style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem', cursor: 'pointer', marginTop: '0.2rem' }}>
                     <input type="checkbox" checked={!!form.autoPrint}
                       onChange={e => setForm(prev => ({ ...prev, autoPrint: e.target.checked }))}
                       style={{ width: 15, height: 15, accentColor: 'var(--primary)' }} />

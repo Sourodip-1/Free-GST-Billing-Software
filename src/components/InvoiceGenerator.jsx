@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
-import { Maximize2, ArrowLeft, Plus, Trash2, Download, UserPlus, Pencil, Settings, ChevronUp, ChevronDown, GripVertical, MessageCircle, Check, Loader, Truck, Printer, Eye, EyeOff, QrCode } from 'lucide-react';
+import { Maximize2, ArrowLeft, Plus, Trash2, Download, UserPlus, Pencil, Settings, ChevronUp, ChevronDown, GripVertical, MessageCircle, Check, Loader, Truck, Printer, Eye, EyeOff, QrCode, Link2, X, CreditCard, AlertTriangle } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { saveBill, saveProduct, deleteBill, applyStockChanges, getNextInvoiceNumber, typedNumberInSeries, raiseInvoiceCounter, getTermsTemplates, getAllClients, saveClient, getProfile, getAllProducts, getInvoiceDisplayOptions, saveInvoiceDisplayOptions, patchInvoiceDefaults, getAllProfiles, getRegionMode, saveRecurring, getAllRecurring, getAllBills, getEnabledModules, getBusinessType, activePriceLevels, saveReceipt, deleteReceipt, reserveReceiptNo, getAllReceipts } from '../store';
@@ -34,7 +34,6 @@ import { addScannedLine, findByBarcode } from '../utils/barcode';
 import { hasAltUnit, lineInUnit } from '../utils/stock';
 import { lineFactor } from '../utils';
 import { suggestGstRate, autoFillRate, rateText } from '../utils/hsnRates';
-import HelpButton from './HelpButton';
 import ComboInput from './ComboInput';
 import { getClientCredit, planCreditApplication } from '../utils/clientCredit';
 import ClientModal from './ClientModal';
@@ -112,9 +111,9 @@ function RichEditor({ value, onChange, placeholder, toolbar = false }) {
               confirmLabel: 'Insert',
             });
             if (url) applyFormat('createLink', url);
-          }} title="Insert link" style={btnStyle}>🔗</button>
+          }} title="Insert link" aria-label="Insert link" style={btnStyle}><Link2 size={13} aria-hidden="true" /></button>
           <span style={{ width: 1, background: 'var(--border-color)', margin: '0 0.2rem' }} />
-          <button type="button" onClick={() => applyFormat('removeFormat')} title="Clear formatting" style={btnStyle}>✕</button>
+          <button type="button" onClick={() => applyFormat('removeFormat')} title="Clear formatting" aria-label="Clear formatting" style={btnStyle}><X size={13} aria-hidden="true" /></button>
         </div>
       )}
       <div ref={ref} contentEditable suppressContentEditableWarning
@@ -152,7 +151,7 @@ function PrintToggle({ optKey, options, setOptions, disabled, label = 'Print' })
 // closed, says in a few words what is in it ("Terms: Standard (5 lines)"), so
 // New Invoice is shorter without hiding anything. Pass open / onToggle to
 // open it from elsewhere; otherwise it starts as defaultOpen says.
-function FoldSection({ title, help, summary, defaultOpen = false, open, onToggle, children, testId }) {
+function FoldSection({ title, summary, defaultOpen = false, open, onToggle, children, testId }) {
   const [ownOpen, setOwnOpen] = useState(!!defaultOpen);
   const isOpen = open ?? ownOpen;
   return (
@@ -160,7 +159,6 @@ function FoldSection({ title, help, summary, defaultOpen = false, open, onToggle
       onToggle={(e) => { const now = e.currentTarget.open; if (now !== isOpen) { setOwnOpen(now); onToggle?.(now); } }}>
       <summary title={isOpen ? `Hide ${title}` : `Show ${title}`}>
         <span className="fold-title">{title}</span>
-        {help}
         {summary && <span className="fold-summary">{summary}</span>}
       </summary>
       <div className="fold-body">{children}</div>
@@ -227,7 +225,7 @@ const DEFAULT_OPTIONS = {
   selectedAccountId: null,   // null ⇒ resolve via last-used / default / first-active at render time
   showAccountLabel: false,   // when true, prints "Pay via: <account label>" above the bank block
   accentColor: '',
-  pdfStyle: 'classic',
+  pdfStyle: 'tally-classic',
   // v1.10.22 — invoice-level (whole-bill) discount. Treated as a cash
   // discount / trade allowance applied AFTER tax. Doesn't affect the
   // GSTR-1 taxable value (which per Section 15(3) requires pre-supply
@@ -254,7 +252,7 @@ const DEFAULT_OPTIONS = {
 // v1.10.83 - tdsRecorded (TDS recorded with a payment) is per-invoice too.
 const LUT_OPTION_KEYS = ['isLUT', 'lutArn', 'lutFy', 'lutManual', 'tdsRecorded'];
 // v1.10.83 - order-detail boxes that only goods use (hidden on a services invoice).
-const GOODS_ONLY_DETAILS = ['vehicleNo', 'deliveryNote', 'deliveryNoteDate', 'dispatchDocNo', 'dispatchedThrough', 'destination', 'deliveryTerms'];
+const GOODS_ONLY_DETAILS = ['ewayBillNo', 'vehicleNo', 'deliveryNote', 'deliveryNoteDate', 'dispatchDocNo', 'dispatchedThrough', 'destination', 'deliveryTerms'];
 const stripLutOptions = (o) => { LUT_OPTION_KEYS.forEach((k) => { delete o[k]; }); return o; };
 const lutOptionsOf = (o) => Object.fromEntries(LUT_OPTION_KEYS.filter((k) => k in (o || {})).map((k) => [k, o[k]]));
 
@@ -269,24 +267,13 @@ const ACCENT_PRESETS = [
   { color: '#1e293b', label: 'Dark' },
 ];
 
-// The ? beside each group title in the Customize panel opens that group's part of the guide.
-const OPTION_GROUP_HELP = {
-  'Header & branding': 'invoice-options#show-header',
-  'Client / Bill-to': 'invoice-options#show-client',
-  'Invoice meta': 'invoice-options#show-meta',
-  'Tax': 'invoice-options#show-items',
-  'Items table': 'invoice-options#show-items',
-  'Totals': 'invoice-options#show-totals',
-  'Compliance flags (India)': 'invoices#reverse-charge',
-  'Footer': 'invoice-options#show-footer',
-};
-
 const PDF_STYLES = [
   { id: 'classic', label: 'Classic', desc: 'Clean with top accent bar' },
   { id: 'modern', label: 'Modern', desc: 'Bold header with color block' },
   { id: 'minimal', label: 'Minimal', desc: 'Simple, borderless layout' },
   { id: 'boxed', label: 'Boxed grid', desc: 'Every section in ruled boxes, item table filled to a fixed height' },
   { id: 'tally', label: 'Tally style', desc: 'The Tally layout: order and dispatch boxes, HSN tax summary, declaration' },
+  { id: 'tally-classic', label: 'Tally Classic', desc: 'Classic GST Tax Invoice: Eway Bill & Vehicle boxes, State/Central HSN summary, bank & terms' },
 ];
 
 // v1.10.7 — audit H14. Extracted from the inline `items.map(...)` block
@@ -536,7 +523,7 @@ function RftFields({ item, sizeLines, onRftChange, clampNonNeg }) {
   const set = (patch) => onRftChange(item.id, patch);
   const ids = new Set(r.ids || []);
   return (
-    <div className="line-item-field" style={{ flex: 2.4, minWidth: 220 }}>
+    <div className="line-item-field" style={{ flex: 2.4, minWidth: 'min(220px, 100%)' }}>
       <label className="form-label">Running feet from</label>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <select className="form-input" style={{ flex: 1, minWidth: 110 }} value={r.basis} aria-label="Measure"
@@ -700,7 +687,7 @@ const LineItem = memo(function LineItem({
             const s = suggestGstRate(item.hsn);
             if (!s || !item.hsn || String(item.hsn).length < 4) return null;
             return (
-              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, padding: '3px 6px', fontSize: '0.68rem', color: '#059669', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', zIndex: 1 }}
+              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 2, padding: '3px 6px', fontSize: '0.68rem', color: 'var(--info-text)', background: 'var(--info-bg)', border: '1px solid var(--info-border)', borderRadius: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', zIndex: 1 }}
                 title={`${s.label} — ${rateText(s)} is the usual rate since 22 Sep 2025 - check yours`}>
                 → {rateText(s)} usual rate since 22 Sep 2025 - check yours · {s.label}
               </div>
@@ -755,7 +742,7 @@ const LineItem = memo(function LineItem({
               <>
                 {showCurrentExtra && <option value={item.unit}>{item.unit}</option>}
                 {visible.map(u => (
-                  <option key={u.label} value={u.label}>{u.label}{u.custom ? ' ★' : ''}</option>
+                  <option key={u.label} value={u.label}>{u.label}{u.custom ? ' (custom)' : ''}</option>
                 ))}
               </>
             );
@@ -785,7 +772,7 @@ const LineItem = memo(function LineItem({
           {/* v1.10.88 - more than the batch has left: a warning, the bill still saves. */}
           {batchWarn && (
             <small className="line-item-batch-warn" role="status" title="This bill takes more than the stock shows for this batch. Check the batch, or save anyway."
-              style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.7rem', color: 'var(--warn-text, #b45309)' }}>⚠ {batchWarn}</small>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: '0.2rem', fontSize: '0.7rem', color: 'var(--warn-text, #b45309)' }}><AlertTriangle size={12} aria-hidden="true" /> {batchWarn}</small>
           )}
         </div>
       )}
@@ -815,7 +802,7 @@ const LineItem = memo(function LineItem({
         )}
       </div>
       {invoiceOptions.showDiscount && (
-        <div className="line-item-field" style={invoiceMode === 'services' ? { flex: 1.2, minWidth: 130 } : { flex: 1.8, minWidth: 200 }}>
+        <div className="line-item-field" style={invoiceMode === 'services' ? { flex: 1.2, minWidth: 'min(130px, 100%)' } : { flex: 1.8, minWidth: 'min(200px, 100%)' }}>
           <label className="form-label">Discount</label>
           {/* v1.10.22 — two-mode discount: fixed rupees OR percent-of-line.
               v1.10.23 — wider min-width so value + mode selector stay
@@ -2774,7 +2761,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     // v1.10.88 - no design of its own (Print & PDF "Stop using it" cleared the
     // invoice-screen one): it keeps the Print & PDF design it was made with, so
     // changing that later never changes how this invoice prints.
-    const invoiceOptionsWithSnapshot = { ...optionsOwn, gstSplit, pdfStyle: optionsOwn.pdfStyle || getPrintSettings().pdfTemplate || 'classic', ...(isIssuedInvoice && tdsRecorded ? { tdsRecorded } : {}), paymentAccountSnapshot: snapAccount || null };
+    const invoiceOptionsWithSnapshot = { ...optionsOwn, gstSplit, pdfStyle: optionsOwn.pdfStyle || getPrintSettings().pdfTemplate || 'tally-classic', ...(isIssuedInvoice && tdsRecorded ? { tdsRecorded } : {}), paymentAccountSnapshot: snapAccount || null };
 
     // v1.10.24 — Plan client-credit application. If the user chose to
     // apply any credit on this invoice (via the banner in the Billed To
@@ -4567,13 +4554,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           {editingBill.convertedTo
             ? `Converted to ${editingBill.convertedTo}. This copy is read-only; you can still download or print it.`
             : 'This invoice is cancelled and read-only; you can still download or print it. Undo the cancel on the Dashboard to change it.'}
-          <HelpButton title="When an invoice cannot be changed" doc="invoices#read-only" size={16} />
         </div>
       )}
       {einvoice?.irn && !readOnlyDoc && (
         <div className="notice notice-warn" role="status" style={{ marginBottom: '0.75rem' }}>
           This invoice has an IRN. Changes made here are not sent to the e-invoice portal. To correct an e-invoice, cancel it on the portal (within 24 hours) and issue a new one, or issue a credit note.
-          <HelpButton title="E-invoicing" doc="gst-returns#e-invoice" size={16} />
         </div>
       )}
       {showEinvoice && (
@@ -4588,9 +4573,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           onSaveIrn={saveEinvoice} onClose={() => setShowEinvoice(false)} />
       )}
       <div className="generator-toolbar" ref={toolbarRef}>
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center" style={{ flexWrap: 'wrap' }}>
           <button title="Go back to the invoices list" className="btn btn-secondary" onClick={handleBack}><ArrowLeft size={18} /> Back</button>
-          <HelpButton title="Invoice Generator — how to use" doc="invoices" />
           {/* v1.10.37 — Auto-save status pill. Reported: prior plain
               grey text next to Back button looked unstyled. Now it's a
               proper chip with a coloured dot indicator that matches
@@ -4621,7 +4605,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   fontSize: '0.75rem', fontWeight: 600,
                   padding: '0.35rem 0.7rem',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   background: bg,
                   border: `1px solid ${color}55`,
                   color: color,
@@ -4631,7 +4615,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 {saved && <Check size={12} />}
                 {!saving && !saved && (
                   <span style={{
-                    width: 8, height: 8, borderRadius: '50%',
+                    width: 8, height: 8, borderRadius: 2,
                     background: color,
                     boxShadow: isDraft ? `0 0 0 3px ${color}33` : 'none',
                   }} />
@@ -4640,7 +4624,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               </button>
             );
           })()}
-          <HelpButton title="Saving as you go" doc="invoices#autosave" size={16} />
         </div>
         {/* v1.10.86 (#147, #189) - the total while typing, in the bar that stays on screen. */}
         <div className="invoice-total-bar" data-testid="invoice-total-bar" role="group" aria-label="Invoice totals">
@@ -4764,8 +4747,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           {cards.order.map((cardId) => {
           // Invoice Type
           if (cardId === 'type') return (
-          <InvoiceCard key="type" id="type" cards={cards} title="Document type" summary={cardSummary.type}
-            help={<HelpButton title="Invoice Type" doc="invoices#invoice-types" size={16} />}>
+          <InvoiceCard key="type" id="type" cards={cards} title="Document type" summary={cardSummary.type}>
             {/* v1.10.86 (#147) - the type is one drop-down (seven chips took
                 half a phone screen) beside Goods / Services; a new invoice
                 starts as the last type used, or as Settings says. */}
@@ -4787,7 +4769,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   (Hrs vs Nos) and filters the unit dropdown. Stays out of the way
                   for users who never touch services. */}
               <div className="invoice-type-field">
-                <span className="form-label">This invoice is for <HelpButton title="Goods, services or both" doc="invoices#goods-services" size={16} /></span>
+                <span className="form-label">This invoice is for</span>
                 <div className="segmented" role="group" aria-label="This invoice is for">
                   {[
                     { id: 'goods',    label: 'Goods',    desc: 'Physical products — defaults to Nos / Kg / Pcs units' },
@@ -4815,7 +4797,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
             )}
             <p className="type-desc">
               {typeConfig?.description}
-              {invoiceOptions.invoiceMode === 'services' && <> · 💡 Use a <strong>SAC code</strong> (services accounting code) in the HSN field</>}
+              {invoiceOptions.invoiceMode === 'services' && <> · Use a <strong>SAC code</strong> (services accounting code) in the HSN field</>}
             </p>
             {/* v1.10.85 (#135) - a saved sales order: how far it has gone. */}
             {orderInfo && (
@@ -4844,7 +4826,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
             {showOptions && (
               <div className="invoice-options" id="invoice-options-panel" style={{ scrollMarginTop: 110 }}>
                 <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                  <label className="form-label">Invoice Title <HelpButton title="Title, currency and exchange rate" doc="invoice-options#title-currency" size={16} /></label>
+                  <label className="form-label">Invoice Title</label>
                   <input type="text" className="form-input" value={invoiceOptions.customTitle}
                     onChange={(e) => setInvoiceOptions(prev => ({ ...prev, customTitle: e.target.value }))}
                     placeholder={typeConfig?.title || 'TAX INVOICE'} />
@@ -4891,14 +4873,13 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                       <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', fontSize: '0.82rem', cursor: 'pointer' }}>
                         <input type="checkbox" checked={isOn} onChange={toggle}
                           style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
-                        <strong>🔁 Make this a recurring invoice</strong>
-                        <HelpButton title="Recurring invoice" doc="invoice-options#recurring" size={16} />
+                        <strong>Make this a recurring invoice</strong>
                         <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                           (auto-generate a new invoice on schedule, same items, new number)
                         </span>
                       </label>
                       {isOn && (
-                        <div style={{ marginTop: '0.6rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                        <div style={{ marginTop: '0.6rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(170px, 100%), 1fr))', gap: '0.5rem' }}>
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label">Frequency</label>
                             <select className="form-input" value={rec.frequency}
@@ -4930,14 +4911,14 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                             </select>
                           </div>
                           {rec.endMode === 'onDate' && (
-                            <div className="form-group" style={{ margin: 0, gridColumn: 'span 2' }}>
+                            <div className="form-group full-width" style={{ margin: 0 }}>
                               <label className="form-label">Stop generating after this date</label>
                               <input type="date" className="form-input" value={rec.endDate || ''}
                                 onChange={e => set('endDate', e.target.value)} />
                             </div>
                           )}
                           {rec.endMode === 'afterN' && (
-                            <div className="form-group" style={{ margin: 0, gridColumn: 'span 2' }}>
+                            <div className="form-group full-width" style={{ margin: 0 }}>
                               <label className="form-label">Stop after this many invoices have been generated</label>
                               <input type="number" min="1" className="form-input"
                                 value={rec.maxOccurrences || ''}
@@ -4945,7 +4926,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                                 placeholder="e.g. 12 for a 1-year monthly contract" />
                             </div>
                           )}
-                          <div style={{ gridColumn: 'span 2', fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                          <div className="full-width" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
                             Auto-generation fires every time you open the app (or daily if it stays running).
                             Future invoices get fresh sequential numbers, today's date as their invoice date,
                             and the same client + items + amounts as this one. Edit or pause the template any
@@ -4973,11 +4954,10 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         })}
                         style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
                       <strong>TCS — Tax Collected at Source</strong>
-                      <HelpButton title="TCS" doc="invoices#tcs" size={16} />
                       <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>(Adds to invoice total)</span>
                     </label>
                     {invoiceOptions.showTCS && (
-                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0.5rem', marginTop: '0.5rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(170px, 100%), 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <select className="form-input" value={invoiceOptions.tcsSection || tcsList[0].code}
                           onChange={(e) => {
                             const code = e.target.value;
@@ -5014,11 +4994,10 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         onChange={() => setInvoiceOptions(prev => ({ ...prev, showTDS: !prev.showTDS }))}
                         style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
                       <strong>TDS — Tax Deducted at Source</strong>
-                      <HelpButton title="TDS" doc="invoices#tds" size={16} />
                       <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>(Buyer deducts; informational)</span>
                     </label>
                     {invoiceOptions.showTDS && (
-                      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '0.5rem', marginTop: '0.5rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(170px, 100%), 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <select className="form-input" value={invoiceOptions.tdsSection || tdsList[0].code}
                           onChange={(e) => {
                             const code = e.target.value;
@@ -5049,7 +5028,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   return (
                     <div className="form-group" style={{ marginBottom: '0.75rem' }}>
                       <div className="label-with-toggle">
-                        <label className="form-label">Payment account on this invoice <HelpButton title="Payment account on this invoice" doc="invoice-options#payment-account" size={16} /></label>
+                        <label className="form-label">Payment account on this invoice</label>
                         <span><PrintToggle optKey="showBankDetails" label="Bank details" options={invoiceOptions} setOptions={setInvoiceOptions} disabled={readOnlyDoc} /><PrintToggle optKey="showUPI" label="UPI QR" options={invoiceOptions} setOptions={setInvoiceOptions} disabled={readOnlyDoc} /></span>
                       </div>
                       <select className="form-input" value={resolved?.id || ''}
@@ -5070,8 +5049,9 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         }}>
                         {accounts.map(a => (
                           <option key={a.id} value={a.id}>
-                            {a.isDefault ? '⭐ ' : ''}{a.label || a.bankName || 'Untitled account'}
+                            {a.label || a.bankName || 'Untitled account'}
                             {a.bankName && a.label !== a.bankName ? ` — ${a.bankName}` : ''}
+                            {a.isDefault ? ' (Default)' : ''}
                           </option>
                         ))}
                       </select>
@@ -5083,29 +5063,39 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   );
                 })()}
                 <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                  <label className="form-label">PDF Style <HelpButton title="PDF Style" doc="invoice-options#style" size={16} /></label>
+                  <label className="form-label">PDF Style</label>
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     {PDF_STYLES.map(s => (
                       <button key={s.id} type="button"
-                        className={`type-chip ${(invoiceOptions.pdfStyle || getPrintSettings().pdfTemplate || 'classic') === s.id ? 'type-chip-active' : ''}`}
+                        className={`type-chip ${(invoiceOptions.pdfStyle || getPrintSettings().pdfTemplate || 'tally-classic') === s.id ? 'type-chip-active' : ''}`}
                         onClick={() => setInvoiceOptions(prev => ({ ...prev, pdfStyle: s.id }))}
                         title={s.desc}>{s.label}</button>
                     ))}
                   </div>
                 </div>
                 <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                  <label className="form-label">Accent Color <HelpButton title="Accent Color" doc="invoice-options#accent-colour" size={16} /></label>
+                  <label className="form-label">Accent Color</label>
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
                     <button type="button" title="Auto (match invoice type)"
-                      style={{ width: '28px', height: '28px', borderRadius: '50%', border: !invoiceOptions.accentColor ? '2.5px solid #334155' : '2px solid #cbd5e1', background: 'conic-gradient(#1e40af, #7c3aed, #0f766e, #be123c, #1e40af)', cursor: 'pointer', position: 'relative' }}
+                      style={{
+                        height: 28, padding: '0 0.55rem', borderRadius: 6,
+                        border: !invoiceOptions.accentColor ? '2px solid var(--text)' : '1px solid var(--border-color)',
+                        background: !invoiceOptions.accentColor ? 'var(--primary-light, rgba(37,99,235,0.08))' : 'var(--bg-secondary)',
+                        color: !invoiceOptions.accentColor ? 'var(--primary)' : 'var(--text)',
+                        fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer',
+                      }}
                       onClick={() => setInvoiceOptions(prev => ({ ...prev, accentColor: '' }))}>
-                      {!invoiceOptions.accentColor && <span style={{ position: 'absolute', inset: '3px', borderRadius: '50%', border: '2px solid white' }} />}
+                      Auto
                     </button>
                     {ACCENT_PRESETS.map(p => (
-                      <button key={p.color} type="button" title={p.label}
-                        style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: p.color, border: invoiceOptions.accentColor === p.color ? '2.5px solid #334155' : '2px solid #cbd5e1', cursor: 'pointer', position: 'relative' }}
+                      <button key={p.color} type="button" title={p.label} aria-label={p.label}
+                        style={{
+                          width: 28, height: 28, borderRadius: 6, backgroundColor: p.color,
+                          border: invoiceOptions.accentColor === p.color ? '2.5px solid var(--text)' : '1px solid var(--border-color)',
+                          cursor: 'pointer', position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        }}
                         onClick={() => setInvoiceOptions(prev => ({ ...prev, accentColor: p.color }))}>
-                        {invoiceOptions.accentColor === p.color && <span style={{ position: 'absolute', inset: '3px', borderRadius: '50%', border: '2px solid white' }} />}
+                        {invoiceOptions.accentColor === p.color && <Check size={14} color="#fff" strokeWidth={3} />}
                       </button>
                     ))}
                   </div>
@@ -5199,7 +5189,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   if (section.group === '__PAPER_SIZE__') {
                     return (
                       <div key="paper-size" style={{ marginBottom: '0.6rem' }}>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>Paper / print size <HelpButton title="Paper size" doc="invoice-options#paper-size" size={16} /></div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>Paper / print size</div>
                         <select className="form-input" style={{ fontSize: '0.85rem' }}
                           value={invoiceOptions.paperSize || 'a4'}
                           onChange={e => setInvoiceOptions(prev => ({ ...prev, paperSize: e.target.value }))}>
@@ -5213,7 +5203,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
                         {/* Custom size inputs — shown only when Custom preset picked */}
                         {invoiceOptions.paperSize === 'custom' && (
-                          <div style={{ marginTop: '0.5rem', padding: '0.55rem 0.65rem', background: 'var(--bg-secondary)', borderRadius: 6, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                          <div style={{ marginTop: '0.5rem', padding: '0.55rem 0.65rem', background: 'var(--bg-secondary)', borderRadius: 6, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 100%), 1fr))', gap: '0.5rem' }}>
                             <div>
                               <label style={{ fontSize: '0.72rem', fontWeight: 600, display: 'block', marginBottom: 3 }}>Width (mm)</label>
                               <input type="number" min="30" max="500" step="1"
@@ -5228,11 +5218,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                                 onChange={e => setInvoiceOptions(prev => ({ ...prev, customPaperHeight: parseInt(e.target.value, 10) || 297 }))}
                                 className="form-input" style={{ fontSize: '0.8rem', padding: '0.35rem' }} />
                             </div>
-                            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', gridColumn: 'span 2', margin: 0 }}>
+                            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', gridColumn: '1 / -1', margin: 0 }}>
                               Tip: enter your printer's <strong>printable</strong> width, not the roll width. Most 58mm thermals print at 48mm; 80mm print at 72mm. <strong>Below 100mm width auto-switches to thermal receipt layout</strong> — same rendering as the 58/80mm presets, just at your exact size.
                             </p>
                             {/* v1.10.30 — quick-pick chips for uncommon thermal rolls. */}
-                            <div style={{ gridColumn: 'span 2', display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: 4 }}>
+                            <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: 4 }}>
                               <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', alignSelf: 'center' }}>Quick-pick:</span>
                               {[
                                 { label: '40mm', w: 32 },
@@ -5259,7 +5249,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         {getPaperSize(invoiceOptions.paperSize, invoiceOptions).kind === 'thermal' && (
                           <div style={{ marginTop: '0.6rem', padding: '0.6rem', background: 'var(--bg-secondary)', borderRadius: 6 }}>
                             <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.4rem' }}>
-                              Thermal printer settings <HelpButton title="Thermal printer settings" doc="invoice-options#thermal-options" size={16} />
+                              Thermal printer settings
                             </div>
 
                             <label style={{ display: 'block', fontSize: '0.78rem', marginBottom: '0.35rem' }}>
@@ -5304,7 +5294,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   }
                   return (
                     <div key={section.group} style={{ marginBottom: '0.6rem' }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>{section.group} <HelpButton title={section.group} doc={OPTION_GROUP_HELP[section.group]} size={16} /></div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>{section.group}</div>
                       <div className="options-grid">
                         {section.items.map(([key, label, hint]) => {
                           // These default to OFF; everything else defaults to ON.
@@ -5373,7 +5363,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                     style={{ fontSize: '0.72rem', padding: '0.3rem 0.6rem' }}>
                     Use these for new invoices
                   </button>
-                  <HelpButton title="Use these for new invoices" doc="invoice-options#use-for-new" size={16} />
                 </div>
               </div>
             )}
@@ -5382,8 +5371,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
           // Client Details
           if (cardId === 'client') return (
-          <InvoiceCard key="client" id="client" cards={cards} title="Billed To" summary={cardSummary.client}
-            help={<HelpButton title="Billed To" doc="invoices#billed-to" size={16} />}>
+          <InvoiceCard key="client" id="client" cards={cards} title="Billed To" summary={cardSummary.client}>
 
             {/* v1.10.24 — Client credit banner. Shows when the picked
                 client has overpayment sitting unused on prior bills;
@@ -5397,8 +5385,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
-                    <strong style={{ color: '#0369a1' }}>💳 Client has {formatCurrency(clientCredit.available, invoiceOptions.currency || 'INR')} credit</strong>
-                    <HelpButton title="Using a client's credit" doc="invoices#client-credit" size={16} />
+                    <strong style={{ color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: 6 }}><CreditCard size={15} aria-hidden="true" /> Client has {formatCurrency(clientCredit.available, invoiceOptions.currency || 'INR')} credit</strong>
                     <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>
                       from {clientCredit.sources.length} prior overpayment{clientCredit.sources.length > 1 ? 's' : ''}
                       {' '}({clientCredit.sources.map(s => s.invoiceNumber).slice(0, 3).join(', ')}
@@ -5429,7 +5416,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   </div>
                 </div>
                 {creditToApply > 0.005 && (
-                  <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#0369a1' }}>
+                  <div style={{ marginTop: 6, fontSize: '0.78rem', color: 'var(--primary)' }}>
                     → Will apply {formatCurrency(creditToApply, invoiceOptions.currency || 'INR')} as advance from prior overpayment
                     {creditToApply < clientCredit.available ? ` (${formatCurrency(clientCredit.available - creditToApply, invoiceOptions.currency || 'INR')} credit will remain)` : ''}.
                   </div>
@@ -5561,7 +5548,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 fold under the name; a saved client fills them, and the line
                 shows what is there. */}
             <FoldSection title="More client details" testId="more-client-details"
-              help={<HelpButton title="Billed To" doc="invoices#billed-to" size={16} />}
               summary={clientSummary || 'address, state, GSTIN, ship-to'}
               open={clientMoreOpen} onToggle={setClientMoreOpen}>
             <div className="grid grid-cols-2 gap-4">
@@ -5631,9 +5617,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         onChange={(e) => { setClient({ ...client, gstin: e.target.value.toUpperCase() }); setGstinHint(null); }}
                         onBlur={handleClientGstinBlur} placeholder="Optional" maxLength={20} />
                       {gstinHint && (
-                        <small style={{ color: gstinHint.tone === 'warn' ? '#d97706' : '#16a34a', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>
-                          {gstinHint.tone === 'warn' ? '⚠' : '✓'} {gstinHint.message}
-                          <HelpButton title="What the GSTIN check tells you" doc="invoices#gstin-check" size={16} />
+                        <small style={{ color: gstinHint.tone === 'warn' ? '#d97706' : '#16a34a', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: 4, marginTop: '0.2rem' }}>
+                          {gstinHint.tone === 'warn' ? <AlertTriangle size={12} aria-hidden="true" /> : <Check size={12} aria-hidden="true" />} {gstinHint.message}
                         </small>
                       )}
                     </div>
@@ -5648,7 +5633,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   <input type="checkbox" checked={details.shipToSameAsBilling !== false}
                     onChange={e => setDetails({ ...details, shipToSameAsBilling: e.target.checked })}
                     style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
-                  <span><strong>Ship to</strong> same as bill-to address <HelpButton title="Ship to" doc="invoices#ship-to" size={16} /></span>
+                  <span><strong>Ship to</strong> same as bill-to address</span>
                 </label>
                 {details.shipToSameAsBilling === false && (
                   <div className="grid grid-cols-2 gap-3" style={{ marginTop: '0.6rem' }}>
@@ -5696,8 +5681,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
           // Line Items - v1.10.86 (#147): right under Billed To, before the invoice details
           if (cardId === 'items') return (
-          <InvoiceCard key="items" id="items" cards={cards} title="Line Items" summary={cardSummary.items}
-            help={<HelpButton title="Line Items" doc="invoices#items" size={16} />}>
+          <InvoiceCard key="items" id="items" cards={cards} title="Line Items" summary={cardSummary.items}>
             {/* v1.10.86 - moved from the title row, which now opens and closes the card. */}
             {showGST && (
               <div className="inv-items-opts">
@@ -5706,7 +5690,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   <input type="checkbox" checked={taxInclusive} onChange={e => setTaxInclusive(e.target.checked)}
                     style={{ width: 16, height: 16, accentColor: 'var(--primary)', cursor: 'pointer' }} />
                   <span style={{ fontWeight: 500 }}>Prices include tax</span>
-                  <HelpButton title="Prices that already include GST" doc="invoices#tax-inclusive" size={16} />
                 </label>
               )}
               {/* v1.10.84 (#164) - printing only: the totals stay the same. */}
@@ -5797,7 +5780,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               </button>
             ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', flexWrap: 'wrap' }}>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Discount on total (whole bill) <HelpButton title="Discounts" doc="invoices#discounts" size={16} /></label>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Discount on total (whole bill)</label>
               <input type="number" min="0" step="any" className="form-input"
                 value={invoiceOptions.invoiceDiscountValue || ''}
                 onFocus={(e) => e.target.select()}
@@ -5815,7 +5798,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 <select className="form-input" aria-label="When the discount is taken"
                   value={invoiceOptions.invoiceDiscountBeforeGst ? 'before' : 'after'}
                   onChange={(e) => setInvoiceOptions(prev => ({ ...prev, invoiceDiscountBeforeGst: e.target.value === 'before' }))}
-                  style={{ width: 200 }}>
+                  style={{ width: 'min(200px, 100%)' }}>
                   <option value="after">After GST (cash discount)</option>
                   <option value="before">Before GST (trade discount)</option>
                 </select>
@@ -5835,7 +5818,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
             )}
             {canReceiveNow && (
               <div data-testid="received-now" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                <label htmlFor="received-now-amount" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Received now <HelpButton title="Payment received with the invoice" doc="invoices#received-now" size={16} /></label>
+                <label htmlFor="received-now-amount" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Received now</label>
                 <input id="received-now-amount" type="number" min="0" step="any" className="form-input"
                   value={receivedNow.amount}
                   onFocus={(e) => e.target.select()}
@@ -5885,8 +5868,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
           // Invoice Details
           if (cardId === 'details') return (
-          <InvoiceCard key="details" id="details" cards={cards} title="Invoice Details" summary={cardSummary.details}
-            help={<HelpButton title="Invoice Details" doc="invoices#details" size={16} />}>
+          <InvoiceCard key="details" id="details" cards={cards} title="Invoice Details" summary={cardSummary.details}>
             <div className="grid grid-cols-2 gap-4">
               <div className="form-group">
                 <label className="form-label">Invoice Number</label>
@@ -5973,7 +5955,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         onChange={e => toggleLut(e.target.checked)}
                         style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
                       <strong>{client?.isSEZ ? 'SEZ supply' : 'Export'} under LUT (no IGST)</strong>
-                      <HelpButton title="Exports and SEZ supplies under a LUT" doc="invoices#lut" size={16} />
                     </label>
                     <div style={{ marginTop: '0.3rem' }}><PrintToggle optKey="showExportDeclaration" label="Print the declaration on the invoice" options={invoiceOptions} setOptions={setInvoiceOptions} disabled={readOnlyDoc} /></div>
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', lineHeight: 1.5 }}>
@@ -5984,12 +5965,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                     {!savedArn && (
                       <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', lineHeight: 1.5 }}>
                         <strong>Have a LUT?</strong> Exports and SEZ supplies under a LUT are billed without IGST, so you don't pay tax and wait for a refund. File it free on the GST portal each financial year (Form GST RFD-11), then add its ARN in Settings → Business.
-                        <HelpButton title="LUT for exports" doc="gst-basics#lut" size={14} />
                       </p>
                     )}
                     {savedArn && invFy && profile?.lutFy !== invFy && (
                       <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--warn-text)' }}>
-                        ⚠ Your saved LUT is for FY {profile?.lutFy || '(year not set)'}, but this invoice is dated in FY {invFy}. A LUT covers one financial year: file one for FY {invFy} on the GST portal and update it in Settings → Business.
+                        Your saved LUT is for FY {profile?.lutFy || '(year not set)'}, but this invoice is dated in FY {invFy}. A LUT covers one financial year: file one for FY {invFy} on the GST portal and update it in Settings → Business.
                       </p>
                     )}
                   </div>
@@ -6065,7 +6045,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 return (
                   <div className="form-group full-width">
                     <FoldSection title="More invoice details" defaultOpen={ownFieldNames} testId="more-invoice-details"
-                      help={<HelpButton title="Order, dispatch and reference details" doc="invoices#order-details" size={16} />}
                       summary={said || (servicesMode ? "client's PO no, service period, work details" : "buyer's order no, vehicle no, service period, payment details")}>
                       <div className="grid grid-cols-2 gap-3">
                         {/* v1.10.84 - the bank block and UPI QR print from the payment
@@ -6094,7 +6073,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                           const accountCode = getAccountById(profile, invoiceOptions.selectedAccountId)?.purposeCode || '';
                           return (
                             <div className="form-group">
-                              <label className="form-label" htmlFor="purpose-code">Purpose code (RBI) <HelpButton title="Purpose codes" doc="settings#paid-from-abroad" size={14} /></label>
+                              <label className="form-label" htmlFor="purpose-code">Purpose code (RBI)</label>
                               <ComboInput id="purpose-code" type="text" className="form-input" options={PURPOSE_CODE_OPTIONS} listLabel="Purpose codes" disabled={readOnlyDoc}
                                 value={invoiceOptions.purposeCode || ''}
                                 onChange={(e) => setInvoiceOptions(prev => ({ ...prev, purposeCode: e.target.value.toUpperCase().trim() }))}
@@ -6110,14 +6089,14 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                           const ok = !eco || decodeGstin(eco)?.checksumOk;
                           return (
                             <div className="form-group">
-                              <label className="form-label" htmlFor="eco-gstin" style={{ fontSize: '0.78rem' }}>E-commerce operator GSTIN <HelpButton title="E-commerce operator GSTIN" doc="gst-returns#table-14" size={14} /></label>
+                              <label className="form-label" htmlFor="eco-gstin" style={{ fontSize: '0.78rem' }}>E-commerce operator GSTIN</label>
                               <input id="eco-gstin" type="text" className="form-input" maxLength={15} value={eco}
                                 placeholder="Only for a sale through Flipkart, Amazon..."
                                 style={ok ? undefined : { borderColor: '#f59e0b' }}
                                 onChange={e => setDetails({ ...details, ecoGstin: e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '') })} />
                               {!ok && (
                                 <small style={{ color: '#d97706', fontSize: '0.7rem', display: 'block', marginTop: '0.2rem' }}>
-                                  ⚠ {eco.length !== 15 ? 'A GSTIN has 15 letters and digits.' : 'This GSTIN fails its own checksum. Check for a typo.'}
+                                  {eco.length !== 15 ? 'A GSTIN has 15 letters and digits.' : 'This GSTIN fails its own checksum. Check for a typo.'}
                                 </small>
                               )}
                             </div>
@@ -6135,7 +6114,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                       <CustomFields details={details} setDetails={setDetails} />
                       {periodBackwards && (
                         <p style={{ margin: '0.4rem 0 0', fontSize: '0.78rem', color: 'var(--warn-text, #b45309)' }}>
-                          ⚠ The service period ends before it starts. Check the two dates.
+                          The service period ends before it starts. Check the two dates.
                         </p>
                       )}
                     </FoldSection>
@@ -6151,10 +6130,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           // ("Standard (5 lines)"). Nothing in them moved or changed.
           // v1.10.86 - the card around them has a title and closes too.
           if (cardId === 'terms') return (
-          <InvoiceCard key="terms" id="terms" cards={cards} title="Terms & notes" summary={cardSummary.terms}
-            help={<HelpButton title="Terms & Conditions" doc="invoices#terms-notes" size={16} />}>
+          <InvoiceCard key="terms" id="terms" cards={cards} title="Terms & notes" summary={cardSummary.terms}>
             <FoldSection title="Terms & Conditions" testId="fold-terms"
-              help={<HelpButton title="Terms & Conditions" doc="invoices#terms-notes" size={16} />}
               summary={termsLines ? `${termsName} (${termsLines} line${termsLines === 1 ? '' : 's'})${notPrinted('showTerms')}` : 'none'}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 {/* v1.10.84 - the same switch as Customize → Terms & Conditions, where people look for it. */}
@@ -6166,8 +6143,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                     paper on invoices where terms are boilerplate.
                     Formatted = 0.78rem, mixed case, list styles preserved,
                     reads like a document paragraph. */}
-                <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>PDF layout <HelpButton title="PDF layout: Compact or Formatted" doc="invoices#terms-layout" size={16} /></span>
+                <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>PDF layout</span>
                   {[
                     { id: 'compact', label: 'Compact', hint: 'Tiny footer text — saves paper' },
                     { id: 'formatted', label: 'Formatted', hint: 'Larger readable paragraphs' },
@@ -6183,12 +6160,10 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                         title={mode.hint}
                         style={{
                           fontSize: '0.72rem', fontWeight: 600,
-                          padding: '0.28rem 0.65rem', borderRadius: 999,
-                          background: active
-                            ? 'linear-gradient(135deg, var(--primary), var(--primary-darker))'
-                            : 'var(--bg-secondary)',
+                          padding: '0.28rem 0.65rem', borderRadius: 6,
+                          background: active ? 'var(--primary)' : 'var(--bg-secondary)',
                           color: active ? '#fff' : 'var(--text)',
-                          border: active ? '1px solid transparent' : '1px solid var(--border)',
+                          border: active ? '1px solid var(--primary)' : '1px solid var(--border)',
                           cursor: 'pointer', transition: 'all 0.15s',
                         }}>
                         {mode.label}
@@ -6197,7 +6172,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   })}
                 </div>
                 </div>
-              <div style={{ display: 'grid', gridTemplateColumns: termsTemplates.length > 0 ? '1fr 1fr' : '1fr', gap: '0.75rem', marginBottom: '0.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: termsTemplates.length > 0 ? 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))' : '1fr', gap: '0.75rem', marginBottom: '0.5rem' }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">Insert preset (by business type)</label>
                   <select className="form-input" value={termsPresetId}
@@ -6252,7 +6227,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               </div>
             </FoldSection>
             <FoldSection title="Notes / Remarks" testId="fold-notes"
-              help={<HelpButton title="Notes / Remarks" doc="invoices#terms-notes" size={16} />}
               summary={htmlHasText(customNotes) ? `${htmlFirstWords(customNotes)}${notPrinted('showNotes')}` : 'none'}>
               <div className="form-group">
                 <div className="label-with-toggle"><label className="form-label">Notes (supports rich formatting)</label><PrintToggle optKey="showNotes" label="Print on invoice" options={invoiceOptions} setOptions={setInvoiceOptions} disabled={readOnlyDoc} /></div>
@@ -6262,7 +6236,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               </div>
             </FoldSection>
             <FoldSection title="Private note" testId="fold-private-note"
-              help={<HelpButton title="Private Note" doc="invoices#private-note" size={16} />}
               summary={internalNote.trim() ? htmlFirstWords(internalNote) : 'none (never printed)'}>
               {/* v1.10.86 - colours in index.css (.private-note-box), readable in dark mode too. */}
               <div className="form-group private-note-box">
@@ -6277,7 +6250,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               </div>
             </FoldSection>
             <FoldSection title="Additional pages / sections" testId="fold-extra-sections"
-              help={<HelpButton title="Additional Pages / Sections" doc="invoices#extra-pages" size={16} />}
               summary={extraSections.length ? `${extraSections.length} section${extraSections.length === 1 ? '' : 's'}${extraSections.some(s => s.title) ? `: ${extraSections.map(s => s.title).filter(Boolean).join(', ')}` : ''}` : 'none'}>
               <p className="text-muted" style={{ fontSize: '0.8rem', marginBottom: '1rem' }}>
                 Add extra sections that appear after the invoice footer. You can paste formatted HTML content (bold, lists, tables, etc.).
@@ -6336,27 +6308,25 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               a dedicated Fit button, all styled consistently with
               the rest of the panel's design language. */}
           <div className="preview-pane-label" style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap',
             padding: '0.55rem 0.85rem',
             background: 'var(--card-bg)',
             border: '1px solid var(--border)',
-            borderRadius: 999,
+            borderRadius: 6,
             marginBottom: '0.5rem',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
-            gap: '0.75rem',
+            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+            gap: '0.5rem 0.75rem',
           }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              <span style={{ fontSize: '0.85rem' }}>👁</span>
+              <Eye size={14} aria-hidden="true" />
               Live preview
-              <HelpButton title="The live preview" doc="invoices#preview" size={16} />
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              {/* Segmented zoom cluster — three cells welded into one pill */}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
               <div style={{
                 display: 'inline-flex', alignItems: 'center',
                 background: 'var(--bg-secondary)',
                 border: '1px solid var(--border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 overflow: 'hidden',
               }}>
                 <button type="button" title="Zoom out"
@@ -6367,23 +6337,19 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   onClick={() => zoomBy(10)}
                   style={{ padding: '0.25rem 0.7rem', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>+</button>
               </div>
-              {/* v1.10.33 — REAL fit-to-width. Prior code was
-                  setPreviewZoom(100), which just set 100%, not "fit". */}
-              {/* v1.10.86 - lit only while the preview keeps itself fitted. */}
               <button type="button" aria-pressed={previewFit}
                 title={previewFit ? 'The preview fits the pane (− or + to zoom by hand)' : 'Fit the preview to the pane, and keep it fitted'}
                 onClick={() => { setPreviewFit(true); handleFitToWidth(); }}
                 style={{
                   padding: '0.28rem 0.75rem',
                   border: previewFit ? '1px solid var(--primary)' : '1px solid var(--border)',
-                  background: previewFit ? 'var(--primary-light, rgba(30,64,175,0.08))' : 'var(--card-bg)',
+                  background: previewFit ? 'var(--primary-light, rgba(37,99,235,0.08))' : 'var(--card-bg)',
                   color: previewFit ? 'var(--primary)' : 'var(--text)',
                   cursor: 'pointer',
                   fontSize: '0.72rem', fontWeight: 700,
-                  borderRadius: 999,
+                  borderRadius: 6,
                   letterSpacing: '0.02em',
                 }}>Fit</button>
-              {/* v1.10.83 - the full-size print preview while making the invoice. */}
               <button type="button" title="See the whole page as it will print"
                 onClick={() => setShowPrintPreview(true)}
                 style={{
@@ -6393,7 +6359,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   color: 'var(--text)',
                   cursor: 'pointer',
                   fontSize: '0.72rem', fontWeight: 700,
-                  borderRadius: 999,
+                  borderRadius: 6,
                   display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                 }}><Maximize2 size={12} /> Full view</button>
             </span>
@@ -6457,7 +6423,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       {leaveModal && (
         <div className="modal-overlay" onClick={leaveActions.cancel}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '460px' }}>
-            <h3 style={{ marginTop: 0 }}>Unsaved changes <HelpButton title="Leaving with unsaved changes" doc="invoices#leaving" size={16} /></h3>
+            <h3 style={{ marginTop: 0 }}>Unsaved changes</h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
               This invoice has changes that haven't been saved yet. What do you want to do?
             </p>

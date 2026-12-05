@@ -2,7 +2,6 @@
 // down, and choose the screen the app opens on. Per browser (listPrefs.js).
 import { useState } from 'react';
 import { ArrowUp, ArrowDown, X } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { DASHBOARD_BLOCKS, DEFAULT_LAYOUT, moveBlock, toggleBlock, START_VIEW_KEY, START_VIEWS } from '../utils/listPrefs';
 
 const LABELS = Object.fromEntries(DASHBOARD_BLOCKS);
@@ -21,7 +20,7 @@ export default function DashboardCustomise({ layout, onChange, onClose }) {
         onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
           <h3 id="dash-customise-title" className="section-title" style={{ margin: 0, flex: 1 }}>
-            Customise Dashboard <HelpButton title="Customise Dashboard" doc="dashboard#customise" size={16} />
+            Customise Dashboard
           </h3>
           <button title="Close this window" type="button" className="icon-btn" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>

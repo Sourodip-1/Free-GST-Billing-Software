@@ -8,7 +8,6 @@ import { useMemo, useState } from 'react';
 import { Eye, FileWarning } from 'lucide-react';
 import EditDialog from './EditDialog';
 import TableExport from './TableExport';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import { saveBill } from '../store';
 import { formatCurrency, formatShortDate, getFYOptions, localToday } from '../utils';
@@ -45,7 +44,7 @@ function ClaimDialog({ row, onClose, onSaved }) {
     </div>
   );
   return (
-    <EditDialog title={`Claim for ${row.number}`} help="dashboard#returns-and-rto" saving={saving} onSave={save} onClose={onClose}>
+    <EditDialog title={`Claim for ${row.number}`} saving={saving} onSave={save} onClose={onClose}>
       <div className="ed-grid">
         <div className="form-group">
           <label className="form-label" htmlFor="claim-status">Status</label>
@@ -115,10 +114,9 @@ export default function ReturnsView({ bills, onOpen, onSaved }) {
           {CLAIM_STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           <option value="none">No claim needed</option>
         </select>
-        <HelpButton title="Returns and RTO" doc="dashboard#returns-and-rto" size={16} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.6rem', margin: '0.75rem 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '0.6rem', margin: '0.75rem 0' }}>
         {tiles.map(([label, value, tip]) => (
           <div key={label} title={tip} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '0.5rem 0.7rem' }}>
             <div style={{ fontSize: '0.75rem', ...muted }}>{label}</div>

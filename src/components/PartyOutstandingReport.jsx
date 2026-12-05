@@ -8,7 +8,6 @@ import { getAllPurchases, getProfile, getAllDebitNotes, getAllSuppliers } from '
 import { withReturns } from '../utils/debitNotes';
 import { periodMonths, partyOutstanding, supplierOutstanding, billCurrency } from '../utils/partyOutstanding';
 import TableExport from './TableExport';
-import HelpButton from './HelpButton';
 
 const amt = (n) => (n ? n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '');
 
@@ -58,7 +57,7 @@ export default function PartyOutstandingReport({ bills, businessName }) {
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
-        <h3>{suppliers ? 'Owed to suppliers by month' : 'Party outstanding by month'}<HelpButton title={suppliers ? 'Owed to suppliers by month' : 'Party outstanding by month'} doc={suppliers ? 'reports#supplier-outstanding' : 'reports#party-outstanding'} size={16} /></h3>
+        <h3>{suppliers ? 'Owed to suppliers by month' : 'Party outstanding by month'}</h3>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <select className="form-input" style={{ width: 'auto' }} value={side} aria-label="Who owes" onChange={(e) => setSide(e.target.value)}>
             <option value="clients">Clients owe you</option>

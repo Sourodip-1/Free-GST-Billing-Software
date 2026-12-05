@@ -5,7 +5,6 @@
 import { useState } from 'react';
 import { RotateCcw, Download, Printer, Ban, Undo2, Trash2, X, Save } from 'lucide-react';
 import ActionsMenu from './ActionsMenu';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
 import { formatCurrency, parseLocalDate, numberToWords, localToday, businessKeyOf, stockDelta } from '../utils';
@@ -176,7 +175,7 @@ export function ReturnToSupplierModal({ bill, debitNotes, ownerProfile, onClose,
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 760 }} role="dialog" aria-label="Return to supplier">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Return to supplier · {bill.invoiceNumber} <HelpButton title="Purchase returns (debit notes)" doc="purchases#purchase-returns" size={16} style={{ marginLeft: 6 }} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Return to supplier · {bill.invoiceNumber}</h3>
           <button className="icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={18} /></button>
         </div>
         <p className="text-muted" style={{ fontSize: '0.82rem', margin: '0 0 0.75rem' }}>
@@ -202,7 +201,7 @@ export function ReturnToSupplierModal({ bill, debitNotes, ownerProfile, onClose,
             </tbody>
           </table>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.6rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: '0.6rem' }}>
           <div className="form-group"><label className="form-label">Debit note date</label>
             <input type="date" className="form-input" value={date} onChange={e => setDate(e.target.value)} /></div>
           <div className="form-group"><label className="form-label">Reason</label>
@@ -274,7 +273,7 @@ export default function DebitNotesList({ notes, purchases = [], ownerProfile, on
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h3>Purchase returns (debit notes) <HelpButton title="Purchase returns (debit notes)" doc="purchases#purchase-returns" size={16} /></h3>
+        <h3>Purchase returns (debit notes)</h3>
         <span className="text-muted" style={{ fontSize: '0.82rem' }}>Returned {formatCurrency(sum('total'))} · ITC taken back {formatCurrency(sum('tax') + sum('cess'))}</span>
       </div>
       {notes.length === 0 ? (

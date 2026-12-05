@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Download, Printer, MessageCircle, Mail, FileText } from 'lucide-react';
 import { sendPdfOnWhatsApp } from '../utils/share';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 
 // v1.10.85 (#157) - Statement PDF and Aging PDF open here first, instead of
 // downloading straight away. Asked for: "view the document without
@@ -16,7 +15,7 @@ import HelpButton from './HelpButton';
 // cannot attach a file to WhatsApp or a mail) the PDF is downloaded and the
 // chat / mail opens with the message, ready to attach it.
 // v1.10.86 - helpDoc: the help page for the ? button (the supplier statement has its own).
-export default function PdfPreviewModal({ doc, fileName, title, message, phone, email, subject, onClose, helpDoc = 'clients#statement' }) {
+export default function PdfPreviewModal({ doc, fileName, title, message, phone, email, subject, onClose }) {
   const frameRef = useRef(null);
   const blob = useMemo(() => doc.output('blob'), [doc]);
   // Made and revoked in one effect: React StrictMode runs effects twice in
@@ -63,7 +62,6 @@ export default function PdfPreviewModal({ doc, fileName, title, message, phone, 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.9rem 1.25rem', borderBottom: '1px solid var(--border)', background: 'var(--card-bg)' }}>
           <h3 id="pdf-preview-title" style={{ margin: 0, fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <FileText size={18} style={{ color: 'var(--primary)' }} /> {title}
-            <HelpButton title="Statement and Aging PDFs" doc={helpDoc} size={16} />
           </h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close (Esc)" aria-label="Close"><X size={18} /></button>
         </div>

@@ -26,9 +26,9 @@ export function PriceLevelNames({ names, problem, onChange }) {
 export function PriceLevelPrices({ levels, prices, onChange }) {
   if (!levels.length) return null;
   return (
-    <div className="form-group" style={{ gridColumn: 'span 2' }}>
+    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
       <span className="form-label">Price for each level (optional)</span>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))`, gap: '0.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(120px, 100%), 1fr))', gap: '0.5rem' }}>
         {levels.map((l) => (
           <label key={l.id} style={{ fontSize: '0.75rem' }}>
             {l.name}

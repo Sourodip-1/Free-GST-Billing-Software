@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Printer, LayoutDashboard } from 'lucide-react';
+import { Printer, LayoutDashboard, AlertTriangle } from 'lucide-react';
 import { getAllReceipts, getAllDebitNotes, getStockAlertSettings } from '../store';
 import { formatCurrency, toLocalIsoDate } from '../utils';
 import { showInvoicesList } from '../utils/listPrefs';
 import * as ov from '../utils/overview';
-import HelpButton from './HelpButton';
 
 /*
  * v1.10.88 - Reports -> Overview: the business on one page. Every figure is
@@ -49,10 +48,10 @@ function Card({ label, value, note, change, onClick, tone }) {
   );
 }
 
-function Panel({ title, help, wide, children }) {
+function Panel({ title, wide, children }) {
   return (
     <section className={`glass-panel ov-panel ${wide ? 'ov-wide' : ''}`}>
-      <h3 className="ov-title">{title}{help && <HelpButton title={title} doc={`reports#${help}`} size={14} />}</h3>
+      <h3 className="ov-title">{title}</h3>
       {children}
     </section>
   );
@@ -241,10 +240,9 @@ export default function ReportsOverview({ bills, expenses, purchases, products, 
         </label>
         <span className="ov-period">{periodWords}</span>
         <button type="button" className="btn btn-secondary ov-print" onClick={() => window.print()} title="Print this page, or save it as a PDF"><Printer size={16} /> Print / PDF</button>
-        <HelpButton title="Overview" doc="reports#overview" size={16} />
       </div>
       {prep.noRate > 0 && (
-        <p className="ov-warn">⚠ {prep.noRate} invoice{prep.noRate !== 1 ? 's are' : ' is'} in another currency with no exchange rate, so left out. Open {prep.noRate !== 1 ? 'them' : 'it'} and add the rate next to the currency.</p>
+        <p className="ov-warn"><AlertTriangle size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} aria-hidden="true" />{prep.noRate} invoice{prep.noRate !== 1 ? 's are' : ' is'} in another currency with no exchange rate, so left out. Open {prep.noRate !== 1 ? 'them' : 'it'} and add the rate next to the currency.</p>
       )}
 
       <div className="stats-grid ov-cards">

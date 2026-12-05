@@ -130,7 +130,7 @@ export function useInvoiceCards() {
 
 // One card. `cards` is what useInvoiceCards returned; `summary` is shown while
 // the card is closed. A closed card's form is not drawn at all.
-export function InvoiceCard({ id, title, help, summary, cards, children }) {
+export function InvoiceCard({ id, title, summary, cards, children }) {
   const open = cards.isOpen(id);
   const at = cards.order.indexOf(id);
   const last = cards.order.length - 1;
@@ -142,7 +142,7 @@ export function InvoiceCard({ id, title, help, summary, cards, children }) {
     drag?.active && drag.slot === at && 'inv-card-drop-before',
     drag?.active && drag.slot === last + 1 && at === last && 'inv-card-drop-after'].filter(Boolean).join(' ');
   // A click anywhere on the header opens or closes the card, except on its
-  // own buttons (help, ⋯) and the grip.
+  // own buttons (⋯) and the grip.
   const onHeadClick = (e) => {
     if (e.target.closest('.inv-card-grip, a, input, select, label') || (e.target.closest('button') && !e.target.closest('.inv-card-toggle'))) return;
     cards.toggle(id);
@@ -155,7 +155,6 @@ export function InvoiceCard({ id, title, help, summary, cards, children }) {
         <h3 className="section-title inv-card-title">
           <button type="button" className="inv-card-toggle" aria-expanded={open} aria-controls={open ? bodyId : undefined}
             title={open ? `Close ${title}` : `Open ${title}`}>{title}</button>
-          {help}
         </h3>
         {!open && summary ? <span className="inv-card-summary" title={summary}>{summary}</span> : <span className="inv-card-space" />}
         <span className="inv-card-tools">

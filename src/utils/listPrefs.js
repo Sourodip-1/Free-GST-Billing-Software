@@ -62,7 +62,6 @@ export function useListSort(list, valid = null) {
 // ---- Dashboard blocks -------------------------------------------------------
 export const DASHBOARD_BLOCKS = [
   ['welcome', 'Welcome note and Getting started'],
-  ['support', 'Support card'],
   ['overdue', 'Overdue invoices strip'],
   ['totals', 'Totals cards'],
   ['lowStock', 'Low stock strip'],

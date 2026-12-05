@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { AlertTriangle, Trash2, HelpCircle } from 'lucide-react';
+import { AlertTriangle, Trash2, Info } from 'lucide-react';
 
 // v1.10.34 — In-app replacement for `window.confirm()` and `window.prompt()`.
 // The native dialogs look like OS chrome (title bar with the URL, generic
@@ -138,7 +138,7 @@ export default function ConfirmModalContainer() {
   const tone = modal.tone || 'default';
   const isDanger = tone === 'danger';
   const isWarning = tone === 'warning';
-  const Icon = isDanger ? Trash2 : isWarning ? AlertTriangle : HelpCircle;
+  const Icon = isDanger ? Trash2 : isWarning ? AlertTriangle : Info;
   const iconColor = isDanger ? 'var(--danger)' : isWarning ? '#f59e0b' : 'var(--primary)';
   const iconBg = isDanger ? 'var(--danger-light)' : isWarning ? 'var(--warn-bg)' : 'var(--primary-light)';
 
@@ -156,7 +156,7 @@ export default function ConfirmModalContainer() {
         style={{ maxWidth: 440, padding: '1.5rem' }}>
         <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'flex-start' }}>
           <div style={{
-            width: 40, height: 40, borderRadius: 999, flexShrink: 0,
+            width: 40, height: 40, borderRadius: 8, flexShrink: 0,
             background: iconBg, color: iconColor,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>

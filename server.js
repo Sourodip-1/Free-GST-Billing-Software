@@ -21,6 +21,7 @@ import { validatePurchasePayments, validateSupplierOpening } from './src/utils/p
 import { templateTotals, templateItems, GST_SPLIT_EXACT, clientYearToDate, nextCounterValue, startFor, numberSeriesFor, counterKeyFor, formatDocNumber, businessKeyOf, getFinancialYearLabel, INVOICE_TYPES, withNewActSections } from './src/utils.js';
 import { resolveAppHome } from './src/utils/appHome.js';
 import { makeDir, makeDirAsync } from './src/utils/makeDir.js';
+import { createNeonStore } from './src/utils/neonDb.js';
 import { lockProblem, bookedOn, isLockDate } from './src/utils/periodLock.js';
 import { LOCK_NAME, acquireLock, writeLock, releaseLock, portIdentity } from './src/utils/serverLock.js';
 import { SETUP_NAME, allowedDownloadUrl, checkSetupBytes, setupAssetFrom } from './src/utils/setupDownload.js';
@@ -209,6 +210,21 @@ try {
   process.exit(1);
 }
 
+// Neon Postgres persistence (active when DATABASE_URL is configured via .env.local or env)
+const db = createNeonStore({ appRoot: __dirname, dataDir: DATA_DIR, dirs: [...DIRS, 'trash'] });
+await db.init();
+
+// Ensure every DB write queued by a POST/PUT/DELETE API request commits before returning HTTP 200
+app.use('/api', (req, res, next) => {
+  if (!db.enabled || !['POST', 'PUT', 'DELETE'].includes(req.method)) return next();
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    db.flush().then(() => origJson(body), () => origJson(body));
+    return res;
+  };
+  return next();
+});
+
 // Helper: safe filename from ID (replace slashes, etc.)
 function safeFileName(id) {
   return String(id).replace(/[/\\:*?"<>|]/g, '_');
@@ -301,6 +317,7 @@ function invalidateCache(dir) { delete dirCache[dir]; }
 
 // Helper: read all JSON files from a directory (cached, 5s TTL)
 function readAllFromDir(dir) {
+  if (db.enabled) return db.readAll(dir);
   const entry = dirCache[dir];
   if (entry && (Date.now() - entry.at) < DIR_CACHE_TTL_MS) return entry.value;
   const dirPath = path.join(DATA_DIR, dir);
@@ -338,8 +355,18 @@ function reportDamagedFile(dir, file) {
   logFatal(msg, 'data');
 }
 
+// Helper: check if a data record exists (DB-backed or disk)
+function recordExists(filePath) {
+  if (db.handlesPath(filePath)) return db.readFile(filePath, null).value !== null;
+  return fs.existsSync(filePath);
+}
+
 // Helper: read a single JSON file
 function readJSON(filePath, fallback = null) {
+  if (db.enabled) {
+    const r = db.readFile(filePath, fallback);
+    if (r.handled) return r.value;
+  }
   try {
     if (fs.existsSync(filePath)) return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
   } catch { /* ignore */ }
@@ -350,6 +377,7 @@ function readJSON(filePath, fallback = null) {
 // atomically via temp+rename so a crash mid-write can't leave a
 // truncated meta.json that resets the invoice counter.
 function writeJSON(filePath, data) {
+  if (db.enabled && db.writeFile(filePath, data)) return;
   writeFileAtomic(filePath, JSON.stringify(data, null, 2));
   // Invalidate cache for the parent directory
   const parentDir = path.basename(path.dirname(filePath));
@@ -358,6 +386,7 @@ function writeJSON(filePath, data) {
 
 // Helper: delete file (with cache invalidation)
 function deleteFile(filePath) {
+  if (db.enabled && db.deleteFile(filePath)) return;
   if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
   const parentDir = path.basename(path.dirname(filePath));
   if (DIRS.includes(parentDir)) invalidateCache(parentDir);
@@ -416,6 +445,7 @@ const readHistoryTail = (file) => {
   } finally { fs.closeSync(fd); }
 };
 const writeHistory = (entry) => {
+  if (db.enabled && db.writeHistory(entry)) return;
   try {
     makeDir(HISTORY_DIR);
     fs.appendFileSync(path.join(HISTORY_DIR, `${entry.at.slice(0, 7)}.jsonl`), JSON.stringify(entry) + '\n');
@@ -476,8 +506,11 @@ app.post('/api/period-lock', (req, res) => {
 
 // The latest edits, newest first (?limit=, at most 1000; this month and the
 // months before until enough are found).
-app.get('/api/edit-history', (req, res) => {
+app.get('/api/edit-history', async (req, res) => {
   const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit, 10) || 200));
+  if (db.enabled) {
+    try { return res.json(await db.readHistory(limit)); } catch (err) { return errRes(res, 500, 'server-error', err); }
+  }
   let files = [];
   try { files = fs.readdirSync(HISTORY_DIR).filter((f) => /^\d{4}-\d{2}\.jsonl$/.test(f)).sort().reverse(); } catch { /* none yet */ }
   const out = [];
@@ -512,7 +545,7 @@ app.post('/api/bills', (req, res) => {
   // client to pass ?overwrite=1 to allow it — used for edits + auto-fire
   // re-processing. Otherwise refuse with 409 so the UI can prompt the user.
   const overwrite = req.query.overwrite === '1' || req.query.overwrite === 'true';
-  if (!overwrite && fs.existsSync(filePath)) {
+  if (!overwrite && recordExists(filePath)) {
     return res.status(409).json({
       error: 'A bill with this invoice number already exists',
       invoiceNumber: bill.id,
@@ -522,7 +555,7 @@ app.post('/api/bills', (req, res) => {
   // Customize -> Date & time) never changes once saved, whoever saves the bill
   // again. A new bill without one gets now; a bill saved before v1.10.87 keeps
   // having none (its time is not known).
-  const existed = fs.existsSync(filePath);
+  const existed = recordExists(filePath);
   const before = existed ? readJSON(filePath, null) : null;
   const sent = typeof bill.createdAt === 'string' && !isNaN(Date.parse(bill.createdAt)) ? bill.createdAt : undefined;
   const createdAt = before?.createdAt || (existed ? sent : sent || new Date().toISOString());
@@ -537,11 +570,8 @@ app.post('/api/bills', (req, res) => {
 // by passing `?force=1` (they accept the ledger inconsistency).
 function findCreditDependents(billId) {
   try {
-    const billsDir = path.join(DATA_DIR, 'bills');
     const dependents = [];
-    for (const f of fs.readdirSync(billsDir).filter(n => n.endsWith('.json'))) {
-      let other;
-      try { other = readJSON(path.join(billsDir, f), null); } catch { continue; }
+    for (const other of readAllFromDir('bills')) {
       if (!other || other.id === billId) continue;
       const payments = other.payments || other.data?.payments || [];
       for (const p of payments) {
@@ -565,7 +595,7 @@ app.delete('/api/bills/:id', (req, res) => {
   // deletes forever (used by the Trash bin UI's "Delete forever" action).
   const fname = safeFileName(req.params.id) + '.json';
   const filePath = path.join(DATA_DIR, 'bills', fname);
-  if (!fs.existsSync(filePath)) return res.json({ success: true });
+  if (!recordExists(filePath)) return res.json({ success: true });
 
   // v1.10.31 — Data-F9.1: client-credit dependency check. Blocks silent
   // deletion of a credit source that would leave a paid-via-credit target
@@ -582,9 +612,15 @@ app.delete('/api/bills/:id', (req, res) => {
     }
   }
   if (req.query.permanent === '1') {
-    try { fs.unlinkSync(filePath); } catch { /* ignore */ }
+    try { deleteFile(filePath); } catch { /* ignore */ }
     invalidateCache('bills');
     return res.json({ success: true, permanent: true });
+  }
+  if (db.enabled) {
+    const bill = readJSON(filePath, null);
+    if (bill) writeJSON(path.join(DATA_DIR, 'trash', fname), { ...bill, _trashedAt: new Date().toISOString() });
+    deleteFile(filePath);
+    return res.json({ success: true, trashed: true });
   }
   try {
     const trashDir = path.join(DATA_DIR, 'trash');
@@ -782,7 +818,7 @@ app.post('/api/productions', (req, res) => {
   if (!isPathInside(file, PRODUCTIONS_DIR)) return errRes(res, 400, 'invalid-path');
   // Never saved twice: a second save would move the stock a second time.
   // Editing is delete + enter again.
-  if (fs.existsSync(file)) return errRes(res, 409, 'conflict');
+  if (recordExists(file)) return errRes(res, 409, 'conflict');
   try {
     commitStock(stockMoves(entry.stockApplied, false), () => writeJSON(file, entry));
     invalidateCache('products');
@@ -1019,7 +1055,7 @@ app.post('/api/stock-adjustments', (req, res) => {
   const id = a.id || 'adj_' + Date.now() + crypto.randomBytes(3).toString('hex');
   const filePath = path.join(ADJ_DIR, safeFileName(id) + '.json');
   if (!isPathInside(filePath, ADJ_DIR)) return errRes(res, 400, 'invalid-path');
-  if (fs.existsSync(filePath)) return res.status(409).json({ error: 'This stock adjustment is already saved', code: 'exists' });
+  if (recordExists(filePath)) return res.status(409).json({ error: 'This stock adjustment is already saved', code: 'exists' });
   const text = (v, n) => String(v ?? '').slice(0, n);
   const record = {
     id, date: a.date, productId: a.productId, productName: text(a.productName, 200), unit: text(a.unit, 20),
@@ -1823,7 +1859,7 @@ app.post('/api/import', (req, res) => {
   const upsertOne = (dirName, entity, countKey, skipKey) => {
     if (!entity?.id) return;
     const p = path.join(DATA_DIR, dirName, safeFileName(entity.id) + '.json');
-    if (!overwrite && fs.existsSync(p)) { counts[skipKey]++; return; }
+    if (!overwrite && recordExists(p)) { counts[skipKey]++; return; }
     const keptLock = dirName === 'profiles' ? readJSON(p, null)?.hideLock : null;
     writeJSON(p, keptLock ? { ...entity, hideLock: keptLock } : entity);
     counts[countKey]++;
@@ -1832,7 +1868,7 @@ app.post('/api/import', (req, res) => {
 
   // Profile is a singleton (single file); overwrite-gated same way.
   if (data.profile) {
-    if (overwrite || !fs.existsSync(PROFILE_PATH)) {
+    if (overwrite || !recordExists(PROFILE_PATH)) {
       writeJSON(PROFILE_PATH, data.profile);
     }
   }
@@ -1866,7 +1902,7 @@ app.post('/api/import', (req, res) => {
   // meta.json — same gating. Previously always overwrote → counters could
   // regress below existing bill numbers → collision loop on next save.
   if (data.meta) {
-    if (overwrite || !fs.existsSync(META_PATH)) {
+    if (overwrite || !recordExists(META_PATH)) {
       // The PIN on this PC stays as it is: a backup never sets, removes or
       // brings back an old PIN.
       // v1.10.85 - nor this PC's backup folder (as a restore keeps it).
@@ -1902,12 +1938,9 @@ app.post('/api/import', (req, res) => {
   // to at least max(existing) so the next reservation doesn't collide.
   try {
     const meta = readJSON(META_PATH, {});
-    const billFiles = fs.readdirSync(path.join(DATA_DIR, 'bills')).filter(f => f.endsWith('.json'));
     const maxByPrefix = {};
     const maxByKey = {};
-    for (const f of billFiles) {
-      let bill;
-      try { bill = readJSON(path.join(DATA_DIR, 'bills', f), null); } catch { continue; }
+    for (const bill of readAllFromDir('bills')) {
       const num = String(bill?.invoiceNumber || bill?.id || '');
       // Extract prefix + last numeric suffix (e.g. INV/2026-27/0007 → prefix INV, suffix 7)
       const m = num.match(/^([A-Z]+)[\W_].*?(\d+)\s*$/i);
@@ -3085,11 +3118,49 @@ app.post('/api/backups/now', (req, res) => {
   res.json({ success: true });
 });
 
+// ---- Neon Cloud Backup Sync (v1.10.89) ----
+const NEON_DATABASE_URL = process.env.DATABASE_URL;
+const isNeonAvailable = () => !!NEON_DATABASE_URL;
+
+if (isNeonAvailable()) {
+  // v1.10.89 - Sync local backups to Neon Postgres
+  app.get('/api/neon/backups', async (req, res) => {
+    try {
+      const { neon } = await import('@neondatabase/serverless');
+      const db = neon(NEON_DATABASE_URL);
+      
+      const result = await db`SELECT id, backup_date, bill_count, data_size_bytes, neon_object_path, profile, created_at FROM backup_metadata ORDER BY backup_date DESC`;
+      res.json({ backups: result });
+    } catch (err) {
+      console.error('[Neon] Sync failed:', err);
+      res.json({ backups: [], error: 'Neon not available' });
+    }
+  });
+
+  // v1.10.89 - Restore from Neon backup
+  app.get('/api/neon/backups/:date', async (req, res) => {
+    try {
+      const date = req.params.date;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return errRes(res, 400, 'bad-request');
+      
+      const { neon } = await import('@neondatabase/serverless');
+      const db = neon(NEON_DATABASE_URL);
+      
+      const result = await db`SELECT * FROM backup_metadata WHERE backup_date = ${date}`;
+      if (!result || result.length === 0) return errRes(res, 404, 'not-found');
+      res.json({ backup: result[0] });
+    } catch {
+      res.json({ error: 'Neon restore failed' });
+    }
+  });
+}
+
 // ---- Trash bin (soft delete for invoices) ---------------------------------
 ensureDir(BILL_TRASH_DIR);
 
 app.get('/api/trash', (req, res) => {
   try {
+    if (db.enabled) return res.json(readAllFromDir('trash'));
     ensureDir(BILL_TRASH_DIR);
     const files = fs.readdirSync(BILL_TRASH_DIR)
       .filter(n => n.endsWith('.json'))
@@ -3111,9 +3182,18 @@ app.post('/api/trash/:id/restore', (req, res) => {
     const fname = safeFileName(req.params.id) + '.json';
     const trashPath = path.join(BILL_TRASH_DIR, fname);
     const billsPath = path.join(DATA_DIR, 'bills', fname);
-    if (!fs.existsSync(trashPath)) return res.status(404).json({ error: 'Not in trash' });
+    if (!recordExists(trashPath)) return res.status(404).json({ error: 'Not in trash' });
     // A new bill may have taken this number since: never replace it.
-    if (fs.existsSync(billsPath)) return res.status(409).json({ error: 'An invoice with this number exists again. Rename or delete it first.' });
+    if (recordExists(billsPath)) return res.status(409).json({ error: 'An invoice with this number exists again. Rename or delete it first.' });
+    if (db.enabled) {
+      const bill = readJSON(trashPath, null);
+      if (bill) {
+        const { _trashedAt: _drop, ...clean } = bill;
+        writeJSON(billsPath, clean);
+      }
+      deleteFile(trashPath);
+      return res.json({ success: true });
+    }
     fs.renameSync(trashPath, billsPath);
     invalidateCache('bills');
     res.json({ success: true });
@@ -3124,16 +3204,25 @@ app.delete('/api/trash/:id', (req, res) => {
   try {
     const fname = safeFileName(req.params.id) + '.json';
     const trashPath = path.join(BILL_TRASH_DIR, fname);
-    if (fs.existsSync(trashPath)) fs.unlinkSync(trashPath);
+    if (recordExists(trashPath)) deleteFile(trashPath);
     res.json({ success: true });
   } catch (err) { errRes(res, 500, 'server-error', err); }
 });
 
 function purgeOldTrash() {
   try {
-    ensureDir(BILL_TRASH_DIR);
     const now = Date.now();
     const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+    if (db.enabled) {
+      for (const bill of readAllFromDir('trash')) {
+        const t = bill?._trashedAt ? Date.parse(bill._trashedAt) : NaN;
+        if (Number.isFinite(t) && now - t > thirtyDays && bill?.id) {
+          deleteFile(path.join(BILL_TRASH_DIR, safeFileName(bill.id) + '.json'));
+        }
+      }
+      return;
+    }
+    ensureDir(BILL_TRASH_DIR);
     for (const name of fs.readdirSync(BILL_TRASH_DIR)) {
       const p = path.join(BILL_TRASH_DIR, name);
       const stat = fs.statSync(p);
@@ -3168,6 +3257,7 @@ app.get('/api/health', (req, res) => {
   } catch { /* ignore */ }
   res.json({
     ok: true,
+    db: db.enabled ? 'neon-postgres' : 'local-files',
     version: process.env.npm_package_version || 'unknown',
     uptimeSec: Math.round(process.uptime()),
     pid: process.pid,
@@ -3491,7 +3581,7 @@ function generateFromTemplate(tpl, today) {
       // bills on disk (restored backup, hand-typed numbers), take the next one.
       const bizKey = businessKeyOf(profile);
       let invoiceNumber = nextInvoiceNumber(prefix, tpl.invoiceType, bizKey);
-      for (let i = 0; i < 50 && fs.existsSync(path.join(DATA_DIR, 'bills', safeFileName(invoiceNumber) + '.json')); i++) {
+      for (let i = 0; i < 50 && recordExists(path.join(DATA_DIR, 'bills', safeFileName(invoiceNumber) + '.json')); i++) {
         invoiceNumber = nextInvoiceNumber(prefix, tpl.invoiceType, bizKey);
       }
       const invoiceDate = today;

@@ -9,7 +9,6 @@ import { cashFlow } from '../utils/accounts';
 import { periodRange } from '../utils/cashBook';
 import { useMoneyBook } from './useMoneyBook';
 import TableExport from './TableExport';
-import HelpButton from './HelpButton';
 
 const PERIODS = [['month', 'This month'], ['lastMonth', 'Last month'], ['fy', 'This financial year'], ['all', 'All dates'], ['custom', 'Choose dates']];
 const showDate = (d) => (d ? parseLocalDate(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
@@ -43,7 +42,7 @@ export default function CashFlowReport({ businessName }) {
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h3>Cash flow · {periodLabel}<HelpButton title="Cash flow" doc="reports#cash-flow" size={16} /></h3>
+        <h3>Cash flow · {periodLabel}</h3>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <select className="filter-select" value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Dates" title="Choose the dates of the cash flow">
             {PERIODS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}

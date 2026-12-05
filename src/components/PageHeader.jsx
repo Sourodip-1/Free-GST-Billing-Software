@@ -18,7 +18,6 @@
 //   primary    the screen's main button, with its words ("New Invoice")
 import { useContext } from 'react';
 import { createPortal } from 'react-dom';
-import HelpButton from './HelpButton';
 import { PageBarSlots } from './pageBarSlots';
 
 // An icon button for the top bar. `label` is its name (what it said before it
@@ -34,7 +33,7 @@ export function BarButton({ icon, label, title, ...rest }) {
   );
 }
 
-export default function PageHeader({ title, help, subtitle, meta, extras, secondary, primary }) {
+export default function PageHeader({ title, meta, extras, secondary, primary }) {
   const slots = useContext(PageBarSlots);
   // The bar mounts in the same render as the first screen; the portals follow
   // straight after (before anything is painted).
@@ -43,10 +42,7 @@ export default function PageHeader({ title, help, subtitle, meta, extras, second
     <>
       {createPortal(
         <div className="page-bar-head">
-          <h1 className="page-title">
-            {title}
-            {help && <HelpButton title={help.title} doc={help.doc} hint={subtitle} size={16} />}
-          </h1>
+          <h1 className="page-title">{title}</h1>
           {meta ? <span className="page-bar-meta">{meta}</span> : null}
           {extras}
         </div>,

@@ -11,10 +11,10 @@ const ICONS = {
 };
 
 const COLORS = {
-  success: { bg: '#ecfdf5', border: '#a7f3d0', text: '#065f46', icon: '#10b981' },
-  error: { bg: '#fef2f2', border: '#fecaca', text: '#991b1b', icon: '#ef4444' },
-  warning: { bg: '#fffbeb', border: '#fde68a', text: '#92400e', icon: '#f59e0b' },
-  info: { bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af', icon: '#3b82f6' }
+  success: { icon: '#10b981' },
+  error: { icon: '#ef4444' },
+  warning: { icon: '#f59e0b' },
+  info: { icon: '#3b82f6' }
 };
 
 let toastId = 0;
@@ -74,13 +74,10 @@ export default function ToastContainer() {
     <div className="toast-container">
       {toasts.map(t => {
         const Icon = ICONS[t.type] || ICONS.info;
-        const color = COLORS[t.type] || COLORS.info;
+        const toastType = COLORS[t.type] ? t.type : 'info';
+        const color = COLORS[toastType];
         return (
-          <div key={t.id} className="toast-item" style={{
-            background: color.bg,
-            borderLeft: `4px solid ${color.icon}`,
-            color: color.text
-          }}>
+          <div key={t.id} className={`toast-item toast-${toastType}`}>
             {/* v1.10.86 - a success toast draws its tick (index.css, none with reduced motion). */}
             <Icon size={18} className={t.type === 'success' ? 'toast-tick' : undefined} style={{ color: color.icon, flexShrink: 0 }} />
             <span className="toast-message">{t.message}</span>

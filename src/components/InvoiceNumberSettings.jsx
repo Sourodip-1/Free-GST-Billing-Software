@@ -6,7 +6,7 @@
 // series uses (ownPrefixProblem). The rules live in src/utils.js and are the
 // same ones the editor and the server's recurring invoices use.
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
-import { Hash, Save } from 'lucide-react';
+import { Hash, Save, Settings } from 'lucide-react';
 import { getInvoiceNumberSettings, saveInvoiceNumberSettings, getNumberSeriesMap, saveNumberSeriesMap } from '../store';
 import {
   getFinancialYearLabel, nextCounterValue, MAX_START_NUMBER, DEFAULT_NUMBER_SETTINGS,
@@ -15,7 +15,6 @@ import {
 import { TypePrefixes, usePrintSettings } from './InvoiceDefaults';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 
 const cleanStart = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 ? Number(v) : 1);
 
@@ -188,11 +187,11 @@ const InvoiceNumberSettings = forwardRef(function InvoiceNumberSettings(
   const brand = String(draft.brandPrefix || '').trim();
   return (
     <>
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}><Hash size={18} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />Invoice Number Format <HelpButton title="Invoice Number Format" doc="settings#invoice-numbers" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}><Hash size={18} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />Invoice Number Format</h3>
       <p className="save-note">Click Save number format, or Save all changes at the bottom.</p>
       {(showScope || savedScope === 'own') && (
         <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-          <label className="form-label">Numbering for {businessName || 'this business'} <HelpButton title="Shared or own numbering" doc="settings#own-numbering" size={16} style={{ marginLeft: 6 }} /></label>
+          <label className="form-label">Numbering for {businessName || 'this business'}</label>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button title="Use one number series shared by all your businesses" type="button" className={`type-chip ${scope === 'shared' ? 'type-chip-active' : ''}`} onClick={() => pickScope('shared')}>
               Shared numbering
@@ -210,9 +209,9 @@ const InvoiceNumberSettings = forwardRef(function InvoiceNumberSettings(
           </p>
         </div>
       )}
-      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1rem' }}>
+      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1rem' }}>
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>Next tax invoice:</p>
-        <p data-testid="inv-number-preview" style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace', color: 'var(--accent)', margin: 0 }}>{preview('INV')}</p>
+        <p data-testid="inv-number-preview" style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace', color: 'var(--primary)', margin: 0 }}>{preview('INV')}</p>
         {lengthProblem && (
           <p role="alert" style={{ fontSize: '0.8rem', color: 'var(--danger)', margin: '0.45rem 0 0' }}>{lengthProblem}</p>
         )}
@@ -265,12 +264,11 @@ const InvoiceNumberSettings = forwardRef(function InvoiceNumberSettings(
 
       {/* v1.10.36 - progressive disclosure: most businesses keep the defaults. */}
       <details style={{ marginTop: '0.5rem', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-secondary)' }}>
-        <summary title="Show or hide the separator and padding choices" style={{ padding: '0.65rem 0.85rem', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          ⚙ Customise {scope === 'own' ? '' : 'prefix, '}separator &amp; padding
+        <summary title="Show or hide the separator and padding choices" style={{ padding: '0.65rem 0.85rem', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <Settings size={15} aria-hidden="true" /> Customise {scope === 'own' ? '' : 'prefix, '}separator &amp; padding
           <span style={{ fontSize: '0.7rem', fontWeight: 400, color: 'var(--text-muted)', marginLeft: '0.3rem' }}>
             (defaults are fine for most businesses)
           </span>
-          <HelpButton title="Prefix, separator and padding" doc="settings#number-customize" size={16} style={{ marginLeft: 'auto' }} />
         </summary>
         <div className="grid grid-cols-2 gap-4" style={{ padding: '0.75rem 0.85rem 0.85rem' }}>
           {scope !== 'own' && (

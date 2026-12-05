@@ -7,7 +7,6 @@ import { useState, useEffect, useRef } from 'react';
 import { getAllReceipts, saveReceipt, getAllBills, getAllClients, getProfile, getNextInvoiceNumber, saveBill } from '../store';
 import { formatCurrency, belongsToProfile, countsAsSales, businessKeyOf, localToday, amountDue, paymentStatusFor, isCancelledBill, clientKey, TDS_SECTIONS, tdsSectionsFor } from '../utils';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import ComboInput from './ComboInput';
 import AccountPicker from './AccountPicker';
 import { isReceiptsPayment, withReceiptPayment } from '../utils/bankMatch';
@@ -331,13 +330,12 @@ export default function ReceiptForm({ receipt = null, clientName = '', onClose, 
       <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '600px' }}>
         <h3 className="section-title">
           {editingId ? 'Edit Payment Receipt' : 'New Payment Receipt'}
-          <HelpButton title={editingId ? 'Edit Payment Receipt' : 'New Payment Receipt'} doc={editingId ? 'receipts#edit-receipt' : 'receipts#new-receipt'} size={16} />
         </h3>
 
         {/* Quick select from unpaid invoices */}
         {unpaidBills.length > 0 && !form.againstInvoice && !settleOn && (
           <div style={{ marginBottom: '1rem' }}>
-            <label className="form-label">Quick Select — Unpaid Invoices<HelpButton title="Quick Select — Unpaid Invoices" doc="receipts#quick-select" size={14} /></label>
+            <label className="form-label">Quick Select — Unpaid Invoices</label>
             {/* v1.10.57 (#44 item 2) — the class that scrolls is
                 `.client-picker-list`; the cap needs its own overflow, or ten
                 unpaid invoices painted over the fields underneath. */}
@@ -369,7 +367,7 @@ export default function ReceiptForm({ receipt = null, clientName = '', onClose, 
             <label className="form-label" htmlFor="receipt-date">Date</label>
             <input id="receipt-date" type="date" className="form-input" value={form.date} onChange={(e) => updateField('date', e.target.value)} />
           </div>
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label" htmlFor="receipt-client">Received From (Client Name) *</label>
             <ComboInput id="receipt-client" type="text" className="form-input" options={[...new Set(clients.map((c) => String(c.name || '').trim()).filter(Boolean))].sort()} listLabel="Clients" placeholder="Start typing a client name"
               value={form.clientName} onChange={(e) => updateField('clientName', e.target.value)} />
@@ -395,7 +393,7 @@ export default function ReceiptForm({ receipt = null, clientName = '', onClose, 
               <input id="receipt-against" type="text" className="form-input" value={form.againstInvoice} onChange={(e) => updateField('againstInvoice', e.target.value)} placeholder="e.g. INV/2025-26/0001" />
             </div>
           )}
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label" htmlFor="receipt-note">Note (optional)</label>
             <input id="receipt-note" type="text" className="form-input" value={form.note} onChange={(e) => updateField('note', e.target.value)} />
           </div>
@@ -408,7 +406,6 @@ export default function ReceiptForm({ receipt = null, clientName = '', onClose, 
               <input type="checkbox" checked={settleOn} onChange={(e) => updateField('settle', e.target.checked)} />
               Settle oldest first
               <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {formatCurrency(totalDue)} due</span>
-              <HelpButton title="Settle oldest first" doc="receipts#settle-oldest" size={14} />
             </label>
             {settleOn && (
               <div style={{ marginTop: '0.4rem', fontSize: '0.82rem' }}>
@@ -439,11 +436,10 @@ export default function ReceiptForm({ receipt = null, clientName = '', onClose, 
               <input id="receipt-tds" type="checkbox" checked={form.tdsOn} onChange={(e) => toggleTds(e.target.checked)} />
               <strong>Client deducted TDS</strong>
               <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>paid you less and deposited the rest as TDS against your PAN</span>
-              <HelpButton title="TDS on a receipt" doc="receipts#receipt-tds" size={14} />
             </label>
             {form.tdsOn && (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
                   <select className="form-input" aria-label="TDS section" title="The section the client deducted TDS under" value={tdsSection}
                     onChange={(e) => {
                       const code = e.target.value;

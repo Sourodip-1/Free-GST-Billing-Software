@@ -7,7 +7,6 @@ import { X, Save } from 'lucide-react';
 import { categoryOptions, brandOptions, ADJUST_REASONS, adjustmentProblem, makeAdjustment } from '../utils/stock';
 import { localToday, trackedStock } from '../utils';
 import { saveStockAdjustment } from '../store';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import ComboInput from './ComboInput';
 
@@ -16,7 +15,7 @@ export function CategoryBrandFields({ form, products, onChange }) {
   return (
     <>
       <div className="form-group">
-        <label className="form-label" htmlFor="product-category">Category (optional) <HelpButton title="Categories and brands" doc="products#categories" size={14} /></label>
+        <label className="form-label" htmlFor="product-category">Category (optional)</label>
         <ComboInput id="product-category" type="text" className="form-input" options={categoryOptions(products)} listLabel="Categories used before"
           value={form.category} onChange={(e) => onChange('category', e.target.value)} placeholder="e.g. Garments > Men > Shirts"
           title="A main category, and up to 3 sub-levels after >" />
@@ -24,7 +23,7 @@ export function CategoryBrandFields({ form, products, onChange }) {
       <div className="form-group">
         <label className="form-label" htmlFor="product-brand">Brand (optional)</label>
         <ComboInput id="product-brand" type="text" className="form-input" options={brandOptions(products)} listLabel="Brands used before"
-          value={form.brand} onChange={(e) => onChange('brand', e.target.value)} placeholder="e.g. DiceCodes" />
+          value={form.brand} onChange={(e) => onChange('brand', e.target.value)} placeholder="e.g. Classic" />
       </div>
     </>
   );
@@ -35,7 +34,7 @@ export function AltUnitFields({ form, units, onChange }) {
   const [open, setOpen] = useState(!!form.altUnit);
   if (!open) {
     return (
-      <div className="form-group" style={{ gridColumn: 'span 2', margin: 0 }}>
+      <div className="form-group" style={{ gridColumn: '1 / -1', margin: 0 }}>
         <button type="button" className="btn-link" onClick={() => setOpen(true)} title="Add a bigger unit, like a box, and how many pieces are in it"
           style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
           + Also sold or bought in a second unit (e.g. Box = 12 {form.unit || 'Pcs'})
@@ -44,8 +43,8 @@ export function AltUnitFields({ form, units, onChange }) {
     );
   }
   return (
-    <div className="form-group" style={{ gridColumn: 'span 2' }}>
-      <span className="form-label">Second unit (optional) <HelpButton title="Alternate units" doc="products#alternate-units" size={14} /></span>
+    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+      <span className="form-label">Second unit (optional)</span>
       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
         <span>1</span>
         <select className="form-input" style={{ width: 'auto' }} aria-label="Second unit" value={form.altUnit} onChange={(e) => onChange('altUnit', e.target.value)}>
@@ -120,7 +119,7 @@ export function StockAdjustModal({ product, onClose, onSaved }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Adjust stock">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Adjust stock <HelpButton title="Adjusting stock" doc="products#stock-adjust" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Adjust stock</h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close" aria-label="Close"><X size={18} /></button>
         </div>
         <p style={{ margin: '0 0 0.75rem', fontSize: '0.88rem' }}><strong>{product.name}</strong> · in stock now: {now} {product.unit || 'Nos'}</p>
@@ -146,7 +145,7 @@ export function StockAdjustModal({ product, onClose, onSaved }) {
             <label className="form-label" htmlFor="adj-date">Date</label>
             <input id="adj-date" type="date" className="form-input" value={f.date} onChange={(e) => set('date', e.target.value)} />
           </div>
-          <div className="form-group" style={{ gridColumn: 'span 2' }}>
+          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
             <label className="form-label" htmlFor="adj-note">Note (optional)</label>
             <input id="adj-note" type="text" className="form-input" value={f.note} onChange={(e) => set('note', e.target.value)} placeholder="e.g. 2 broken in transit" />
           </div>

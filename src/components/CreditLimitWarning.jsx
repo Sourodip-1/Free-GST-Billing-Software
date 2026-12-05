@@ -4,7 +4,6 @@ import { formatCurrency, SALES_INVOICE_TYPES } from '../utils';
 import { clientAccount, creditLimitCheck, thisInvoiceDue, missingRateNote, openingOf, openingDue } from '../utils/clientLedger';
 import { getAllReceipts } from '../store';
 import { baseCurrencyOf } from '../utils/fx';
-import HelpButton from './HelpButton';
 
 // v1.10.85 - New Invoice: a warning (never a block) when what the client
 // already owes this business plus what is still due on this invoice goes over
@@ -41,7 +40,7 @@ export default function CreditLimitWarning({ savedClient, bills, profile, exclud
       <div>
         <strong>Over the credit limit by {fmt(check.by)}.</strong>{' '}
         {name} owes {fmt(account.owed)}; with this invoice it is {fmt(check.after)}, and their limit is {fmt(limit)}.
-        {' '}You can still save it. <HelpButton title="Credit limit" doc="clients#credit-limit" size={14} />
+        {' '}You can still save it.
         {leftOut && <div style={{ fontSize: '0.75rem', marginTop: 2 }}>({leftOut}.)</div>}
       </div>
     </div>

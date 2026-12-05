@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 import { getInvoiceDisplayOptions, saveInvoiceDisplayOptions } from '../store';
 import { INVOICE_TYPES, formatDocNumber, getFinancialYearLabel } from '../utils';
 import { getPrintSettings, savePrintSettings, PRINT_SETTINGS_EVENT } from '../utils/printSettings';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 
 // The print settings, read fresh on every draw (Print & PDF saves without
@@ -54,7 +53,7 @@ export function TypePrefixes({ draft, own }) {
   return (
     <div id="type-prefixes" className="surface-card" style={{ marginTop: '1rem' }}>
       <h4 style={{ margin: '0 0 0.25rem', fontSize: '0.92rem' }}>
-        Prefix per document type <HelpButton title="Prefix per document type" doc="settings#type-prefixes" size={16} style={{ marginLeft: 6 }} />
+        Prefix per document type
       </h4>
       <p className="save-note">Saves as you type it.</p>
       <p className="field-hint" style={{ marginTop: 0 }}>
@@ -65,7 +64,7 @@ export function TypePrefixes({ draft, own }) {
       {PREFIX_TYPES.map(({ key, label, def }) => {
         const mine = String(prefixes[key] || '').trim();
         return (
-          <div key={key} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 1fr) 130px', gap: '0.5rem', alignItems: 'center', marginBottom: 6 }}>
+          <div key={key} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(84px, 130px)', gap: '0.5rem', alignItems: 'center', marginBottom: 6 }}>
             <span style={{ fontSize: '0.82rem' }}>
               {label}
               {mine && !own && (
@@ -91,7 +90,7 @@ export function TaxRatesSetting() {
   return (
     <div id="section-taxrates" className="glass-panel p-6 mb-6" style={{ order: 3 }}>
       <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-        Your own tax rates <HelpButton title="Your own tax rates" doc="settings#tax-rates" size={16} style={{ marginLeft: 6 }} />
+        Your own tax rates
       </h3>
       <p className="save-note">Saves as you change it.</p>
       <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
@@ -133,7 +132,7 @@ export function RoundOffSetting() {
   return (
     <div id="section-roundoff" className="glass-panel p-6 mb-6" style={{ order: 3 }}>
       <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-        Round off <HelpButton title="Round off invoice totals" doc="settings#round-off" size={16} style={{ marginLeft: 6 }} />
+        Round off
       </h3>
       <p className="save-note">Saves as you change it.</p>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', cursor: 'pointer', fontSize: '0.82rem' }}>
@@ -162,7 +161,7 @@ function CustomListEditor({ values, onChange, placeholder }) {
     <div>
       <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
         {(values || []).map((v, i) => (
-          <span key={i} style={{ background: 'var(--primary)', color: '#fff', padding: '0.15rem 0.5rem', borderRadius: 12, fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span key={i} style={{ background: 'var(--primary)', color: '#fff', padding: '0.15rem 0.5rem', borderRadius: 4, fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             {v}%
             <button title={`Remove ${v}% from the list`} type="button" onClick={() => onChange(values.filter((_, j) => j !== i))}
               style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', padding: 0, fontSize: '0.85rem', lineHeight: 1 }}>×</button>

@@ -26,7 +26,7 @@ export default function InvoiceTrash({ items, onRestore, onPurge, busy }) {
     );
   }
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Deleted invoices">
       <p className="text-muted" style={{ fontSize: '0.8rem', margin: '0.6rem 0 0.5rem', padding: '0 1.25rem' }}>
         Deleted invoices stay here {TRASH_DAYS} days, then they are removed for good. Restore puts one back in your invoices (and takes its stock out again).
       </p>

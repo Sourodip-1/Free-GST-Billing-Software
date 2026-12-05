@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, Menu, Banknote, Truck, AlertTriangle, Clock, Lock, Info } from 'lucide-react';
 import { getAllProfilesWithHidden, saveProfile, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, hideCompaniesAgain, isOpenedHidden, DATA_SAVED_EVENT } from './store';
 import { isModuleEnabled, localToday, DOCS_URL, trackedStock } from './utils';
 import { orderedMenu } from './utils/businessTypes';
@@ -37,7 +37,7 @@ import { releaseNoteTitles } from './utils/changelog';
 import ErrorBoundary from './components/ErrorBoundary';
 import ConfirmModalContainer, { promptAction } from './components/ConfirmModal';
 import WelcomeGuide from './components/WelcomeGuide';
-import { WhatsNewAfterUpdate, SEEN_KEY as WHATS_NEW_SEEN_KEY } from './components/WhatsNewSlides';
+const WHATS_NEW_SEEN_KEY = 'freegstbill_lastSeenVersion';
 const SettingsView = lazy(() => import('./components/SettingsView'));
 // v1.10.86 - loaded on first Ctrl+K (it carries the How do I… list and the help index).
 const QuickSearch = lazy(() => import('./components/QuickSearch'));
@@ -52,9 +52,6 @@ const CashBook = lazy(() => import('./components/CashBook'));
 const GSTReturns = lazy(() => import('./components/GSTReturns'));
 const IncomeTax = lazy(() => import('./components/IncomeTax'));
 const PurchaseBills = lazy(() => import('./components/PurchaseBills'));
-const SupportView = lazy(() => import('./components/SupportView'));
-import WeeklyAsk from './components/WeeklyAsk';
-import ScreenNews from './components/ScreenNews';
 import { ADD_BUSINESS_KEY } from './utils/settingsIndex';
 import AppFooter from './components/AppFooter';
 import OfflineModeButton from './components/OfflineModeButton';
@@ -68,7 +65,6 @@ import BackupReminder from './components/BackupReminder';
 import { findReminders, reminderSignatures, reminderOn, MORE_KINDS } from './utils/attention';
 import { getAllClients, getAllReceipts, getAllBankStatements, getReminderSwitches } from './store';
 import ReminderNotices from './components/ReminderNotices';
-import HelpButton from './components/HelpButton';
 import GearMenu from './components/GearMenu';
 import LockButton from './components/LockButton';
 import { lockNow } from './utils/appLock';
@@ -122,7 +118,7 @@ function App() {
       const params = new URLSearchParams(window.location.search);
       const v = params.get('view');
       // v1.10.74 - 'controlpanel' added so ?view=controlpanel deep links work too.
-      const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'suppliers', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'controlpanel', 'support'];
+      const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'suppliers', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'controlpanel'];
       if (v && valid.includes(v)) {
         // Strip the query string so a refresh doesn't keep snapping back to
         // the shortcut target — only the *first* navigation honours it.
@@ -158,7 +154,16 @@ function App() {
     } catch { return null; }
   });
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem(THEME_KEY) === 'dark';
+    try {
+      if (!localStorage.getItem('fgsb_lightDefaultV1')) {
+        localStorage.setItem('fgsb_lightDefaultV1', '1');
+        localStorage.setItem(THEME_KEY, 'light');
+        return false;
+      }
+      return localStorage.getItem(THEME_KEY) === 'dark';
+    } catch {
+      return false;
+    }
   });
   const [showWelcome, setShowWelcome] = useState(false);
   const [serverDown, setServerDown] = useState(false);
@@ -477,6 +482,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', darkMode ? '#0f1117' : '#f8f9fa');
     localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light');
     // v1.10.88 - Settings -> Appearance has a Dark mode switch too (utils/appLook.js).
     window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: darkMode }));
@@ -576,6 +582,12 @@ function App() {
   // covering the page that was just asked for. Opening the business list is
   // the one exception: that choice is not finished yet.
   const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => {
+    if (!navOpen) return undefined;
+    const onEsc = (e) => { if (e.key === 'Escape') setNavOpen(false); };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [navOpen]);
   const closeNavAfterPick = (e) => {
     const picked = e.target.closest('button');
     // v1.10.86 - nor opening / closing a menu group or arranging the menu.
@@ -720,7 +732,7 @@ function App() {
     incometax: { icon: Calculator, label: 'Income Tax' },
     // v1.10.75 - opens the online documentation, which covers every screen
     // and stays current; the old built-in guide had fallen far behind.
-    guide: { icon: HelpCircle, label: 'User Guide', onClick: openDocs },
+    guide: { icon: BookOpen, label: 'User Guide', onClick: openDocs },
   };
   const navItems = menu.filter(m => m.section === 'main').map(m => ({ id: m.id, ...NAV_EXTRAS[m.id] }));
   const bottomIds = menu.filter(m => m.section === 'bottom').map(m => m.id);
@@ -737,7 +749,7 @@ function App() {
   const dots = Object.fromEntries(Object.entries(allDots).filter(([id]) => shownIds.includes(id)));
   const anyDot = rollupDot(Object.keys(dots), dots);
   // v1.10.86 - icons and names for the Customise menu window, as in the sidebar.
-  const menuExtras = { ...NAV_EXTRAS, support: { icon: Heart, label: 'Support & About' }, settings: { icon: Settings, label: 'Settings' } };
+  const menuExtras = { ...NAV_EXTRAS, settings: { icon: Settings, label: 'Settings' } };
   // v1.10.86 - a Settings tab / section from the sidebar (as openSettingsAt below).
   const openSettingsSection = (sectionId) => {
     try { sessionStorage.setItem('gst_settingsTab', sectionId); } catch { /* storage blocked */ }
@@ -794,6 +806,13 @@ function App() {
   }, [barTitleEl, barActionsEl]);
   // v1.10.88 - the bar keeps Search, Lock, the screen's main button and the
   // bell; the rest of these are rows in the gear menu (components/GearMenu.jsx).
+  const themeButton = topIds.includes('darkMode') && (
+    <button type="button" className="topbar-btn" onClick={() => setDarkMode(d => !d)}
+      title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={darkMode ? 'Light mode' : 'Dark mode'}>
+      {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
   const bellButton = topIds.includes('notifications') && (
     /* Opens the list of overdue / due-soon invoices, GST filing deadlines and
        low-stock items, each a click away from the page that fixes it. */
@@ -958,12 +977,11 @@ function App() {
       <div className="app-window-starting" role="status" aria-live="polite" style={{
         position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', gap: '1rem',
-        background: darkMode ? '#0f172a' : '#f0f2f5', color: darkMode ? '#e2e8f0' : '#0f172a',
+        background: darkMode ? '#0f1117' : '#f8f9fa', color: darkMode ? '#f3f4f6' : '#111827',
       }}>
         <img src="/icons/icon-192.png" alt="" width={72} height={72} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>Free GST Billing</h2>
+        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>GST Billing</h2>
         <div className="server-down-waiting"><div className="server-down-spinner" /><span>Starting again…</span></div>
-        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by DiceCodes</p>
       </div>
     );
   }
@@ -973,7 +991,7 @@ function App() {
       <div className="server-down-overlay">
         <div className="server-down-modal">
           <FileText size={48} color="#3b82f6" />
-          <h2>Free GST Billing Software Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
+          <h2>GST Billing Needs a Quick Start</h2>
           <p>
             Your data is <strong>100% safe</strong> on your computer — nothing is lost.
             The app just needs to be started once.
@@ -1014,9 +1032,6 @@ function App() {
           if (p) setProfile(p);
           setShowWelcome(false);
         }} />
-        {/* v1.10.86 - mounted (and blocked) during the welcome so a new install
-            marks this version's slides as seen: none right after setup. */}
-        <WhatsNewAfterUpdate blocked />
         <ToastContainer />
         <ConfirmModalContainer />
       </>
@@ -1025,25 +1040,22 @@ function App() {
 
   return (
     <div className={`app-layout${sidebarAutoHide ? ' sidebar-autohide' : ''}`}>
-      {/* v1.10.86 - "What's new" slides, once after an update (never during the
-          first-run welcome, which renders above instead of this layout). */}
-      <WhatsNewAfterUpdate blocked={showWelcome} onOpenSupport={() => setCurrentView('support')} />
-      {/* v1.10.88 - the weekly star / support window (replaced the StarBanner line). */}
-      <WeeklyAsk onOpenSupport={() => setCurrentView('support')} />
-      {/* v1.10.88 - "New on this screen", once per changed screen after an update. */}
-      <ScreenNews screen={currentView} onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.66 (#59) — phone-only top bar with the menu button. CSS hides it
           on wider screens, where the sidebar is always shown. */}
       <div className="mobile-topbar">
         <button type="button" className="mobile-topbar-btn" onClick={() => setNavOpen(true)}
           aria-label={anyDot ? `Open menu: ${anyDot.text}` : 'Open menu'} title={anyDot?.text} aria-expanded={navOpen}>
-          <Menu size={22} />
+          <Menu size={20} />
           {/* v1.10.86 - a dot when something inside the menu has one. */}
           <NavDot dot={anyDot} />
         </button>
-        <span className="mobile-topbar-title">GST Billing</span>
-        <span className="mobile-topbar-business">{profile?.businessName || ''}</span>
+        {profile?.businessName ? (
+          <span className="mobile-topbar-business">{profile.businessName}</span>
+        ) : (
+          <span className="mobile-topbar-title">GST Billing</span>
+        )}
         {searchBox}
+        {themeButton}
         <LockButton />
         {bellButton}
         {isPhone && gear}
@@ -1054,12 +1066,10 @@ function App() {
           <div className={`sidebar-logo${ownBrand && brand.logo ? ' sidebar-logo-own' : ''}`}>
             {ownBrand && brand.logo ? <img src={brand.logo} alt="" />
               : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
-                : <FileText size={22} />}
+                : <FileText size={18} />}
           </div>
-          {/* "by DiceCodes" always stays, under their name too. */}
           <div className="sidebar-brand-text">
-            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
-            <p className="sidebar-subtitle">by DiceCodes</p>
+            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? brand.businessName : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}
@@ -1067,14 +1077,8 @@ function App() {
             aria-expanded={!sidebarAutoHide} aria-label={sidebarAutoHide ? 'Open the menu' : 'Collapse the menu to icons'}
             title={sidebarAutoHide ? 'Open the menu (Ctrl+B)' : 'Collapse the menu to icons (Ctrl+B)'}
             onClick={(e) => { e.stopPropagation(); toggleSidebarAutoHide(!sidebarAutoHide); }}>
-            {sidebarAutoHide ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {sidebarAutoHide ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
-        </div>
-        {/* v1.10.86 (maintainer) - the promise sits under the app name in the
-            menu. v1.10.87 (maintainer) - on a PC it is in the top bar again,
-            before Search; the menu keeps it on a phone (index.css). */}
-        <div className="sidebar-free-row">
-          <span className="topbar-free" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
         </div>
 
         <div className="profile-switcher" ref={profileMenuRef} style={{ position: 'relative' }}>
@@ -1172,8 +1176,8 @@ function App() {
                   Update to v{updateInfo.latest}
                 </span>
                 <span style={{
-                  width: 8, height: 8, borderRadius: '50%',
-                  background: '#f59e0b', boxShadow: '0 0 0 3px rgba(245,158,11,0.25)',
+                  width: 8, height: 8, borderRadius: 4,
+                  background: '#f59e0b',
                   flexShrink: 0,
                 }} />
               </button>
@@ -1181,15 +1185,6 @@ function App() {
             {/* v1.10.83 - in the order chosen in Settings → Features; switched-off
                 ones are already left out of bottomIds. */}
             {bottomIds.filter(id => !menuHidden.includes(id)).map(id => ({
-              support: (
-                <button key={id}
-                  className={`nav-btn nav-btn-support${currentView === 'support' ? ' nav-btn-support-active' : ''}`}
-                  onClick={() => setCurrentView('support')}
-                  title="Who makes this app, and how to help"
-                >
-                  <Heart size={18} /> Support &amp; About
-                </button>
-              ),
               settings: (
                 <button key={id}
                   className={`nav-btn ${currentView === 'settings' ? 'nav-btn-active' : ''}`}
@@ -1214,12 +1209,10 @@ function App() {
       <div className="main-content">
         <div className="app-topbar" ref={barRef}>
           <div className="page-bar-title" ref={setBarTitleEl} />
-          {/* v1.10.87 (maintainer) - the promise, just before Search. */}
-          <span className="topbar-free topbar-free-bar" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
           {searchBox}
           <LockButton />
           <div className="page-bar-actions" ref={setBarActionsEl} />
-          <div className="topbar-global">{bellButton}{!isPhone && gear}</div>
+          <div className="topbar-global">{themeButton}{bellButton}{!isPhone && gear}</div>
         </div>
         <PageBarSlots.Provider value={barSlots}>
         {/* v1.10.83 - a screen that throws shows "ran into a problem" here
@@ -1227,7 +1220,7 @@ function App() {
             and opening another screen starts clean. */}
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView === 'dashboard' && (
-          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} onOpenSupport={() => setCurrentView('support')} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
+          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
         )}
         {currentView === 'new' && (
           <InvoiceGenerator
@@ -1282,12 +1275,8 @@ function App() {
           <SettingsView onSaved={(p) => setProfile(p)}
             onOpenTrash={() => { setCurrentView('dashboard'); spotlight({ text: 'Trash', click: true }); }} />
         )}
-        {currentView === 'support' && (
-          <SupportView />
-        )}
         </Suspense>
-        {/* Version + DiceCodes line: Dashboard only, so it never takes space on working screens. */}
-        {currentView === 'dashboard' && <AppFooter onOpenSupport={() => setCurrentView('support')} />}
+        {currentView === 'dashboard' && <AppFooter />}
         </ErrorBoundary>
         </PageBarSlots.Provider>
       </div>
@@ -1299,7 +1288,7 @@ function App() {
         <div className="modal-overlay" onClick={() => setShowNotifs(false)}>
           <div className="modal-content" style={{ maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <h3 className="section-title" style={{ margin: 0 }}>Notifications <HelpButton title="Notifications" doc="shortcuts#notifications" size={16} /></h3>
+              <h3 className="section-title" style={{ margin: 0 }}>Notifications</h3>
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                 {/* v1.10.62 (#53) — clears everything currently shown. Each
                     section remembers exactly WHAT was cleared, so a genuinely
@@ -1320,13 +1309,13 @@ function App() {
             </div>
             {notifTotal === 0 ? (
               <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem 0', margin: 0 }}>
-                All clear ✨ — nothing needs your attention right now.
+                All clear — nothing needs your attention right now.
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {isLive('autoFire') && (
                   <button title="Go to the dashboard to see these recurring invoices" type="button" className="notice notice-info" onClick={() => { setShowNotifs(false); setCurrentView('dashboard'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">🔁</span>
+                    <span className="notice-icon"><RefreshCw size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.autoFire.count} recurring invoice{notifications.autoFire.count !== 1 ? 's' : ''} auto-generated today</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1338,7 +1327,7 @@ function App() {
                 {/* v1.10.86 - a due template the server did not make (the app was off, or it failed). */}
                 {isLive('recurringDue') && (
                   <button title="Open recurring invoices to make the ones due" type="button" className="notice notice-warn" onClick={() => { setShowNotifs(false); setCurrentView('recurring'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">🔁</span>
+                    <span className="notice-icon"><RefreshCw size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.recurringDue.length} recurring invoice{notifications.recurringDue.length !== 1 ? 's' : ''} due to be made</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1349,7 +1338,7 @@ function App() {
                 )}
                 {isLive('overdue') && (
                   <button title="Go to the dashboard to see the overdue invoices" type="button" className="notice notice-danger" onClick={() => { setShowNotifs(false); setCurrentView('dashboard'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">⚠</span>
+                    <span className="notice-icon"><AlertTriangle size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.overdue.length} overdue invoice{notifications.overdue.length !== 1 ? 's' : ''}</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1360,7 +1349,7 @@ function App() {
                 )}
                 {isLive('dueSoon') && (
                   <button title="Go to the dashboard to see invoices due soon" type="button" className="notice notice-warn" onClick={() => { setShowNotifs(false); setCurrentView('dashboard'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">⏰</span>
+                    <span className="notice-icon"><Clock size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.dueSoon.length} invoice{notifications.dueSoon.length !== 1 ? 's' : ''} due in next 3 days</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1371,7 +1360,7 @@ function App() {
                 )}
                 {isLive('filings') && (
                   <button title="Open GST filing to see what is due" type="button" className="notice notice-info" onClick={() => { setShowNotifs(false); setCurrentView('filing'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">📋</span>
+                    <span className="notice-icon"><FileText size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.filings.length} GST filing{notifications.filings.length !== 1 ? 's' : ''} due in next 10 days</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1382,7 +1371,7 @@ function App() {
                 )}
                 {isLive('lowStock') && (
                   <button title="Open inventory to see products running low" type="button" className="notice notice-note" onClick={() => { setShowNotifs(false); setCurrentView('inventory'); }} style={{ cursor: 'pointer', border: 'none', textAlign: 'left' }}>
-                    <span className="notice-icon">📦</span>
+                    <span className="notice-icon"><Package size={16} /></span>
                     <div style={{ flex: 1 }}>
                       <strong>{notifications.lowStock.length} product{notifications.lowStock.length !== 1 ? 's' : ''} low on stock</strong>
                       <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '0.2rem' }}>
@@ -1432,7 +1421,7 @@ function App() {
         <div className="modal-overlay" onClick={() => setShowShortcutsHelp(false)}>
           <div className="modal-content" style={{ maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-              <h3 className="section-title" style={{ margin: 0 }}>Keyboard Shortcuts <HelpButton title="Keyboard shortcuts" doc="shortcuts#keyboard" size={16} /></h3>
+              <h3 className="section-title" style={{ margin: 0 }}>Keyboard Shortcuts</h3>
               <button className="icon-btn" onClick={() => setShowShortcutsHelp(false)} title="Close"><X size={18} /></button>
             </div>
             <table className="kv-list">
@@ -1474,7 +1463,7 @@ function App() {
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <div>
                 <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>
-                  Update available — v{updateInfo.latest} <HelpButton title="Updating the app" doc="update#update-window" size={16} />
+                  Update available — v{updateInfo.latest}
                 </h3>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
                   You're on v{updateInfo.current}
@@ -1487,7 +1476,7 @@ function App() {
             {/* Data-safety reassurance — explicit, prominent. Same .notice-info style
                 as the Data Management privacy card so users learn one visual pattern. */}
             <div className="notice notice-info" style={{ marginBottom: '0.85rem' }}>
-              <span className="notice-icon">🔒</span>
+              <span className="notice-icon"><Lock size={16} /></span>
               <div>
                 <strong>Your data is safe.</strong> Updates only refresh the app code and dependencies — your <code>data/</code> folder (invoices, clients, products, settings) and <code>Saved Invoices/</code> PDF archive are <strong>never touched</strong>. The updater downloads this release from GitHub, backs up your data, puts the new version in place and restarts the app.
               </div>
@@ -1517,7 +1506,7 @@ function App() {
 
             {/* Suggested pre-update step: export a backup */}
             <div className="notice notice-warn" style={{ marginBottom: '1rem' }}>
-              <span className="notice-icon">💡</span>
+              <span className="notice-icon"><Info size={16} /></span>
               <div>
                 <strong>Recommended:</strong> export a backup before updating, just in case. <button title="Go to Settings to export a backup first" type="button" className="btn-link" onClick={() => { setShowUpdateModal(false); openSettingsSection('section-data'); }} style={{ background: 'none', border: 0, color: 'var(--primary)', textDecoration: 'underline', cursor: 'pointer', font: 'inherit', padding: 0 }}>Open Settings → Data &amp; Backups</button> and click <em>Export Backup…</em>.
               </div>

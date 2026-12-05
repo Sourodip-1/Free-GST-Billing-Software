@@ -8,7 +8,6 @@ import { getCostCentres, saveCostCentres } from '../store';
 import { businessKeyOf } from '../utils';
 import { centresForBusiness, centreLabel } from '../utils/costCentres';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import EditDialog from './EditDialog';
 
 const MAX_NAME = 60;
@@ -69,7 +68,7 @@ export default function CostCentreSettings({ profile }) {
 
   return (
     <div className="glass-panel p-6 mb-6">
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Cost centres <HelpButton title="Cost centres" doc="reports#cost-centres" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Cost centres</h3>
       <p className="save-note">Saves as you change it.</p>
       <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 1rem' }}>
         Your branches, sites or projects{profile?.businessName ? ` for ${profile.businessName}` : ''}. Pick one on an invoice, purchase bill or expense,

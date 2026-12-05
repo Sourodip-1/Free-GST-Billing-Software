@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { FileText, Trash2, Plus, IndianRupee, Receipt, Edit3, TrendingUp, Search, Copy, X, CheckCircle, Clock, AlertTriangle, MessageCircle, Mail, StickyNote, Send, Package, Download, Printer, Ban, Undo2, Eye, QrCode, Upload, ClipboardList, Truck } from 'lucide-react';
-import HelpButton from './HelpButton';
 import AccountPicker from './AccountPicker';
 import CurrencyIcon from './CurrencyIcon';
 import { getAllBills, saveBill, getAllProducts, applyStockChanges, getProfile, getAllClients, getStockAlertSettings, saveReceipt, deleteReceipt, getAllReceipts, reserveReceiptNo, markSavedPdfCancelled, getEnabledModules, trashBill, getTrashedBills, restoreBillFromTrash, purgeTrashedBill, syncTakenChallans } from '../store';
-import { formatCurrency, parseLocalDate, INVOICE_TYPES, getFYOptions, numberToWords, belongsToProfile, salesSign, countsAsSales, isCancelledBill, markPaidPatch, markUnpaidPatch, stockEffect, appliedStock, stockDelta, SALES_INVOICE_TYPES, localToday, amountDue, paymentStatusFor, isModuleEnabled, TDS_SECTIONS, tdsSectionsFor, findLowStock, trackedStock, billMatchesSearch, clientKey } from '../utils';
+import { formatCurrency, parseLocalDate, INVOICE_TYPES, getFYOptions, numberToWords, belongsToProfile, salesSign, isCancelledBill, markPaidPatch, markUnpaidPatch, stockEffect, appliedStock, stockDelta, SALES_INVOICE_TYPES, localToday, amountDue, paymentStatusFor, isModuleEnabled, TDS_SECTIONS, tdsSectionsFor, findLowStock, trackedStock, billMatchesSearch, clientKey } from '../utils';
 import { billInInr, billCurrency as fxBillCurrency, baseCurrencyOf } from '../utils/fx';
 import { withClientTds, tdsEntryAllowed } from '../utils/tdsTcs';
 import { prepareEInvoices, parseIrpResponse, matchIrnEntries, downloadJson, einvoiceFileName } from '../utils/einvoice';
@@ -17,8 +16,6 @@ import ActionsMenu from './ActionsMenu';
 import BulkCsvImport from './BulkCsvImport';
 import PrintPreviewModal from './PrintPreviewModal';
 import InvoiceTrash from './InvoiceTrash';
-import SupportNudge from './SupportNudge';
-import WelcomeCard from './WelcomeCard';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
 import { useCostCentres } from './useCostCentres';
@@ -155,7 +152,7 @@ function ReceiptModal({ target, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
         <div className="fgsb-receipt-noprint" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Payment Receipt <HelpButton title="Payment Receipt" doc="dashboard#receipt" size={16} /></h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Payment Receipt</h3>
           <button className="icon-btn" onClick={onClose} title="Close"><X size={18} /></button>
         </div>
         <div className="fgsb-receipt-page" style={{
@@ -174,15 +171,17 @@ function ReceiptModal({ target, onClose }) {
           <div style={{ textAlign: 'center', fontSize: '1.05rem', fontWeight: 700, letterSpacing: '0.08em', marginBottom: '0.75rem' }}>
             PAYMENT RECEIPT
           </div>
-          <table style={{ width: '100%', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
-            <tbody>
-              <tr><td style={{ padding: '3px 0', color: '#475569' }}>Receipt No.</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{receiptNo}</td></tr>
-              <tr><td style={{ padding: '3px 0', color: '#475569' }}>Payment Date</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{payment.date ? new Date(payment.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td></tr>
-              <tr><td style={{ padding: '3px 0', color: '#475569' }}>Against Invoice</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{bill.invoiceNumber}</td></tr>
-              <tr><td style={{ padding: '3px 0', color: '#475569' }}>Payment Mode</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{paymentModeLabel}</td></tr>
-              {payment.note && <tr><td style={{ padding: '3px 0', color: '#475569' }}>Ref / Note</td><td style={{ textAlign: 'right' }}>{payment.note}</td></tr>}
-            </tbody>
-          </table>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Payment receipt details">
+            <table style={{ width: '100%', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+              <tbody>
+                <tr><td style={{ padding: '3px 0', color: '#475569' }}>Receipt No.</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{receiptNo}</td></tr>
+                <tr><td style={{ padding: '3px 0', color: '#475569' }}>Payment Date</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{payment.date ? new Date(payment.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td></tr>
+                <tr><td style={{ padding: '3px 0', color: '#475569' }}>Against Invoice</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{bill.invoiceNumber}</td></tr>
+                <tr><td style={{ padding: '3px 0', color: '#475569' }}>Payment Mode</td><td style={{ textAlign: 'right', fontWeight: 600 }}>{paymentModeLabel}</td></tr>
+                {payment.note && <tr><td style={{ padding: '3px 0', color: '#475569' }}>Ref / Note</td><td style={{ textAlign: 'right' }}>{payment.note}</td></tr>}
+              </tbody>
+            </table>
+          </div>
           <div style={{ border: '1px solid #cbd5e1', borderRadius: 4, padding: '0.75rem', marginBottom: '0.75rem' }}>
             <div style={{ fontSize: '0.75rem', color: '#475569' }}>Received with thanks from</div>
             <div style={{ fontSize: '1rem', fontWeight: 700, marginTop: 3 }}>{clientName}</div>
@@ -200,7 +199,7 @@ function ReceiptModal({ target, onClose }) {
               </div>
             )}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#334155', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.78rem', color: '#334155', marginBottom: '1rem' }}>
             <span>Invoice Total: <strong>{formatCurrency(Number(bill.totalAmount) || 0, currency)}</strong></span>
             <span>Total Paid: <strong>{formatCurrency(Number(bill.paidAmount) || 0, currency)}</strong></span>
             {/* v1.10.22 — surface overpayments explicitly. Was previously
@@ -212,7 +211,7 @@ function ReceiptModal({ target, onClose }) {
                 : <>Balance: <strong style={{ color: remaining > 0.005 ? '#dc2626' : '#059669' }}>{formatCurrency(Math.max(0, remaining), currency)}</strong></>}
             </span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2rem', fontSize: '0.75rem', color: '#475569' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginTop: '2rem', fontSize: '0.75rem', color: '#475569' }}>
             <div><div style={{ borderTop: '1px solid #94a3b8', paddingTop: 4, minWidth: 140, textAlign: 'center' }}>Customer Signature</div></div>
             <div><div style={{ borderTop: '1px solid #94a3b8', paddingTop: 4, minWidth: 140, textAlign: 'center' }}>For {businessName}</div></div>
           </div>
@@ -241,7 +240,7 @@ const foreignReceiptFields = (input) => {
   };
 };
 
-export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConvert, onOpenProducts, onOpenPurchases, onOpenSettings, onOpenGuide, onOpenSupport, activeProfile, onOpenCashAccounts }) {
+export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConvert, onOpenProducts, onOpenPurchases, onOpenSettings, onOpenGuide, activeProfile, onOpenCashAccounts }) {
   // v1.10.64 — requested (#55, @sangwanmail-eng): "An invoice belonging to one
   // company should not appear under the other."
   //
@@ -254,10 +253,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   // Anything that cannot be attributed to a business is SHOWN, never hidden.
   // See belongsToProfile() in utils.js for why that matters here.
   const [allBills, setBills] = useState([]);
-  // v1.10.86 (maintainer: "that thank you banner comes and goes on refresh") -
-  // the thank-you and support cards wait for the real invoice count; with 0
-  // while loading they flashed up and vanished.
-  const [billsLoaded, setBillsLoaded] = useState(false);
   const [profileState, setProfileState] = useState(null);
 
   // v1.10.65 — requested (#58 item 1, @sangwanmail-eng): "Dashboard should
@@ -579,7 +574,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
 
       // Headline totals are derived from the business-filtered list (`stats`).
       setBills(data);
-      setBillsLoaded(true);
     } catch {
       toast('Failed to load invoices', 'error');
     }
@@ -1619,7 +1613,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
           is the main button. */}
       <PageHeader
         title="Dashboard"
-        help={{ title: 'Dashboard — how to use', doc: 'dashboard' }}
         subtitle="Overview of your invoices"
         meta={`${bills.length} invoice${bills.length === 1 ? '' : 's'}`}
         extras={blockOn('totals') && (
@@ -1667,13 +1660,10 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
 
       {/* v1.10.86 - each block in a wrapper whose CSS order follows Customise Dashboard. */}
       {blockOn('welcome') && <div style={blockOrder('welcome')}>
-      {onOpenSupport && billsLoaded && <WelcomeCard invoiceCount={bills.length} onOpenSupport={onOpenSupport} />}
-
       {startedSteps && (
         <div className="glass-panel p-6 mb-6">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem' }}>
-            <span style={{ fontSize: '1.15rem' }}>👋</span>
-            <h3 className="section-title" style={{ margin: 0, flex: 1 }}>Getting started <HelpButton title="Getting started" doc="dashboard#getting-started" size={16} /></h3>
+            <h3 className="section-title" style={{ margin: 0, flex: 1 }}>Getting started</h3>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {startedSteps.filter(s => s.done).length} of {startedSteps.length} done
             </span>
@@ -1684,8 +1674,8 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             </button>
           </div>
           {startedSteps.map((s) => (
-            <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.55rem 0', borderTop: '1px solid var(--border-color)' }}>
-              <span style={{ width: 22, height: 22, flexShrink: 0, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            <div key={s.key} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', padding: '0.55rem 0', borderTop: '1px solid var(--border-color)' }}>
+              <span style={{ width: 22, height: 22, flexShrink: 0, borderRadius: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 background: s.done ? 'rgba(5, 150, 105, 0.16)' : 'transparent', border: s.done ? 'none' : '1.5px solid var(--border-color)' }}>
                 {s.done && <CheckCircle size={15} style={{ color: '#059669' }} />}
               </span>
@@ -1715,22 +1705,16 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
 
       </div>}
 
-      {blockOn('support') && !startedSteps && onOpenSupport && billsLoaded && <div style={blockOrder('support')}><SupportNudge invoiceCount={bills.length} salesCount={bills.filter(countsAsSales).length} onOpen={onOpenSupport} /></div>}
-
       {blockOn('overdue') && overdueBills.length > 0 && (
         <div className="overdue-banner" title="Show only the overdue invoices" onClick={() => { setStatusFilter('overdue'); }}
-          style={{ ...blockOrder('overdue'), background: 'var(--danger-light)', border: '1px solid var(--danger-light)', borderRadius: 10, padding: '0.85rem 1.25rem', marginBottom: '1.25rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          style={{ ...blockOrder('overdue'), background: 'var(--danger-light)', border: '1px solid var(--danger-light)', borderRadius: 8, padding: '0.85rem 1.25rem', marginBottom: '1.25rem', cursor: 'pointer', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
           <AlertTriangle size={20} style={{ color: '#dc2626', flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: '1 1 180px', minWidth: 0 }}>
             <span style={{ fontWeight: 700, color: '#dc2626' }}>
               {overdueBills.length} overdue invoice{overdueBills.length > 1 ? 's' : ''}
             </span>
-            <span style={{ color: '#991b1b', marginLeft: 8, fontSize: '0.85rem' }}>
+            <span style={{ color: 'var(--danger)', marginLeft: 8, fontSize: '0.85rem' }}>
               — {overdueStr} outstanding
-            </span>
-            {/* Its own click: the banner's click sets the Overdue filter. */}
-            <span onClick={(e) => e.stopPropagation()}>
-              <HelpButton title="Overdue invoices" doc="dashboard#overdue" size={16} />
             </span>
           </div>
           <button title="Send payment reminders to all clients who owe you" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.75rem', whiteSpace: 'nowrap' }}
@@ -1751,7 +1735,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         <div className="stat-card">
           <div className="stat-icon stat-icon-blue"><IndianRupee size={22} /></div>
           <div style={{ flex: 1 }}>
-            <p className="stat-label">Total Invoiced <HelpButton title="Total Invoiced" doc="dashboard#total-invoiced" size={14} /></p>
+            <p className="stat-label">Total Invoiced</p>
             {Object.entries(stats.byCurrency).map(([cur, v]) => (
               <div key={cur} className="stat-value" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.total, cur).length }}>
                 {formatCurrency(v.total, cur)}
@@ -1768,7 +1752,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         <div className="stat-card">
           <div className="stat-icon stat-icon-green"><TrendingUp size={22} /></div>
           <div style={{ flex: 1 }}>
-            <p className="stat-label">Tax Collected <HelpButton title="Tax Collected" doc="dashboard#tax-collected" size={14} /></p>
+            <p className="stat-label">Tax Collected</p>
             {Object.entries(stats.byCurrency).map(([cur, v]) => (
               <div key={cur} className="stat-value stat-value-green" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.tax, cur).length }}>
                 {formatCurrency(v.tax, cur)}
@@ -1780,7 +1764,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         <div className="stat-card">
           <div className="stat-icon stat-icon-amber"><Clock size={22} /></div>
           <div style={{ flex: 1 }}>
-            <p className="stat-label">Outstanding <HelpButton title="Outstanding" doc="dashboard#outstanding" size={14} /></p>
+            <p className="stat-label">Outstanding</p>
             {Object.entries(outstandingShown).map(([cur, unpaid]) => (
               <div key={cur} className="stat-value stat-value-amber" style={{ fontSize: Object.keys(outstandingShown).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(unpaid, cur).length }}>
                 {formatCurrency(unpaid, cur)}
@@ -1796,7 +1780,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         </div>
         <div className="stat-card">
           <div className="stat-icon stat-icon-purple"><Receipt size={22} /></div>
-          <div style={{ flex: 1 }}><p className="stat-label">Invoices <HelpButton title="Invoices count" doc="dashboard#invoice-count" size={14} /></p><h2 className="stat-value stat-value-purple">{stats.count}</h2></div>
+          <div style={{ flex: 1 }}><p className="stat-label">Invoices</p><h2 className="stat-value stat-value-purple">{stats.count}</h2></div>
         </div>
       </div>
 
@@ -1811,11 +1795,11 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       </div>}
 
       {blockOn('list') && <div className="glass-panel" ref={listRef} style={{ ...blockOrder('list'), scrollMarginTop: '0.5rem' }}>
-        <div className="table-header"><h3>Invoices <HelpButton title="Finding an invoice" doc="dashboard#invoice-list" size={16} /></h3></div>
+        <div className="table-header"><h3>Invoices</h3></div>
         {/* v1.10.84 (maintainer) - folders on top: active invoices, cancelled ones, and the Trash. */}
         {/* v1.10.88 (maintainer) - New Invoice sits at the end of this row instead of the top bar. */}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center', margin: '0.75rem 0 0.25rem', padding: '0 1.25rem' }}>
-        <div className="invoice-folders" role="tablist" aria-label="Invoice folders" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+        <div className="invoice-folders" role="tablist" aria-label="Invoice folders" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
           {[
             ['invoices', 'Invoices', bills.length - cancelledCount - (soOn ? orderCount : 0), <FileText size={14} />],
             ...(soOn ? [['orders', 'Sales orders', orderCount, <ClipboardList size={14} />]] : []),
@@ -1919,13 +1903,13 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         )}
         {returnFor && <ReturnDialog found={returnFor} onClose={() => setReturnFor(null)} onMake={(draft) => { setReturnFor(null); onDuplicate(draft); }} />}
         {folder !== 'trash' && !search && sellsOnline && (
-          <p className="scan-return-hint">Returned parcel? Scan its label in the search box. <HelpButton title="Scan a return" doc="dashboard#scan-a-return" size={14} /></p>
+          <p className="scan-return-hint">Returned parcel? Scan its label in the search box.</p>
         )}
 
         {/* v1.10.86 - saved filter sets as buttons; Save these filters names the current set. */}
         {folder !== 'trash' && !showReturns && (savedFilters.length > 0 || hasListFilters) && (
           <div className="saved-filters" aria-label="Saved filters">
-            <span className="saved-filters-label"><Bookmark size={12} /> Saved filters: <HelpButton title="Saved filters" doc="dashboard#saved-filters" size={14} /></span>
+            <span className="saved-filters-label"><Bookmark size={12} /> Saved filters:</span>
             {savedFilters.map((x) => {
               const on = sameFilters(x.filters);
               return (
@@ -1950,7 +1934,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8,
           }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.4rem' }}>
-              Pick columns to show <HelpButton title="Choosing the columns" doc="dashboard#columns" size={14} />
+              Pick columns to show
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {[
@@ -1978,7 +1962,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             background: 'var(--info-bg)', border: '1px solid var(--info-border)',
             borderRadius: '8px', color: 'var(--info-text)',
           }}>
-            <strong style={{ fontSize: '0.88rem' }}>{selectedIds.size} selected <HelpButton title="Ticking several invoices" doc="dashboard#bulk" size={14} /></strong>
+            <strong style={{ fontSize: '0.88rem' }}>{selectedIds.size} selected</strong>
             <button title="Mark the ticked invoices as paid" type="button" className="btn btn-secondary" disabled={bulkBusy} onClick={() => bulkMarkStatus('paid')}
               style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}><CheckCircle size={13} /> Mark paid</button>
             <button title="Mark the ticked invoices as unpaid" type="button" className="btn btn-secondary" disabled={bulkBusy} onClick={() => bulkMarkStatus('unpaid')}
@@ -2051,7 +2035,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             {bills.length === 0 && <button title="Start a new invoice" className="btn btn-primary" onClick={onNew}><Plus size={18} /> Create Invoice</button>}
           </div>
         ) : (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Invoices list">
             <table className="data-table invoice-table">
               <thead>
                 <tr>
@@ -2150,7 +2134,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                         {daysOverdue > 0 && <span style={{ fontSize: '0.7rem', color: '#dc2626', display: 'block', marginTop: 2 }}>{daysOverdue}d overdue</span>}
                         </>}
                       </td>}
-                      {visibleColumns.actions && <td className="col-sticky-actions" style={selectedIds.has(bill.id) ? { backgroundImage: 'linear-gradient(var(--info-bg), var(--info-bg))' } : undefined}>
+                      {visibleColumns.actions && <td className="col-sticky-actions" style={selectedIds.has(bill.id) ? { background: 'var(--info-bg)' } : undefined}>
                         {/* v1.10.80 (#100) - View (read-only preview) and Edit up front,
                             with Payment, Convert and Undo where they apply; the rest
                             in the ⋯ menu instead of a long row of icons. */}
@@ -2248,7 +2232,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       {paymentModal && (
         <div className="modal-overlay" onClick={() => setPaymentModal(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <h3 className="section-title">Record Payment <HelpButton title="Recording a payment" doc="dashboard#payments" size={16} style={{ marginLeft: 6 }} /></h3>
+            <h3 className="section-title">Record Payment</h3>
             <p className="text-muted" style={{ marginBottom: '1rem', fontSize: '0.85rem' }}>
               Invoice: <strong>{paymentModal.invoiceNumber}</strong> | Total: <strong>{formatCurrency(paymentModal.totalAmount, paymentModal.currency)}</strong>
               {(paymentModal.paidAmount || 0) > 0 && <> | Paid: <strong>{formatCurrency(paymentModal.paidAmount, paymentModal.currency)}</strong></>}
@@ -2256,7 +2240,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                 // v1.10.23 — signed remaining so overpayments surface here too.
                 const rem = amountDue(paymentModal) - (paymentModal.paidAmount || 0);
                 if (rem < -0.005) {
-                  return <>Overpaid: <strong style={{ color: '#0369a1' }}>{formatCurrency(Math.abs(rem), paymentModal.currency)}</strong></>;
+                  return <>Overpaid: <strong style={{ color: 'var(--primary)' }}>{formatCurrency(Math.abs(rem), paymentModal.currency)}</strong></>;
                 }
                 return <>Balance: <strong style={{ color: rem > 0.005 ? '#dc2626' : '#059669' }}>{formatCurrency(Math.max(0, rem), paymentModal.currency)}</strong></>;
               })()}
@@ -2302,7 +2286,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             {fxBillCurrency(paymentModal) !== baseCur && (
               <div style={{ marginTop: '0.5rem', padding: '0.6rem', borderRadius: 6, border: '1px dashed var(--border)' }}>
                 <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem' }}>
-                  Received from abroad (optional) <HelpButton title="Payments from abroad" doc="dashboard#payment-foreign" size={14} />
+                  Received from abroad (optional)
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="form-group">
@@ -2315,7 +2299,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                     <input id="pay-charges" type="number" min="0" step="any" className="form-input" value={paymentInput.bankCharges || ''}
                       onChange={e => setPaymentInput(prev => ({ ...prev, bankCharges: e.target.value }))} placeholder="0" />
                   </div>
-                  <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                  <div className="form-group full-width">
                     <label className="form-label" htmlFor="pay-firc">FIRC / e-BRC number</label>
                     <input id="pay-firc" type="text" className="form-input" value={paymentInput.fircRef || ''}
                       onChange={e => setPaymentInput(prev => ({ ...prev, fircRef: e.target.value }))} placeholder="From your bank, for export of services" />
@@ -2342,11 +2326,10 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                       style={{ width: 16, height: 16, accentColor: 'var(--primary)' }} />
                     <strong>Client deducted TDS</strong>
                     <span className="text-muted" style={{ fontSize: '0.75rem' }}>paid you less and deposited the rest as TDS against your PAN</span>
-                    <HelpButton title="TDS when recording a payment" doc="dashboard#payment-tds" size={14} />
                   </label>
                   {paymentInput.tdsOn && (
                     <>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '0.5rem', marginTop: '0.5rem' }}>
                         <select className="form-input" aria-label="TDS section" value={paymentInput.tdsSection}
                           onChange={e => {
                             const code = e.target.value;
@@ -2369,7 +2352,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             })()}
             {paymentModal.payments?.length > 0 && (
               <div style={{ marginTop: '1rem' }}>
-                <label className="form-label">Payment History <HelpButton title="Payment History" doc="dashboard#payment-history" size={14} /></label>
+                <label className="form-label">Payment History</label>
                 <div className="payment-history">
                   {/* v1.10.9 — each row now has View Receipt / Edit Note /
                       Delete actions. Prior code showed values only with no
@@ -2412,7 +2395,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         <div className="modal-overlay" onClick={() => setEditPaymentModal(null)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-              <h3 className="section-title" style={{ margin: 0 }}>Edit Payment <HelpButton title="Edit Payment" doc="dashboard#edit-payment" size={16} /></h3>
+              <h3 className="section-title" style={{ margin: 0 }}>Edit Payment</h3>
               <button className="icon-btn" onClick={() => setEditPaymentModal(null)} title="Close"><X size={18} /></button>
             </div>
             <p className="text-muted" style={{ fontSize: '0.82rem', marginBottom: '0.75rem' }}>
@@ -2492,7 +2475,7 @@ function LowStockTicker({ products, onOpenProducts, onReorder }) {
   return (
     <div className="glass-panel low-stock-ticker" style={{ marginBottom: '1rem', padding: '0.55rem 1rem' }}>
       <span className="low-stock-ticker-label">
-        <Package size={16} /> Low stock ({products.length}) <HelpButton title="Low stock" doc="dashboard#low-stock" size={14} />
+        <Package size={16} /> Low stock ({products.length})
         {onReorder && (
           <button type="button" className="btn btn-secondary" onClick={onReorder} style={{ padding: '0.2rem 0.55rem', fontSize: '0.75rem', marginLeft: 6 }}
             title="A purchase order for these products, enough to reach twice the low-stock level; you check it before saving">

@@ -133,7 +133,7 @@ export const DEFAULT_PRINT_SETTINGS = {
   // paths exist: `corporate` → classic + CSS class variant,
   // `minimalist` → minimal + CSS class variant. See InvoicePreview.jsx
   // `pdfStyleRaw` mapping (audit L8 comment fix). --
-  pdfTemplate: 'modern',     // 'modern' | 'classic' | 'minimal' | 'corporate' | 'minimalist'
+  pdfTemplate: 'tally-classic',     // 'modern' | 'classic' | 'minimal' | 'corporate' | 'minimalist' | 'boxed' | 'tally' | 'tally-classic'
 
   // -- Company letterhead --
   letterheadEnabled: false,
@@ -486,7 +486,7 @@ export function formatDateTime(when, settings = {}) {
 // ============================================================================
 export const BUSINESS_PRESETS = {
   retail_shop: {
-    label: '🛒 Retail Shop / Kirana',
+    label: 'Retail Shop / Kirana',
     hint: 'Small retail counter · thermal receipt · quick print',
     patch: {
       pdfTemplate: 'modern',
@@ -499,7 +499,7 @@ export const BUSINESS_PRESETS = {
     },
   },
   freelancer: {
-    label: '💻 Freelancer / Consultant',
+    label: 'Freelancer / Consultant',
     hint: 'A4 PDF · monthly retainer · professional feel',
     patch: {
       pdfTemplate: 'minimalist',
@@ -511,7 +511,7 @@ export const BUSINESS_PRESETS = {
     },
   },
   restaurant: {
-    label: '🍽 Restaurant / Cafe / Bar',
+    label: 'Restaurant / Cafe / Bar',
     hint: '80mm thermal · compact receipt · UPI QR prominent',
     patch: {
       pdfTemplate: 'modern',
@@ -524,7 +524,7 @@ export const BUSINESS_PRESETS = {
     },
   },
   wholesale: {
-    label: '📦 Wholesale / Trading',
+    label: 'Wholesale / Trading',
     hint: 'A5 landscape · multi-copy · GST rule 48 compliant',
     patch: {
       pdfTemplate: 'classic',
@@ -536,7 +536,7 @@ export const BUSINESS_PRESETS = {
     },
   },
   manufacturer: {
-    label: '🏭 Manufacturing',
+    label: 'Manufacturing',
     hint: 'A4 · detailed items · e-Way Bill ready · multi-page headers',
     patch: {
       pdfTemplate: 'corporate',
@@ -547,7 +547,7 @@ export const BUSINESS_PRESETS = {
     },
   },
   service: {
-    label: '🛠 Service / Repair Shop',
+    label: 'Service / Repair Shop',
     hint: 'A5 portrait · single copy · signature line prominent',
     patch: {
       pdfTemplate: 'classic',
@@ -579,9 +579,9 @@ export const buildSampleInvoice = (profile) => ({
   client: { name: 'SAMPLE CUSTOMER', phone: '+91-9876543210', gstin: '', country: 'India' },
   details: { invoiceNumber: 'TEST/PRINT/0001', invoiceDate: new Date().toISOString().split('T')[0], placeOfSupply: '' },
   items: [
-    { name: 'Sample Product One', hsn: '4820', quantity: 2, unit: 'Pcs', rate: 100, taxPercent: 18, discount: 0, cessPercent: 0 },
-    { name: 'Sample Product Two', hsn: '9987', quantity: 1, unit: 'Nos', rate: 250, taxPercent: 12, discount: 0, cessPercent: 0 },
-    { name: 'Sample Service Item', hsn: '9983', quantity: 1, unit: 'Hrs', rate: 500, taxPercent: 18, discount: 0, cessPercent: 0 },
+    { id: 'sample-1', name: 'Sample Product One', hsn: '4820', quantity: 2, unit: 'Pcs', rate: 100, taxPercent: 18, discount: 0, cessPercent: 0 },
+    { id: 'sample-2', name: 'Sample Product Two', hsn: '9987', quantity: 1, unit: 'Nos', rate: 250, taxPercent: 12, discount: 0, cessPercent: 0 },
+    { id: 'sample-3', name: 'Sample Service Item', hsn: '9983', quantity: 1, unit: 'Hrs', rate: 500, taxPercent: 18, discount: 0, cessPercent: 0 },
   ],
   totals: {
     subtotal: 950, totalDiscount: 0, taxableAmount: 950,

@@ -289,7 +289,7 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
   // printSettings.pdfTemplate → 'classic' fallback. Also accept the new
   // "corporate" and "minimalist" values that map to existing render paths
   // with slight tweaks (colour tint + spacing) applied via CSS class.
-  const pdfStyleRaw = options.pdfStyle || _ps.pdfTemplate || 'classic';
+  const pdfStyleRaw = options.pdfStyle || _ps.pdfTemplate || 'tally-classic';
   const pdfStyle = ['corporate', 'minimalist'].includes(pdfStyleRaw)
     ? (pdfStyleRaw === 'corporate' ? 'classic' : 'minimal')
     : pdfStyleRaw;
@@ -1136,7 +1136,7 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
 
   // v1.10.73 - Boxed grid / Tally style get everything already worked out
   // above, so their numbers are the same as every other design's.
-  const isGrid = pdfStyle === 'boxed' || pdfStyle === 'tally';
+  const isGrid = pdfStyle === 'boxed' || pdfStyle === 'tally' || pdfStyle === 'tally-classic';
   const sanitizedTerms = customTerms ? splitNumberedTerms(DOMPurify.sanitize(customTerms)) : '';
   const sanitizedNotes = customNotes ? splitNumberedTerms(DOMPurify.sanitize(customNotes)) : '';
   const taxedRates = [...new Set(items.map((it) => lineCalc(it)).filter((l) => l.tax > 0).map((l) => l.rate))];
@@ -1174,7 +1174,7 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
     </>
   );
   const gridCtx = isGrid ? {
-    style: pdfStyle, profile, client, details, items, totals, options, invoiceType, accent, fmt, lineCalc, hsnRows,
+    style: pdfStyle, profile, client, details, items, totals, options, invoiceType, accent, fmt, lineCalc, hsnRows, currencySymbol,
     invoiceTitle: customTitle, isIndia, isInterstate, taxLabel, sellerCC, account,
     showGST, hasAnyDiscount, showAmountWords, showBankDetails, showSignatoryText, showSystemGeneratedNote,
     signatureOn: showSignature, // v1.10.88 - 'No signatory block' empties the box in Boxed / Tally too

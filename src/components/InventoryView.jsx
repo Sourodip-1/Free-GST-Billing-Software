@@ -10,7 +10,6 @@ import { bomError, unitCost, isKit, kitAvailable } from '../utils/manufacturing'
 import { BomEditor, MakeModal, ProductionList } from './Manufacturing';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
-import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import ProductBulkEdit from './ProductBulkEdit';
 import { takeBulkEdit } from '../utils/openBulkEdit';
@@ -380,15 +379,15 @@ export default function InventoryView({ onOpenPurchases }) {
       {showForm && (
         <div className="modal-overlay" onClick={closeForm}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <h3 className="section-title">{editingId ? 'Edit Product' : 'Add Product'} <HelpButton title="Adding a product or service" doc="products#add-product" size={16} /></h3>
+            <h3 className="section-title">{editingId ? 'Edit Product' : 'Add Product'}</h3>
             <div className="grid grid-cols-2 gap-4">
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Product / Service Name *</label>
                 <input type="text" className="form-input" value={form.name}
                   onChange={e => updateField('name', e.target.value)} placeholder="e.g. Web Development" />
               </div>
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                <span className="form-label" id="product-kind-label">This is a <HelpButton title="Goods or service" doc="products#goods-or-service" size={14} /></span>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                <span className="form-label" id="product-kind-label">This is a</span>
                 <div role="radiogroup" aria-labelledby="product-kind-label" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {[['goods', 'Goods (stock counted)'], ['service', 'Service (no stock)']].map(([id, label]) => (
                     <button key={id} type="button" role="radio" aria-checked={form.kind === id} title={id === 'goods' ? 'Goods: stock is counted when you buy and sell' : 'Service: no stock is kept, e.g. a repair or a fee'}
@@ -429,7 +428,7 @@ export default function InventoryView({ onOpenPurchases }) {
               </div>
               {/* v1.10.87 (#219) - filled in as the line's discount when this product is picked on an invoice. */}
               <div className="form-group">
-                <label className="form-label" htmlFor="product-default-discount">Default discount (optional) <HelpButton title="Default discount" doc="products#default-discount" size={14} /></label>
+                <label className="form-label" htmlFor="product-default-discount">Default discount (optional)</label>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <input id="product-default-discount" type="number" className="form-input" value={form.defaultDiscount}
                     onChange={e => updateField('defaultDiscount', e.target.value)}
@@ -466,7 +465,7 @@ export default function InventoryView({ onOpenPurchases }) {
                   {form.unit && !units.some(u => u.label === form.unit) && (
                     <option value={form.unit}>{form.unit}</option>
                   )}
-                  {(form.kind === 'service' ? serviceUnits : units).map(u => <option key={u.label} value={u.label}>{u.label}{u.custom ? ' ★' : ''}</option>)}
+                  {(form.kind === 'service' ? serviceUnits : units).map(u => <option key={u.label} value={u.label}>{u.label}{u.custom ? ' (custom)' : ''}</option>)}
                 </select>
               </div>
               {form.kind !== 'service' && !(mfgOn && form.madeHere && form.kit) && (
@@ -477,12 +476,12 @@ export default function InventoryView({ onOpenPurchases }) {
                 </div>
               )}
               {batchOn && form.kind !== 'service' && (
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                   <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
                     <input type="checkbox" checked={!!form.trackBatches} onChange={e => updateField('trackBatches', e.target.checked)}
                       style={{ width: 16, height: 16, accentColor: 'var(--primary)', marginTop: 2 }} />
                     <span>
-                      <strong>Track batches</strong> <HelpButton title="Batch and expiry" doc="products#batches" size={14} />
+                      <strong>Track batches</strong>
                       <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                         Purchase bills take the batch no. and expiry of this product, and invoices pick the batch that expires first. Stock you have now counts as Unbatched.
                       </span>
@@ -491,10 +490,10 @@ export default function InventoryView({ onOpenPurchases }) {
                 </div>
               )}
               {barcodesOn && (
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="form-label" htmlFor="product-barcode">Barcode (optional) <HelpButton title="Barcodes" doc="products#barcodes" size={14} /></label>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="form-label" htmlFor="product-barcode">Barcode (optional)</label>
                   {/* #137 - scan the code printed on the goods into this box, or Make one. */}
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <input id="product-barcode" type="text" className="form-input" value={form.barcode} maxLength={40}
                       onChange={e => updateField('barcode', e.target.value)}
                       placeholder="Scan or type the code on the pack" autoComplete="off" />
@@ -511,7 +510,7 @@ export default function InventoryView({ onOpenPurchases }) {
               <CategoryBrandFields form={form} products={products} onChange={updateField} />
               {form.kind !== 'service' && <AltUnitFields form={form} units={units} onChange={updateField} />}
               <PriceLevelPrices levels={levels} prices={form.levelPrices} onChange={(v) => updateField('levelPrices', v)} />
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <label className="form-label">Description (optional)</label>
                 <input type="text" className="form-input" value={form.description}
                   onChange={e => updateField('description', e.target.value)} placeholder="Brief description..." />
@@ -534,7 +533,7 @@ export default function InventoryView({ onOpenPurchases }) {
       {/* Product Table */}
       <div className="glass-panel">
         <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-          <h3>Products & Services <HelpButton title="The product list" doc="products#product-list" size={16} /></h3>
+          <h3>Products & Services</h3>
           {!bulkEdit && (
             <TableExport title="Products" filename="Products"
               headers={['Name', 'Type', 'HSN/SAC', 'Purchase price', 'Selling price', 'MRP', 'Default Discount', 'GST %', 'Unit', 'Stock', ...barcodeCols(barcodesOn), 'Category', 'Brand', ...levelCsvHeaders(levels)]}
@@ -552,9 +551,9 @@ export default function InventoryView({ onOpenPurchases }) {
             )}
           </div>
         ) : (
-          <div className="table-scroll">
+          <>
             {pickedShown.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0.75rem', margin: '0 0 0.5rem', background: 'var(--primary-light)', borderRadius: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', padding: '0.5rem 0.75rem', margin: '0.5rem 1rem', background: 'var(--primary-light)', borderRadius: 6 }}>
                 <strong style={{ fontSize: '0.88rem' }}>{pickedShown.length} selected</strong>
                 <button type="button" className="btn btn-secondary" style={{ color: '#dc2626', borderColor: '#dc2626' }} onClick={() => deletePicked(pickedShown)} title="Delete the ticked products">
                   <Trash2 size={14} /> Delete selected
@@ -568,7 +567,8 @@ export default function InventoryView({ onOpenPurchases }) {
                 <button type="button" className="btn btn-secondary" onClick={() => setPicked(new Set())} title="Untick all products">Clear</button>
               </div>
             )}
-            <table className="data-table">
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Products and services">
+              <table className="data-table">
               <thead>
                 <tr>
                   <th style={{ width: 36 }}>
@@ -658,6 +658,7 @@ export default function InventoryView({ onOpenPurchases }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
       {batchesOf && <BatchListModal product={batchesOf} rows={productBatches(batchesOf, moves)} onClose={() => setBatchesOf(null)} />}

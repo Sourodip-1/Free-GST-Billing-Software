@@ -9,7 +9,6 @@ import { getEnabledModules, setEnabledModules, getBusinessType, setBusinessType,
 import { PriceLevelNames } from './PriceLevelFields';
 import { levelNameProblem } from '../utils/listCsv';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 
 // v1.10.83 - Settings → Business type and Settings → Features.
 // Both only change what is shown; nothing is ever deleted.
@@ -101,7 +100,7 @@ export function BusinessTypePanel({ features }) {
   const chosen = businessTypeById(saved.type);
   return (
     <div id="section-biztype" className="glass-panel p-6 mb-6" style={{ order: 0 }}>
-      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Business type <HelpButton title="Business type" doc="settings#business-type" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Business type</h3>
       <p className="save-note">Click Save all changes at the bottom.</p>
       <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
         Pick what kind of business you run. The tick boxes in Features are filled in for that business, and the print style and the starting terms follow it; nothing changes until you save.
@@ -114,7 +113,7 @@ export function BusinessTypePanel({ features }) {
           Pick one below so the menu shows only what you use. Your current switches stay exactly as they are until you pick and save.
         </div>
       )}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.6rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '0.6rem' }}>
         {BUSINESS_TYPES.map(type => (
           <button title={`Pick ${type.label} as your business type`} key={type.id} type="button" onClick={() => choose(type)}
             className={`type-chip ${draft.type === type.id ? 'type-chip-active' : ''}`}
@@ -231,7 +230,7 @@ export function FeaturesPanel({ features, regionMode }) {
     <div id="section-modules" className="glass-panel p-6 mb-6" style={{ order: 5 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
-          <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Features <HelpButton title="Features" doc="settings#features" size={16} style={{ marginLeft: 6 }} /></h3>
+          <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem' }}>Features</h3>
           <p className="save-note">Click Save all changes at the bottom. Customise menu… saves at once.</p>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
             Tick what you want to see, untick what you don't, then click <strong>Save all changes</strong>. Unticked things disappear from the menu and screens; your data stays untouched.
@@ -244,7 +243,7 @@ export function FeaturesPanel({ features, regionMode }) {
       <PendingChanges features={features} />
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', margin: '1.1rem 0 0.5rem' }}>
-        <h4 style={{ margin: 0, fontSize: '0.92rem' }}>Menu <HelpButton title="Menu: show, hide and order" doc="settings#features-menu" size={16} style={{ marginLeft: 6 }} /></h4>
+        <h4 style={{ margin: 0, fontSize: '0.92rem' }}>Menu</h4>
         <span style={muted}>
           {/* v1.10.86 - groups; Customise menu changes this same order. */}
           Use the arrows to change the order and the groups.{' '}
@@ -253,14 +252,14 @@ export function FeaturesPanel({ features, regionMode }) {
         {/* v1.10.86 - the same window as the pencil at the top of the menu: open / closed groups and items out of the menu. */}
         <button title="Open the window to group, order and hide menu items" type="button" className="btn btn-secondary" onClick={openCustomiseMenu} style={{ fontSize: '0.78rem', padding: '0.35rem 0.7rem', marginLeft: 'auto' }}>Customise menu…</button>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.75rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '0.75rem' }}>
         {renderSection('main', 'Top of the menu')}
         {renderSection('bottom', 'Bottom of the menu')}
         {renderSection('top', 'The bell and the gear menu (top right)')}
       </div>
 
-      <h4 style={{ margin: '1.25rem 0 0.5rem', fontSize: '0.92rem' }}>Features inside screens <HelpButton title="Features inside screens" doc="settings#features-inside-screens" size={16} style={{ marginLeft: 6 }} /></h4>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.75rem' }}>
+      <h4 style={{ margin: '1.25rem 0 0.5rem', fontSize: '0.92rem' }}>Features inside screens</h4>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '0.75rem' }}>
         {FEATURE_GROUPS.filter(g => g.id !== 'menu').map(group => {
           // India-only switches do nothing outside India, so they are not listed.
           const mods = group.modules.filter(m => !m.core && !(m.indiaOnly && regionMode === 'international'));

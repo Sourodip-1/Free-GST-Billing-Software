@@ -9,7 +9,6 @@ import { localToday } from '../utils';
 import { closingStock, stockValueOf } from '../utils/products';
 import { toast } from './Toast';
 import TableExport from './TableExport';
-import HelpButton from './HelpButton';
 import { confirmAction } from './ConfirmModal';
 import { categoryOptions, brandOptions, productMatches, reasonLabel } from '../utils/stock';
 // v1.10.88 (#229) - batch-wise rows under a product that tracks batches (Batch and expiry on).
@@ -89,7 +88,7 @@ export default function StockReport({ businessName }) {
   return (
     <div className="glass-panel">
       <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
-        <h3>Closing stock as on {asOfLabel}<HelpButton title="Closing stock" doc="reports#stock" size={16} /></h3>
+        <h3>Closing stock as on {asOfLabel}</h3>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <input type="text" className="form-input" style={{ width: 160 }} aria-label="Item" placeholder="Item name..." value={filter.item} onChange={(e) => setF('item', e.target.value)} />
           {cats.length > 0 && (
@@ -152,7 +151,8 @@ export default function StockReport({ businessName }) {
       )}
       {monthAdj.length > 0 && (
         <div style={{ padding: '0.5rem 1.25rem 0.75rem' }}>
-          <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.9rem' }}>Stock adjustments this month <HelpButton title="Stock adjustments" doc="products#stock-adjust" size={14} /></h4>
+          <h4 style={{ margin: '0 0 0.4rem', fontSize: '0.9rem' }}>Stock adjustments this month</h4>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Stock adjustments">
           <table className="data-table" style={{ minWidth: 0, fontSize: '0.84rem' }} aria-label="Stock adjustments">
             <thead><tr><th>Date</th><th>Product</th><th style={num}>Quantity</th><th>Reason</th><th>Note</th><th /></tr></thead>
             <tbody>
@@ -168,6 +168,7 @@ export default function StockReport({ businessName }) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
       <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 1.25rem 1rem', margin: 0 }}>

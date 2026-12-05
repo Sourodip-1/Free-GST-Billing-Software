@@ -1,7 +1,6 @@
 // v1.10.86 - "How do I…" answers for the quick search (Ctrl+K), asked for on
 // 15 Nov: questions people really ask, each with where it is done in the app
-// (`go`) and the part of the online guide that explains it (`doc`, as
-// HelpButton's doc="page#section").
+// (`go`) and the part of the online guide that explains it (`doc`).
 //
 // go: { view } opens a screen (App's currentView ids);
 //     { section } opens Settings at that section (SettingsView's section ids);
@@ -19,7 +18,7 @@ export const VIEW_LABELS = {
   dashboard: 'Dashboard', new: 'New Invoice', clients: 'Clients', inventory: 'Products',
   expenses: 'Expenses', purchases: 'Purchases', suppliers: 'Suppliers', recurring: 'Recurring', receipts: 'Receipts',
   cashbook: 'Cash & bank', reports: 'Reports', filing: 'GST Returns', incometax: 'Income Tax',
-  settings: 'Settings', support: 'Support & About',
+  settings: 'Settings',
 };
 
 export const SECTION_LABELS = {
@@ -146,7 +145,7 @@ export const HOW_TO = [
   { q: 'How do I pair my phone?', k: 'phone mobile tablet pair qr wifi android iphone', go: S('section-phone', 'Pair a phone or tablet'), doc: 'phone#pair', pop: true },
   { q: 'How do I keep the app offline?', k: 'offline mode internet privacy no internet', go: S('section-privacy'), doc: 'security#offline-mode' },
   { q: 'How do I update the app?', k: 'update upgrade new version latest', go: S('section-updates'), doc: 'update#in-app' },
-  { q: 'How do I report a problem?', k: 'problem error bug issue report help support', go: { view: 'support' }, doc: 'troubleshooting#report-problem' },
+  { q: 'How do I report a problem?', k: 'problem error bug issue report help', go: S('section-updates', 'Problem log'), doc: 'troubleshooting#report-problem' },
   { q: 'How do I see the keyboard shortcuts?', k: 'keyboard shortcuts keys ctrl', go: { action: 'shortcuts' }, doc: 'shortcuts#keyboard' },
 ];
 

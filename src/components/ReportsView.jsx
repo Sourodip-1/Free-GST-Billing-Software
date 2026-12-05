@@ -4,7 +4,6 @@ import { getAllBills, getAllExpenses, getAllProducts, getProfile, getAllPurchase
 import { costOfGoodsSold, costOfGoodsSoldIn } from '../utils/products';
 import { formatCurrency, getFYOptions, belongsToProfile, isCancelledBill, salesSign, parseLocalDate, amountDue } from '../utils';
 import { toast } from './Toast';
-import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import PartyOutstandingReport from './PartyOutstandingReport';
 import StockReport from './StockReport';
@@ -300,7 +299,6 @@ export default function ReportsView({ onOpenView } = {}) {
             <Building2 size={16} /> By cost centre
           </button>
         )}
-        <HelpButton title={TAB_HELP[activeTab][0]} doc={TAB_HELP[activeTab][1]} size={16} style={{ alignSelf: 'center' }} />
       </div>
 
       {/* v1.10.74 - Period + Currency Selector, shared by P&L, Client Analytics
@@ -346,7 +344,6 @@ export default function ReportsView({ onOpenView } = {}) {
                   </select>
                 </div>
               )}
-              <HelpButton title="Period and currency" doc="reports#period" size={16} style={{ marginBottom: 7 }} />
             </div>
           </div>
       )}
@@ -384,7 +381,7 @@ export default function ReportsView({ onOpenView } = {}) {
           {/* P&L Statement */}
           <div className="glass-panel" style={{ marginBottom: '1.5rem' }}>
             <div className="table-header">
-              <h3>Profit & Loss Statement<HelpButton title="Profit & Loss Statement" doc="reports#pl-statement" size={16} /></h3>
+              <h3>Profit & Loss Statement</h3>
               {allCurrencies.length > 1 && (
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>
                   {allInInr ? 'All invoices, in ₹ at each invoice\'s exchange rate' : `Showing ${currencyFilter} invoices only`}
@@ -438,7 +435,7 @@ export default function ReportsView({ onOpenView } = {}) {
           {monthlyKeys.length > 0 && (
             <div className="glass-panel">
               <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3>Monthly Breakdown<HelpButton title="Monthly Breakdown" doc="reports#monthly-breakdown" size={16} /></h3>
+                <h3>Monthly Breakdown</h3>
                 <TableExport title="Profit and loss by month" filename={`Profit-and-loss-${periodLabel}`} subtitle={exportSubtitle('before tax, GST left out')}
                   headers={['Month', 'Revenue', 'Cost of goods sold', 'Expenses', 'Profit/Loss']}
                   rows={[
@@ -560,7 +557,7 @@ export default function ReportsView({ onOpenView } = {}) {
           {/* Aging Table */}
           <div className="glass-panel">
             <div className="table-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-              <h3>Outstanding Receivables<HelpButton title="Outstanding Receivables" doc="reports#outstanding-receivables" size={16} /></h3>
+              <h3>Outstanding Receivables</h3>
               <TableExport title="Outstanding receivables" filename="Outstanding-receivables" landscape
                 subtitle={[businessName, `unpaid as on ${today.toLocaleDateString('en-IN')}`].filter(Boolean).join(', ')}
                 headers={['Client', 'Invoice No', 'Date', 'Due date', 'Currency', 'Amount', 'Paid', 'Outstanding', 'Days overdue']}
@@ -642,8 +639,9 @@ export default function ReportsView({ onOpenView } = {}) {
         return (
           <div className="report-grid">
             <div className="glass-panel" style={{ padding: '1.25rem' }}>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>🏆 Top clients by revenue<HelpButton title="Top clients by revenue" doc="reports#top-clients" size={16} /></h3>
+              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Top clients by revenue</h3>
               {topByRevenue.length === 0 ? <p className="text-muted">No client data for this period.</p> : (
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="Top clients by revenue">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr><th>Client</th><th style={{ textAlign: 'right' }}>Revenue</th><th style={{ textAlign: 'right' }}>Invoices</th></tr></thead>
                   <tbody>
@@ -656,12 +654,14 @@ export default function ReportsView({ onOpenView } = {}) {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
 
             <div className="glass-panel" style={{ padding: '1.25rem' }}>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>⚠️ Highest outstanding (worst payers)<HelpButton title="Highest outstanding" doc="reports#worst-payers" size={16} /></h3>
-              {worstPayers.length === 0 ? <p className="text-muted">Everyone is up to date. 🎉</p> : (
+              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Highest outstanding</h3>
+              {worstPayers.length === 0 ? <p className="text-muted">All clients are up to date.</p> : (
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="Highest outstanding">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr><th>Client</th><th style={{ textAlign: 'right' }}>Outstanding</th><th style={{ textAlign: 'right' }}>% Unpaid</th></tr></thead>
                   <tbody>
@@ -674,17 +674,18 @@ export default function ReportsView({ onOpenView } = {}) {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
 
             <div className="glass-panel" style={{ padding: '1.25rem', gridColumn: '1 / -1' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1rem' }}>📊 All clients breakdown ({clientArr.length})<HelpButton title="All clients breakdown" doc="reports#all-clients" size={16} /></h3>
+                <h3 style={{ margin: 0, fontSize: '1rem' }}>All clients breakdown ({clientArr.length})</h3>
                 <TableExport title="Client analytics" filename={`Clients-${periodLabel}`} subtitle={exportSubtitle()}
                   headers={['Client', 'Invoices', 'Revenue', 'Paid', 'Outstanding', 'Last invoice']}
                   rows={[...clientArr].sort((a, b) => b.revenue - a.revenue).map(c => [c.name, c.count, r2(c.revenue), r2(c.paid), r2(c.outstanding), c.lastInvoiceDate || ''])} />
               </div>
-              <div style={{ overflowX: 'auto' }}>
+              <div className="table-scroll" tabIndex={0} role="region" aria-label="All clients breakdown">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr>
                     <th>Client</th>
@@ -733,7 +734,7 @@ export default function ReportsView({ onOpenView } = {}) {
         return (
           <div className="report-grid">
             <div className="glass-panel" style={{ padding: '0.75rem 1rem', gridColumn: '1 / -1', display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <input type="text" className="form-input" style={{ width: 200 }} aria-label="Item" placeholder="Item name..." value={prodFilter.item} onChange={(e) => setPF('item', e.target.value)} />
+              <input type="text" className="form-input" style={{ width: 'min(200px, 100%)' }} aria-label="Item" placeholder="Item name..." value={prodFilter.item} onChange={(e) => setPF('item', e.target.value)} />
               {cats.length > 0 && (
                 <select className="form-input" style={{ width: 'auto', maxWidth: 260 }} aria-label="Category" value={prodFilter.category} onChange={(e) => setPF('category', e.target.value)}>
                   <option value="">All categories</option>
@@ -746,8 +747,7 @@ export default function ReportsView({ onOpenView } = {}) {
                   {brands.map((b) => <option key={b} value={b}>{b}</option>)}
                 </select>
               )}
-              <input type="text" className="form-input" style={{ width: 210 }} aria-label="Serial number" placeholder="Serial no. / IMEI..." value={prodFilter.serial} onChange={(e) => setPF('serial', e.target.value)} />
-              <HelpButton title="Filtering the product report" doc="reports#product-filters" size={16} />
+              <input type="text" className="form-input" style={{ width: 'min(210px, 100%)' }} aria-label="Serial number" placeholder="Serial no. / IMEI..." value={prodFilter.serial} onChange={(e) => setPF('serial', e.target.value)} />
               {/* v1.10.88 (#223) - every item sold in a chosen month, as Excel (all invoices of that month, not the period above). */}
               <span style={{ marginLeft: 'auto' }}><MonthItemExport bills={bills} businessName={businessName} /></span>
             </div>
@@ -764,8 +764,9 @@ export default function ReportsView({ onOpenView } = {}) {
               </div>
             )}
             <div className="glass-panel" style={{ padding: '1.25rem' }}>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>💰 Top revenue producers<HelpButton title="Top revenue producers" doc="reports#top-products" size={16} /></h3>
+              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Top revenue producers</h3>
               {bestSellers.length === 0 ? <p className="text-muted">No product data for this period.</p> : (
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="Top revenue producers">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr><th>Product</th><th style={{ textAlign: 'right' }}>Revenue</th><th style={{ textAlign: 'right' }}>Qty sold</th></tr></thead>
                   <tbody>
@@ -778,12 +779,14 @@ export default function ReportsView({ onOpenView } = {}) {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
 
             <div className="glass-panel" style={{ padding: '1.25rem' }}>
-              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>📦 Most units sold<HelpButton title="Most units sold" doc="reports#most-units" size={16} /></h3>
+              <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Most units sold</h3>
               {mostSoldByUnits.length === 0 ? <p className="text-muted">No product data.</p> : (
+                <div className="table-scroll" tabIndex={0} role="region" aria-label="Most units sold">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr><th>Product</th><th style={{ textAlign: 'right' }}>Qty sold</th><th style={{ textAlign: 'right' }}>Txns</th></tr></thead>
                   <tbody>
@@ -796,17 +799,18 @@ export default function ReportsView({ onOpenView } = {}) {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
 
             <div className="glass-panel" style={{ padding: '1.25rem', gridColumn: '1 / -1' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1rem' }}>📋 All products ({productArr.length})<HelpButton title="All products" doc="reports#all-products" size={16} /></h3>
+                <h3 style={{ margin: 0, fontSize: '1rem' }}>All products ({productArr.length})</h3>
                 <TableExport title="Product performance" filename={`Products-sold-${periodLabel}`} subtitle={exportSubtitle('revenue before tax')}
                   headers={['Product', 'HSN', 'Qty sold', 'Revenue', 'Avg rate', 'Txns', 'Last sold']}
                   rows={[...productArr].sort((a, b) => b.revenue - a.revenue).map(p => [p.name, p.hsn || '', p.qty, r2(p.revenue), p.qty > 0 ? r2(p.revenue / p.qty) : 0, p.txns, p.lastSold || ''])} />
               </div>
-              <div style={{ overflowX: 'auto' }}>
+              <div className="table-scroll" tabIndex={0} role="region" aria-label="All products performance">
                 <table className="data-table" style={{ marginBottom: 0 }}>
                   <thead><tr>
                     <th>Product</th><th>HSN</th>

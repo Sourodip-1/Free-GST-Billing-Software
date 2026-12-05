@@ -52,11 +52,11 @@ async function startServer() {
 }
 
 /** Remove only the records this suite created. */
-async function cleanup(page) {
+async function cleanup(page, savedInvoiceCards) {
   try {
     // v1.10.86 #214 #202 #199 #209 - clients, receipts, the purchase and products of smoke-v86b.mjs.
     await cleanupV86b(page).catch(() => {});
-    await page.evaluate(async () => {
+    await page.evaluate(async (cards) => {
       const del = async (kind) => {
         const list = await (await fetch(`/api/${kind}`)).json();
         await Promise.all((list || [])
@@ -102,7 +102,22 @@ async function cleanup(page) {
         .filter((b) => (b.clientName || '') === 'Smoke Test Client'
                      || String(b.id || '').startsWith('smoketest-'))
         .map((b) => fetch(`/api/bills/${encodeURIComponent(b.id)}`, { method: 'DELETE' })));
-    });
+      if (cards !== undefined) {
+        if (cards !== null) {
+          localStorage.setItem('fgsb_invoiceCards', cards);
+          await fetch('/api/local-prefs', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ set: { fgsb_invoiceCards: cards }, remove: [] }),
+          });
+        } else {
+          localStorage.removeItem('fgsb_invoiceCards');
+          await fetch('/api/local-prefs', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ set: {}, remove: ['fgsb_invoiceCards'] }),
+          });
+        }
+      }
+    }, savedInvoiceCards);
   } catch { /* best effort */ }
 }
 
@@ -162,6 +177,10 @@ console.log(`\nRunning smoke tests against ${APP} (Firefox)\n`);
 // leave a real profile reduced to a bare "Smoke Alpha".
 const profileAtStart = await fetch(`${APP}/api/profile`)
   .then((r) => (r.ok ? r.json() : null))
+  .catch(() => null);
+const invoiceCardsAtStart = await fetch(`${APP}/api/local-prefs`)
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => (d?.value && Object.prototype.hasOwnProperty.call(d.value, 'fgsb_invoiceCards') ? d.value.fgsb_invoiceCards : null))
   .catch(() => null);
 
 const browser = await firefox.launch({ headless: true });
@@ -320,6 +339,14 @@ try {
   await page.getByText('New Invoice', { exact: false }).first().click();
   await page.waitForSelector('.invoice-preview-container', { timeout: 20000 });
   await sleep(1500);
+
+  // On an existing live profile (e.g. B.ENTERPRISE), client/items/details cards
+  // may be collapsed in fgsb_invoiceCards; expand any collapsed cards before
+  // filling the invoice (invoiceCardsAtStart is restored in cleanup/finally).
+  for (let i = 0; i < 8 && await page.locator('.inv-card-toggle[aria-expanded="false"]').count(); i += 1) {
+    await page.locator('.inv-card-toggle[aria-expanded="false"]').first().click();
+    await sleep(150);
+  }
 
   // Fill a REAL invoice. Since #47, saving or printing a blank one is
   // refused on purpose, so the PDF check below needs a client and a priced
@@ -2506,18 +2533,6 @@ try {
     await page.evaluate(() => { sessionStorage.removeItem('gst_editingBill'); sessionStorage.removeItem('gst_invoiceDraft'); });
   }
 
-  // ---- v1.10.80: Support page payment note names the business ------------
-  {
-    const prof80 = await page.evaluate(async () => (await fetch('/api/profile')).json());
-    await page.evaluate(() => { sessionStorage.removeItem('gst_editingBill'); sessionStorage.removeItem('gst_invoiceDraft'); sessionStorage.setItem('gst_currentView', 'support'); });
-    await page.reload({ waitUntil: 'networkidle' });
-    await sleep(2500);
-    await dismissFirstRun(page);
-    const noteText = await page.getByText(/^Payment note:/).first().innerText().catch(() => '');
-    const expected = ('Free GST Billing support - ' + String(prof80.businessName || '').replace(/[^A-Za-z0-9 .-]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 50).trim();
-    check('v80 the UPI payment note names the business', !!prof80.businessName && noteText.includes(expected), noteText);
-  }
-
   // ---- v1.10.84 (#177): tick products and delete them in one go -----------
   {
     // Two products the search shows, one it hides: only the shown ones go.
@@ -3158,7 +3173,7 @@ try {
     });
   }, originalProfile);
 
-  await cleanup(page);
+  await cleanup(page, invoiceCardsAtStart);
 } catch (err) {
   // Report enough to act on. A bare "Timeout 30000ms exceeded" says nothing
   // about WHICH element was being waited for, turning a two-minute fix into
@@ -3170,13 +3185,20 @@ try {
   if (process.env.SMOKE_FAIL_SHOT) {
     try { await page.screenshot({ path: process.env.SMOKE_FAIL_SHOT, fullPage: true }); } catch { /* best effort */ }
   }
-  try { await cleanup(page); } catch { /* ignore */ }
+  try { await cleanup(page, invoiceCardsAtStart); } catch { /* ignore */ }
 } finally {
   if (profileAtStart) {
     await fetch(`${APP}/api/profile`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profileAtStart),
     }).catch(() => {});
   }
+  await fetch(`${APP}/api/local-prefs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(invoiceCardsAtStart !== null
+      ? { set: { fgsb_invoiceCards: invoiceCardsAtStart }, remove: [] }
+      : { set: {}, remove: ['fgsb_invoiceCards'] }),
+  }).catch(() => {});
   await browser.close();
   if (serverProc) serverProc.kill();
 }

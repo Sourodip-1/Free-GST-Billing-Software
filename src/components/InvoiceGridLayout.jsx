@@ -14,10 +14,10 @@
 // Every block and every table row here carries data-pdf-page-boundary, so a
 // page can end between rows or blocks but never cuts through one.
 import React from 'react';
-import { filledOrderDetails, getStateCode, printedSubtotal, roundQty, sectionPrint } from '../utils';
+import { filledOrderDetails, getStateCode, INVOICE_TYPES, numberToWords, printedSubtotal, roundQty, sectionPrint } from '../utils';
 import SignatureImages from './SignatureImages';
 import { purposeCodeText } from '../utils/purposeCodes';
-import { sizeLabel, sizePieces, lineSqft, sizeHasDims } from '../utils/glass';
+import { sizeLabel, sizePieces, lineSqft, sizeHasDims, rftLabel } from '../utils/glass';
 import { expiryText } from '../utils/batches'; // v1.10.88 (#229)
 
 // #140 - the size of a glass / mirror line, under its name in the grid designs.
@@ -263,8 +263,8 @@ function TallyLayout({ ctx }) {
     (orderMap.periodFrom || orderMap.periodTo) && ['Service Period', [orderMap.periodFrom, orderMap.periodTo].filter(Boolean).join(' to ')],
     ctx.madeAtText && ['Date & time', ctx.madeAtText], // v1.10.87 (#230)
     t.dueDate && details?.dueDate && ['Due Date', ctx.shortDate(details.dueDate)],
-    ctx.showReverseChargeLine && ['Reverse Charge', ctx.reverseChargeText],
-    t.placeOfSupply && ctx.placeOfSupply && ['Place of Supply', stateWithCode(ctx.placeOfSupply)],
+    ctx.options?.reverseCharge && ['Reverse Charge', ctx.reverseChargeText],
+    t.placeOfSupply && details?.placeOfSupply && details.placeOfSupply.trim().toLowerCase() !== (client?.state || '').trim().toLowerCase() && ['Place of Supply', stateWithCode(ctx.placeOfSupply)],
     ...filledOrderDetails(details).filter((f) => f.custom).map((f) => [f.label, f.value]), // #126
   ].filter(Boolean);
   const refCell = (k, v) => (
@@ -608,6 +608,456 @@ function BoxedLayout({ ctx }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// TALLY CLASSIC (Clean Indian Tax Invoice with Eway/Vehicle, State/Central HSN, Bank & Bottom Signatory Box)
+// ---------------------------------------------------------------------------
+const plainNum = (n) => (Number(n) || 0).toFixed(2);
+const ddmmyyyy = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+};
+
+function ClassicSellerBlock({ ctx }) {
+  const { profile, t, sellerCC } = ctx;
+  const cityLine = [profile?.city, profile?.state].filter(Boolean).join(', ') + (profile?.pin ? ` - ${profile.pin}` : '');
+  const stateCode = getStateCode(profile?.state);
+  return (
+    <div style={{ display: 'flow-root' }}>
+      {t.logo && profile?.logo && (
+        <img src={profile.logo} alt="Logo" style={{ maxHeight: `${profile.logoHeight || 48}px`, maxWidth: 120, objectFit: 'contain', float: 'left', marginRight: 8 }} />
+      )}
+      {t.businessName && <div style={{ fontWeight: 700, fontSize: '1.08em' }}>{profile?.businessName || 'Your Business'}</div>}
+      {t.businessAddress && profile?.address && <div style={{ whiteSpace: 'pre-line' }}>{profile.address}</div>}
+      {t.businessAddress && (profile?.city || profile?.pin) && <div>City : {cityLine}</div>}
+      {t.gstin && profile?.gstin && <div>{sellerCC.taxIdLabel || 'GSTIN'}/UIN : {profile.gstin}</div>}
+      {t.state && profile?.state && <div>State Name : {profile.state} Code :{stateCode || ''}</div>}
+      {t.businessEmail && profile?.email && <div>Email : {profile.email}</div>}
+      {t.businessPhone && profile?.phone && <div>Mobile : {profile.phone}</div>}
+    </div>
+  );
+}
+
+function ClassicPartyBlock({ ctx, heading, party, withContact }) {
+  const { t, sellerCC } = ctx;
+  const cityLine = [party?.city, party?.state].filter(Boolean).join(', ') + (party?.pin ? ` - ${party.pin}` : '');
+  const stateCode = getStateCode(party?.state);
+  return (
+    <div>
+      <div>{heading}</div>
+      <div style={{ fontWeight: 700, fontSize: '1.05em' }}>{party?.name || 'Client Name'}</div>
+      {t.clientAddress && party?.address && <div style={{ whiteSpace: 'pre-line' }}>{party.address}</div>}
+      {t.clientAddress && (party?.city || party?.pin) && <div>City : {cityLine}</div>}
+      {withContact && t.clientAddress && ctx.clientAbroad && <div>{ctx.clientCountry}</div>}
+      {t.gstin && party?.gstin && <div>{withContact && ctx.clientAbroad ? ctx.clientTaxIdLabel : `${sellerCC.taxIdLabel || 'GSTIN'}/UIN`} : {party.gstin}</div>}
+      {t.state && <div>State Name : {party?.state || ''} Code :{stateCode || ''}</div>}
+      {withContact && ctx.tcsPanText && <div>{ctx.tcsPanText}</div>}
+      {withContact && t.clientEmail && <div>Email : {party?.email || ''}</div>}
+      {withContact && t.clientPhone && <div>Mobile : {party?.phone || ''}</div>}
+    </div>
+  );
+}
+
+function ClassicHsnSummaryTable({ ctx }) {
+  const { hsnRows, isIndia, isInterstate, taxLabel, totals } = ctx;
+  if (!hsnRows.length) return null;
+  const sum = (k) => hsnRows.reduce((s, r) => s + r[k], 0);
+  const intra = isIndia && !isInterstate;
+  const exact = intra && hsnRows[0].cgst != null;
+  const rowTax = (r) => (exact ? r.cgst + r.sgst : r.tax);
+  const cth = { border: B, padding: '2px 5px', fontWeight: 500, textAlign: 'center', background: '#fff' };
+  const ctd = { border: B, padding: '2px 5px', verticalAlign: 'middle' };
+  const sgstHeader = totals.isIntraUT ? 'UTGST' : 'State Tax';
+  const cgstHeader = 'Central Tax';
+
+  return (
+    <table className="inv-hsn-summary" style={{ width: 'calc(100% - 6px)', borderCollapse: 'collapse', margin: '2px 3px 0' }}>
+      <thead>
+        <tr {...blockProps}>
+          <th style={cth} rowSpan={2}>HSN/SAC</th>
+          <th style={cth} rowSpan={2}>Taxable value</th>
+          {intra ? (
+            <>
+              <th style={cth} colSpan={2}>{sgstHeader}</th>
+              <th style={cth} colSpan={2}>{cgstHeader}</th>
+            </>
+          ) : (
+            <th style={cth} colSpan={2}>{isIndia ? 'Integrated Tax' : taxLabel}</th>
+          )}
+          <th style={cth} rowSpan={2}>Total Tax Amount</th>
+        </tr>
+        <tr {...blockProps}>
+          <th style={cth}>Rate</th><th style={cth}>Amount</th>
+          {intra && (<><th style={cth}>Rate</th><th style={cth}>Amount</th></>)}
+        </tr>
+      </thead>
+      <tbody>
+        {hsnRows.map((r) => {
+          const stAmt = exact ? r.sgst : r.tax / 2;
+          const ctAmt = exact ? r.cgst : r.tax / 2;
+          return (
+            <tr key={`${r.hsn}|${r.rate}`} {...blockProps}>
+              <td style={{ ...ctd, ...right }}>{r.hsn || '-'}</td>
+              <td style={{ ...ctd, ...right }}>{plainNum(r.taxable)}</td>
+              {intra ? (
+                <>
+                  <td style={{ ...ctd, ...right }}>{(r.rate / 2).toFixed(2)}%</td>
+                  <td style={{ ...ctd, ...right }}>{plainNum(stAmt)}</td>
+                  <td style={{ ...ctd, ...right }}>{(r.rate / 2).toFixed(2)}%</td>
+                  <td style={{ ...ctd, ...right }}>{plainNum(ctAmt)}</td>
+                </>
+              ) : (
+                <>
+                  <td style={{ ...ctd, ...right }}>{Number(r.rate || 0).toFixed(2)}%</td>
+                  <td style={{ ...ctd, ...right }}>{plainNum(r.tax)}</td>
+                </>
+              )}
+              <td style={{ ...ctd, ...right }}>{plainNum(rowTax(r))}</td>
+            </tr>
+          );
+        })}
+        <tr {...blockProps} style={{ fontWeight: 700 }}>
+          <td style={{ ...ctd, ...right }}>Total</td>
+          <td style={{ ...ctd, ...right }}>{plainNum(sum('taxable'))}</td>
+          {intra ? (
+            <>
+              <td style={ctd} />
+              <td style={{ ...ctd, ...right }}>{plainNum(exact ? sum('sgst') : sum('tax') / 2)}</td>
+              <td style={ctd} />
+              <td style={{ ...ctd, ...right }}>{plainNum(exact ? sum('cgst') : sum('tax') / 2)}</td>
+            </>
+          ) : (
+            <>
+              <td style={ctd} />
+              <td style={{ ...ctd, ...right }}>{plainNum(sum('tax'))}</td>
+            </>
+          )}
+          <td style={{ ...ctd, ...right }}>{plainNum(exact ? sum('cgst') + sum('sgst') : sum('tax'))}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function TallyClassicLayout({ ctx }) {
+  const { details, client, items, totals, lineCalc, t, invoiceTitle, account, profile, sellerCC } = ctx;
+  const title = ctx.options?.customTitle || INVOICE_TYPES[ctx.invoiceType]?.label || invoiceTitle;
+  const orderMap = Object.fromEntries(filledOrderDetails(details).map((f) => [f.key, f.value]));
+  const shipTo = ctx.shipTo;
+
+  const metaCell = (k, v, extraStyle = {}) => (
+    <td style={{ border: B, padding: '2px 5px', width: '50%', height: 32, verticalAlign: 'top', ...extraStyle }}>
+      <div style={{ fontSize: '0.88em', color: '#111827' }}>{k}</div>
+      <div>{v || ''}</div>
+    </td>
+  );
+
+  const extraRef = [
+    orderMap.referenceNo && ['Reference No.', orderMap.referenceNo],
+    orderMap.otherReferences && ['Other References', orderMap.otherReferences],
+    orderMap.revisionNo && ['Revision No.', orderMap.revisionNo],
+    (orderMap.periodFrom || orderMap.periodTo) && ['Service Period', [orderMap.periodFrom, orderMap.periodTo].filter(Boolean).join(' to ')],
+    ctx.madeAtText && ['Date & time', ctx.madeAtText],
+    t.dueDate && details?.dueDate && ['Due Date', ddmmyyyy(details.dueDate)],
+    ctx.options?.reverseCharge && ['Reverse Charge', ctx.reverseChargeText],
+    t.placeOfSupply && details?.placeOfSupply && details.placeOfSupply.trim().toLowerCase() !== (client?.state || '').trim().toLowerCase() && ['Place of Supply', stateWithCode(ctx.placeOfSupply)],
+    ...filledOrderDetails(details).filter((f) => f.custom).map((f) => [f.label, f.value]),
+  ].filter(Boolean);
+
+  // Tax rows inside the item table without percentage suffix on CGST/SGST.
+  const classicTaxRows = [];
+  if (ctx.showGST) {
+    if (ctx.isIndia && ctx.isInterstate) classicTaxRows.push(['IGST', totals.igst]);
+    else if (ctx.isIndia) {
+      classicTaxRows.push(['CGST', totals.cgst]);
+      classicTaxRows.push([totals.isIntraUT ? 'UTGST' : 'SGST', (totals.sgst || 0) + (totals.utgst || 0)]);
+    } else classicTaxRows.push([ctx.taxLabel, (totals.cgst || 0) + (totals.sgst || 0) + (totals.igst || 0)]);
+  }
+  if (totals.cess > 0) classicTaxRows.push(['Cess', totals.cess]);
+  if (totals.tcsAmount > 0) classicTaxRows.push([`TCS${sectionPrint(ctx.options.tcsSection, ctx.options.tcsRate)}`, totals.tcsAmount]);
+  if (totals.invoiceDiscountAmount > 0) classicTaxRows.push(['Less : Discount on total', -totals.invoiceDiscountAmount]);
+  const showRoundOffRow = Boolean(totals.roundOff) || ctx.options?.showRoundOff !== false;
+
+  const units = [...new Set(items.map((i) => i.unit || ''))];
+  const totalQty = roundQty(items.reduce((s, i) => s + (Number(i.quantity) || 0), 0));
+  const showQtyTotal = units.length === 1 && t.itemQty;
+  const perCol = t.rate && t.itemUnit;
+  const colCount = 3 + (t.hsn ? 1 : 0) + (t.batch ? 2 : 0) + (t.itemQty ? 1 : 0) + (t.mrp ? 1 : 0) + (t.rate ? 1 : 0) + (perCol ? 1 : 0) + (ctx.hasAnyDiscount ? 1 : 0);
+  const rowH = rowHeight(ctx);
+  const extraTaxCount = classicTaxRows.length + (showRoundOffRow ? 1 : 0);
+  const spacer = Math.max(0, 9 * rowH - items.length * rowH - extraTaxCount * 20);
+
+  const cth = { border: B, padding: '3px 5px', fontWeight: 500, textAlign: 'center', background: '#fff' };
+  const ctd = { padding: '3px 5px', borderLeft: B, borderRight: B, verticalAlign: 'top' };
+  const totalBoxCell = { borderLeft: B, borderRight: B, borderBottom: B, padding: 2, verticalAlign: 'middle' };
+  const totalInner = { border: B, padding: '2px 4px', minHeight: 19, boxSizing: 'border-box' };
+
+  const amountWords = (n) => {
+    if (!ctx.currencySymbol || ctx.currencySymbol === 'INR') {
+      const w = numberToWords(n).replace(/\bRupees\s+Only$/, 'Only').replace(/\bRupees\s+and\s+/, 'and ');
+      return `Indian Rupees ${w}`;
+    }
+    return ctx.words(n);
+  };
+
+  const bankRows = ctx.showBankDetails && (account?.bankName || profile?.bankName) ? [
+    ['Our Bank', account?.bankName || profile.bankName],
+    ['Account No.', account?.accountNumber || profile.accountNumber],
+    [sellerCC.bankLabel ? (/code$/i.test(sellerCC.bankLabel) ? sellerCC.bankLabel : `${sellerCC.bankLabel} Code`) : 'IFSC Code', [account?.branch, account?.ifsc || profile.ifsc].filter(Boolean).join(' & ')],
+    ['SWIFT', account?.swift || profile.swift],
+    ['IBAN', account?.iban],
+    ['Purpose code', ctx.purposeCode && purposeCodeText(ctx.purposeCode)],
+  ].filter(([, v]) => v) : [];
+
+  const renderQty = (item) => {
+    if (item.size) return sizePieces(item);
+    if (item.rft) return rftLabel(item);
+    if (item.unit === 'NA') return '-';
+    return Number(item.quantity || 0).toFixed(2);
+  };
+
+  const { sig } = ctx;
+
+  return (
+    <div className="grid-inv grid-inv-tally-classic" style={{ padding: '7mm 8mm', color: '#000', fontSize: '0.75rem', lineHeight: 1.32 }}>
+      <div {...blockProps} style={{ textAlign: 'center', fontWeight: 700, fontSize: '1.15rem', marginBottom: 4 }}>{title}</div>
+      <div style={{ border: B }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <tbody>
+            <tr {...blockProps}>
+              <td style={{ width: '50%', verticalAlign: 'top', borderRight: B, borderBottom: B, padding: 0 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <tbody>
+                    <tr>
+                      <td style={{ padding: '4px 6px', borderBottom: B, verticalAlign: 'top' }}>
+                        <ClassicSellerBlock ctx={ctx} />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style={{ padding: '4px 6px', verticalAlign: 'top' }}>
+                        {shipTo && <><ClassicPartyBlock ctx={ctx} heading="Consignee (Ship To)" party={shipTo} /><div style={{ height: 6 }} /></>}
+                        <ClassicPartyBlock ctx={ctx} heading="Buyer (Bill To)" party={client} withContact />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+              <td style={{ width: '50%', verticalAlign: 'top', borderBottom: B, padding: 0 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <tbody>
+                    <tr>
+                      {metaCell('Invoice No:', <strong>{details?.invoiceNumber || ''}</strong>, { borderTop: 'none', borderLeft: 'none' })}
+                      {metaCell('Dated', <strong>{ddmmyyyy(details?.invoiceDate)}</strong>, { borderTop: 'none', borderRight: 'none' })}
+                    </tr>
+                    <tr>
+                      {metaCell('Delivery Note', orderMap.deliveryNote, { borderLeft: 'none' })}
+                      {metaCell('Mode/Terms of Payment', orderMap.paymentTerms, { borderRight: 'none' })}
+                    </tr>
+                    <tr>
+                      {metaCell('Eway Bill Number', orderMap.ewayBillNo, { borderLeft: 'none' })}
+                      {metaCell('Vehicle Number', orderMap.vehicleNo, { borderRight: 'none' })}
+                    </tr>
+                    <tr>
+                      {metaCell("Buyer's Order No.", orderMap.buyerOrderNo, { borderLeft: 'none' })}
+                      {metaCell('Date', details?.buyerOrderDate ? ddmmyyyy(details.buyerOrderDate) : '', { borderRight: 'none' })}
+                    </tr>
+                    <tr>
+                      {metaCell('Dispatched Document No.', orderMap.dispatchDocNo, { borderLeft: 'none' })}
+                      {metaCell('Delivery Note Date', details?.deliveryNoteDate ? ddmmyyyy(details.deliveryNoteDate) : '', { borderRight: 'none' })}
+                    </tr>
+                    <tr>
+                      {metaCell('Dispatched through', orderMap.dispatchedThrough, { borderLeft: 'none' })}
+                      {metaCell('Destination', orderMap.destination, { borderRight: 'none' })}
+                    </tr>
+                    {extraRef.length > 0 && (
+                      <tr>
+                        <td colSpan={2} style={{ border: B, borderLeft: 'none', borderRight: 'none', padding: '2px 5px' }}>
+                          {extraRef.map(([k, v]) => <div key={k}><span style={{ fontSize: '0.88em' }}>{k}: </span><strong>{v}</strong></div>)}
+                        </td>
+                      </tr>
+                    )}
+                    <tr>
+                      <td colSpan={2} style={{ border: B, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', padding: '2px 5px', height: 54, verticalAlign: 'top' }}>
+                        <div style={{ fontSize: '0.88em' }}>Terms of Delivery</div>
+                        <div>{orderMap.deliveryTerms || ''}</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {orderMap.workDetails && (
+          <div {...blockProps} style={{ padding: '4px 6px', borderBottom: B }}>
+            <strong>Work Details: </strong>{orderMap.workDetails}
+          </div>
+        )}
+
+        <table className="inv-table grid-items" style={{ width: 'calc(100% - 6px)', borderCollapse: 'collapse', margin: '3px 3px 0' }}>
+          <thead>
+            <tr>
+              <th style={{ ...cth, width: 26 }}>Sr.</th>
+              <th style={cth}>Description of {ctx.isServices ? 'Services' : 'Goods'}</th>
+              {t.hsn && <th style={cth}>{ctx.isServices ? 'SAC' : 'HSN/SAC'}</th>}
+              {t.batch && <><th style={cth}>Batch</th><th style={cth}>Exp.</th></>}
+              {t.itemQty && <th style={cth}>Qty</th>}
+              {t.mrp && <th style={cth}>MRP</th>}
+              {t.rate && <th style={cth}>Rate</th>}
+              {perCol && <th style={cth}>per</th>}
+              {ctx.hasAnyDiscount && <th style={cth}>Disc.</th>}
+              <th style={cth}>Amount</th>
+              {t.inclGst && <th style={cth}>Total incl. GST</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, i) => {
+              const l = lineCalc(item);
+              return (
+                <tr key={item.id || i}>
+                  <td style={{ ...ctd, ...center }}>{i + 1}.</td>
+                  <td className="grid-desc" style={ctd}>
+                    <strong>{item.name || '-'}</strong>
+                    {item.description && <div style={{ fontSize: '0.92em', whiteSpace: 'pre-wrap' }}>{item.description}</div>}
+                    {item.size && sizeHasDims(item.size) && <div style={{ fontSize: '0.92em' }}>{sizeLine(item)}</div>}
+                  </td>
+                  {t.hsn && <td style={{ ...ctd, ...center }}>{item.hsn || ''}</td>}
+                  {t.batch && <><td style={{ ...ctd, ...center }}>{item.batch || ''}</td><td style={{ ...ctd, ...center }}>{expiryText(item.expiry)}</td></>}
+                  {t.itemQty && <td style={{ ...ctd, ...right }}><strong>{renderQty(item)}</strong></td>}
+                  {t.mrp && <td style={{ ...ctd, ...right }}>{Number(item.mrp) > 0 ? plainNum(Number(item.mrp)) : ''}</td>}
+                  {t.rate && <td style={{ ...ctd, ...right }}>{plainNum(l.shownRate)}</td>}
+                  {perCol && <td style={{ ...ctd, ...center }}>{item.unit || ''}</td>}
+                  {ctx.hasAnyDiscount && <td style={{ ...ctd, ...right }}>{l.discount > 0 ? plainNum(l.shownDiscount) : ''}</td>}
+                  <td style={{ ...ctd, ...right }}><strong>{plainNum(l.taxable)}</strong></td>
+                  {t.inclGst && <td style={{ ...ctd, ...right }}>{plainNum(ctx.lineInclGst(item, i))}</td>}
+                </tr>
+              );
+            })}
+            <tr>
+              <td style={ctd} /><td style={ctd} />{blank(colCount - 3)}
+              <td style={{ ...ctd, ...right, borderTop: `1.5px solid ${LINE}`, fontWeight: 700 }}>{plainNum(printedSubtotal(totals) - (totals.totalDiscount || 0))}</td>
+              {t.inclGst && <td style={ctd} />}
+            </tr>
+            {classicTaxRows.map(([k, v]) => (
+              <tr key={k}>
+                <td style={ctd} />
+                <td style={{ ...ctd, ...right, fontWeight: 700 }}>{k}</td>
+                {blank(colCount - 3)}
+                <td style={{ ...ctd, ...right, fontWeight: 700 }}>{v < 0 ? `(-)${plainNum(-v)}` : plainNum(v)}</td>
+                {t.inclGst && <td style={ctd} />}
+              </tr>
+            ))}
+            {showRoundOffRow && (
+              <tr>
+                <td style={ctd} />
+                <td style={{ ...ctd, ...right, fontWeight: 700 }}>{totals.roundOff < 0 ? 'Less : Round Off' : 'Round Off'}</td>
+                {t.hsn && <td style={ctd} />}
+                {t.batch && <><td style={ctd} /><td style={ctd} /></>}
+                {t.itemQty && <td style={ctd} />}
+                {t.mrp && <td style={ctd} />}
+                {t.rate && <td style={{ ...ctd, ...right }}>{!totals.roundOff ? '-' : ''}</td>}
+                {perCol && <td style={ctd} />}
+                {ctx.hasAnyDiscount && <td style={ctd} />}
+                <td style={{ ...ctd, ...right, fontWeight: 700 }}>{totals.roundOff < 0 ? `(-)${plainNum(-totals.roundOff)}` : plainNum(totals.roundOff || 0)}</td>
+                {t.inclGst && <td style={ctd} />}
+              </tr>
+            )}
+            {spacer > 0 && (
+              <tr data-pdf-spacer="stretch">{blank(colCount + (t.inclGst ? 1 : 0), spacer)}</tr>
+            )}
+            <tr>
+              <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>
+              <td style={totalBoxCell}><div style={{ ...totalInner, ...right }}>Total</div></td>
+              {t.hsn && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+              {t.batch && <><td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td><td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td></>}
+              {t.itemQty && <td style={totalBoxCell}><div style={{ ...totalInner, ...right, fontWeight: 700 }}>{showQtyTotal ? plainNum(totalQty) : '\u00a0'}</div></td>}
+              {t.mrp && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+              {t.rate && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+              {perCol && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+              {ctx.hasAnyDiscount && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+              <td style={totalBoxCell}><div style={{ ...totalInner, ...right, fontWeight: 700 }}>{plainNum(totals.total)}</div></td>
+              {t.inclGst && <td style={totalBoxCell}><div style={totalInner}>&nbsp;</div></td>}
+            </tr>
+          </tbody>
+        </table>
+
+        <div {...blockProps} style={{ padding: '3px 8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+            <div style={{ fontSize: '0.9em' }}>{ctx.showAmountWords ? 'Amount Chargeable (in words)' : ''}</div>
+            <div style={{ fontStyle: 'italic', fontSize: '0.88em', whiteSpace: 'nowrap' }}>E &amp; OE</div>
+          </div>
+          {ctx.showAmountWords && <div style={{ fontWeight: 700, fontSize: '1.08em' }}>{amountWords(totals.total)}</div>}
+        </div>
+
+        {totals.tdsAmount > 0 && (
+          <div {...blockProps} style={{ padding: '2px 8px', fontSize: '0.9em' }}>
+            Less: TDS{sectionPrint(ctx.options.tdsSection, ctx.options.tdsRate)} {plainNum(totals.tdsAmount)} · Net Receivable <strong>{plainNum(totals.netReceivable)}</strong>
+          </div>
+        )}
+
+        {ctx.showHsnSummary && <ClassicHsnSummaryTable ctx={ctx} />}
+
+        <div {...blockProps} style={{ padding: '22px 8px 10px' }}>
+          {bankRows.length > 0 && (
+            <table style={{ borderCollapse: 'collapse' }}>
+              <tbody>
+                {bankRows.map(([k, v]) => (
+                  <tr key={k}>
+                    <td style={{ paddingRight: 18, fontWeight: 700, whiteSpace: 'nowrap' }}>{k}</td>
+                    <td style={{ paddingRight: 10 }}>:</td>
+                    <td>{v}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <UpiQr ctx={ctx} />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'stretch' }}>
+          <div {...blockProps} style={{ padding: '4px 8px 6px' }}>
+            {ctx.notices}
+            {ctx.notesHtml ? (
+              <RichBlock title="Description" html={ctx.notesHtml} className={ctx.termsClassMod} />
+            ) : (
+              <div style={{ marginBottom: 4, fontSize: '0.95em' }}>Description</div>
+            )}
+            {ctx.termsHtml && (
+              <div style={{ marginTop: 2 }}>
+                <div style={{ fontSize: '0.95em', marginBottom: 2 }}>TERMS &amp; CONDITIONS</div>
+                <div className={`inv-rich ${ctx.termsClassMod}`} style={{ fontSize: '0.9em', lineHeight: 1.35 }} dangerouslySetInnerHTML={{ __html: ctx.termsHtml }} />
+              </div>
+            )}
+          </div>
+          <div {...blockProps} data-pdf-signature="" style={{ borderTop: B, borderLeft: B, padding: '6px 8px', minHeight: 112, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', textAlign: 'right' }}>
+            {ctx.showSystemGeneratedNote ? (
+              <div style={{ margin: 'auto 0', fontStyle: 'italic' }}>This is a computer generated invoice. No signature or stamp is required.</div>
+            ) : ctx.signatureOn === false ? null : (
+              <>
+                <div style={{ fontWeight: 700 }}>For {ctx.profile?.businessName || 'Your Business'}</div>
+                {sig.show && (
+                  <div style={{ margin: '4px 0' }}>
+                    <SignatureImages sigImg={sig.sigImg} stampImg={sig.stampImg} sigHeight={sig.sigHeight} stampHeight={sig.stampHeight}
+                      layout={sig.layout} align="right" gap={6} sigMaxWidth={160} stampMaxWidth={110} spaceBelow={0} />
+                  </div>
+                )}
+                <div>{ctx.showSignatoryText ? 'Authorised Signatory' : '\u00a0'}</div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      <div {...blockProps} style={{ textAlign: 'center', marginTop: 4, fontSize: '0.95em' }}>
+        This is computer generated Invoice
+      </div>
+    </div>
+  );
+}
+
 export default function InvoiceGridLayout({ ctx }) {
-  return ctx.style === 'tally' ? <TallyLayout ctx={ctx} /> : <BoxedLayout ctx={ctx} />;
+  if (ctx.style === 'tally') return <TallyLayout ctx={ctx} />;
+  if (ctx.style === 'tally-classic') return <TallyClassicLayout ctx={ctx} />;
+  return <BoxedLayout ctx={ctx} />;
 }

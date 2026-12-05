@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Lock, LockOpen, History } from 'lucide-react';
-import HelpButton from './HelpButton';
 import { toast } from './Toast';
 import { record as recordHappyMoment } from '../utils/happyMoments';
 import { confirmAction, promptAction } from './ConfirmModal';
@@ -77,7 +76,7 @@ export default function BooksLockSettings() {
   const shown = (history || []).filter((h) => !kind || h.kind === kind);
   return (
     <>
-      <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Close the books <HelpButton title="Close the books" doc="backup#close-books" size={16} style={{ marginLeft: 6 }} /></h3>
+      <h3 className="section-title" style={{ marginBottom: '0.25rem' }}>Close the books</h3>
       <p className="save-note">Nothing to save: each button works when you click it.</p>
       <p className="page-subtitle mb-4">
         After you file a month&apos;s GST returns, close the books up to its last day so nothing in it changes by mistake.
@@ -99,7 +98,7 @@ export default function BooksLockSettings() {
       </p>
 
       <h4 style={{ fontSize: '0.95rem', margin: '1.25rem 0 0.5rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-        <History size={16} /> Edit history <HelpButton title="Edit history" doc="backup#edit-history" size={14} />
+        <History size={16} /> Edit history
       </h4>
       {!history ? (
         <button title="Show who changed or deleted entries and when" type="button" className="btn btn-secondary" onClick={loadHistory}>Show the edit history</button>
@@ -115,7 +114,7 @@ export default function BooksLockSettings() {
           {shown.length === 0 ? (
             <p className="text-muted" style={{ fontSize: '0.85rem' }}>Nothing yet. Changes are recorded from this version on.</p>
           ) : (
-            <div className="table-wrap" style={{ maxHeight: 360, overflow: 'auto' }}>
+            <div className="table-scroll table-wrap" tabIndex={0} role="region" aria-label="Edit history" style={{ maxHeight: 360, overflow: 'auto' }}>
               <table className="data-table edit-history-table">
                 <thead><tr><th>When</th><th>What</th><th>Number</th><th>Dated</th><th style={{ textAlign: 'right' }}>Amount</th></tr></thead>
                 <tbody>

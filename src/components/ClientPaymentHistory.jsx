@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { formatCurrency, parseLocalDate } from '../utils';
-import HelpButton from './HelpButton';
 
 // v1.10.85 (#157) - a client's payments on their page: date, invoice, amount,
 // mode and note, newest first (rows from clientPaymentHistory). Closed until
@@ -17,7 +16,6 @@ export default function ClientPaymentHistory({ rows }) {
           style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600, color: 'var(--text)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
           Payment history ({rows.length}) {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
-        <HelpButton title="Payment history" doc="clients#payment-history" size={14} />
       </div>
       {open && (
         <div className="table-scroll">
