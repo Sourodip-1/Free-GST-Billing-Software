@@ -77,7 +77,7 @@ const LOCK_FILE = path.join(DATA_DIR, LOCK_NAME);
 const LOCK_ID = crypto.randomUUID();
 const LOCK_HOST = os.hostname();
 try { makeDir(DATA_DIR); } catch { /* reported below */ }
-{
+if (!process.env.VERCEL) {
   const lock = await acquireLock(LOCK_FILE, { pid: process.pid, host: LOCK_HOST, id: LOCK_ID, identify: portIdentity });
   if (!lock.ok) {
     if (lock.reason === 'other-host') {
