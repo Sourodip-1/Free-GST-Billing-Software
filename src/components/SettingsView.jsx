@@ -1143,7 +1143,29 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
           </p>
           <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
             <button title="Choose what to save in a backup file" type="button" className="btn btn-primary" onClick={() => setShowExportModal(true)}><Download size={18} /> Export Backup…</button>
+            <button title="Create a backup snapshot now and save it to Neon" type="button" className="btn btn-secondary" onClick={async () => {
+              try {
+                const r = await fetch('/api/backups/now', { method: 'POST' });
+                if (!r.ok) throw new Error();
+                toast('Backup saved to Neon', 'success');
+              } catch { toast('Could not save backup to Neon', 'error'); }
+            }}><Download size={18} /> Backup to Neon</button>
             <button title="Pick a backup file to restore data from" type="button" className="btn btn-secondary" onClick={() => fileInputRef.current?.click()}><Upload size={18} /> Import Backup…</button>
+            <button title="Restore from the latest backup saved in your Neon bucket" type="button" className="btn btn-secondary" onClick={async () => {
+              try {
+                const listRes = await fetch('/api/backups/neon');
+                const listData = await listRes.json();
+                if (!listData.items?.length) { toast('No backups found in Neon', 'info'); return; }
+                const latest = listData.items[0];
+                const fileRes = await fetch(`/api/backups/neon/file?key=${encodeURIComponent(latest.key)}`);
+                if (!fileRes.ok) throw new Error();
+                const parsed = await fileRes.json();
+                const summary = inspectBackup(parsed);
+                if (!summary.hasAny) { toast('That Neon backup has no data', 'warning'); return; }
+                setImportSel(Object.fromEntries(Object.entries(summary.counts).map(([k, n]) => [k, n > 0])));
+                setImportModal({ parsed, summary, fileName: latest.key.split('/').pop() });
+              } catch { toast('Could not load backup from Neon', 'error'); }
+            }}><Upload size={18} /> Import from Neon</button>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportPick} style={{ display: 'none' }} />
           </div>
         </div>

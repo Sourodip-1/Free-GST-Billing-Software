@@ -50,13 +50,13 @@ const CLIENT_SORTS = [
 ];
 
 const STATUS_COLORS = {
-  unpaid: { label: 'Unpaid', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)' },
-  partial: { label: 'Partial', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)' },
-  paid: { label: 'Paid', color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)' },
-  overdue: { label: 'Overdue', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.14)' },
+  unpaid: { label: 'Unpaid', color: 'var(--amber)', bg: 'var(--amber-light)' },
+  partial: { label: 'Partial', color: 'var(--purple)', bg: 'var(--purple-light)' },
+  paid: { label: 'Paid', color: 'var(--success)', bg: 'var(--success-light)' },
+  overdue: { label: 'Overdue', color: 'var(--danger)', bg: 'var(--danger-light)' },
   // v1.10.74 - shown (read-only) on cancelled bills. Cancel / undo from the
   // Dashboard, which also puts the stock back.
-  cancelled: { label: 'Cancelled', color: '#94a3b8', bg: 'rgba(100, 116, 139, 0.16)' },
+  cancelled: { label: 'Cancelled', color: 'var(--text-muted)', bg: 'rgba(148, 163, 184, 0.12)' },
 };
 
 export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNewFor, onRecordPayment }) {
@@ -1107,7 +1107,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                                   <td className="font-bold" style={{ textAlign: 'right' }}>{formatCurrency(bill.totalAmount, bill.currency || bill.data?.invoiceOptions?.currency || 'INR')}</td>
                                   <td>
                                     <select className="status-select" value={isOverdue && status !== 'overdue' ? 'overdue' : status}
-                                      style={{ background: sc.bg, color: sc.color, borderColor: sc.color + '44', fontSize: '0.75rem', padding: '0.2rem 0.4rem', borderRadius: '4px', border: '1px solid', cursor: 'pointer', fontWeight: 600 }}
+                                      style={{ background: sc.bg, color: sc.color, borderColor: 'color-mix(in srgb, currentColor 25%, transparent)', fontSize: '0.75rem', padding: '0.2rem 0.4rem', borderRadius: '4px', border: '1px solid', cursor: 'pointer', fontWeight: 600 }}
                                       onClick={e => e.stopPropagation()}
                                       onChange={e => changeStatus(bill, e.target.value)}
                                       disabled={cancelled}

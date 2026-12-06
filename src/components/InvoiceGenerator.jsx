@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
-import { Maximize2, ArrowLeft, Plus, Trash2, Download, UserPlus, Pencil, Settings, ChevronUp, ChevronDown, GripVertical, MessageCircle, Check, Loader, Truck, Printer, Eye, EyeOff, QrCode, Link2, X, CreditCard, AlertTriangle } from 'lucide-react';
+import ProductPickerModal from './ProductPickerModal';
+import ClientPickerModal from './ClientPickerModal';
+import { Package, Users, Maximize2, ArrowLeft, Plus, Trash2, Download, UserPlus, Pencil, Settings, ChevronUp, ChevronDown, GripVertical, MessageCircle, Check, Loader, Truck, Printer, Eye, EyeOff, QrCode, Link2, X, CreditCard, AlertTriangle } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { saveBill, saveProduct, deleteBill, applyStockChanges, getNextInvoiceNumber, typedNumberInSeries, raiseInvoiceCounter, getTermsTemplates, getAllClients, saveClient, getProfile, getAllProducts, getInvoiceDisplayOptions, saveInvoiceDisplayOptions, patchInvoiceDefaults, getAllProfiles, getRegionMode, saveRecurring, getAllRecurring, getAllBills, getEnabledModules, getBusinessType, activePriceLevels, saveReceipt, deleteReceipt, reserveReceiptNo, getAllReceipts } from '../store';
@@ -1341,6 +1343,23 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   // an answer that arrives late (asked before the business was known) cannot
   // overwrite the right one.
   const peekSeq = useRef(0);
+  const nextNumberFromBills = (allBills, type, biz) => {
+    const byType = (allBills || []).filter((b) => (b.invoiceType || 'tax-invoice') === type);
+    const byBiz = biz ? byType.filter((b) => !b.data?.profile || businessKeyOf(b.data.profile) === biz) : byType;
+    const sameSeries = byBiz.length > 0 ? byBiz : byType;
+    const lastBill = sameSeries.reduce((best, b) => {
+      const m = String(b.invoiceNumber || '').match(/^(.*?)(\d+)([^\d]*)$/);
+      if (!m) return best;
+      const d = String(b.invoiceDate || b.data?.details?.invoiceDate || '');
+      const t = String(b.updatedAt || b.createdAt || '');
+      const n = Number(m[2]);
+      if (!best) return { d, t, n, m };
+      if (d !== best.d) return d > best.d ? { d, t, n, m } : best;
+      if (t !== best.t) return t > best.t ? { d, t, n, m } : best;
+      return n > best.n ? { d, t, n, m } : best;
+    }, null);
+    return lastBill ? `${lastBill.m[1]}${String(lastBill.n + 1).padStart(lastBill.m[2].length, '0')}${lastBill.m[3]}` : null;
+  };
   const warnedLongNumber = useRef(false);
 
   const typeConfig = INVOICE_TYPES[invoiceType];
@@ -1866,10 +1885,15 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       const overridePrefix = rawOverride && rawOverride.trim();
       const prefix = overridePrefix || INVOICE_TYPES[invoiceType]?.prefix || 'INV';
       const seq = ++peekSeq.current;
-      getNextInvoiceNumber(prefix, { peek: true, explicitPrefix: !!overridePrefix, invoiceType, businessKey: businessKeyOf(profile) }).then(num => {
+      const biz = businessKeyOf(profile);
+      Promise.all([
+        getNextInvoiceNumber(prefix, { peek: true, explicitPrefix: !!overridePrefix, invoiceType, businessKey: biz }),
+        getAllBills().catch(() => []),
+      ]).then(([num, allBills]) => {
         if (seq !== peekSeq.current) return;
-        peekedNumber.current = num;
-        setDetails(prev => ({ ...prev, invoiceNumber: num }));
+        const resolved = nextNumberFromBills(allBills, invoiceType, biz) || num;
+        peekedNumber.current = resolved;
+        setDetails(prev => ({ ...prev, invoiceNumber: resolved }));
         numberReserved.current = false;
       });
     }
@@ -1892,11 +1916,15 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     const overridePrefix = rawOverride && rawOverride.trim();
     const prefix = overridePrefix || INVOICE_TYPES[invoiceType]?.prefix || 'INV';
     const seq = ++peekSeq.current;
-    getNextInvoiceNumber(prefix, { peek: true, explicitPrefix: !!overridePrefix, invoiceType, businessKey: bizKey })
-      .then((num) => {
+    Promise.all([
+      getNextInvoiceNumber(prefix, { peek: true, explicitPrefix: !!overridePrefix, invoiceType, businessKey: bizKey }),
+      getAllBills().catch(() => []),
+    ])
+      .then(([num, allBills]) => {
         if (seq !== peekSeq.current || numberReserved.current) return;
-        setDetails((prev) => (prev.invoiceNumber && prev.invoiceNumber !== peekedNumber.current ? prev : { ...prev, invoiceNumber: num }));
-        peekedNumber.current = num;
+        const resolved = nextNumberFromBills(allBills, invoiceType, bizKey) || num;
+        setDetails((prev) => (prev.invoiceNumber && prev.invoiceNumber !== peekedNumber.current ? prev : { ...prev, invoiceNumber: resolved }));
+        peekedNumber.current = resolved;
       })
       .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2407,6 +2435,15 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   const scanBarcode = (code) => {
     const product = findByBarcode(products, code);
     if (!product) { toast(`No product has the barcode ${code}`, 'warning'); return; }
+    setItems(prev => addScannedLine(prev, product, (line) => productLine(line, product), blankLine));
+    showDiscountFor(product);
+  };
+
+  // Browse Products while billing: the same line a scan makes (a product
+  // already on the bill gets +1 quantity).
+  const [showProductPicker, setShowProductPicker] = useState(false);
+  const [showClientPicker, setShowClientPicker] = useState(false);
+  const addProductToInvoice = (product) => {
     setItems(prev => addScannedLine(prev, product, (line) => productLine(line, product), blankLine));
     showDiscountFor(product);
   };
@@ -4742,6 +4779,10 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           <ClientModal show={showClientModal} onClose={() => setShowClientModal(false)} onSave={handleClientModalSave} client={modalClient} isEditing={isEditingClient} defaultCountry={profile?.country} businessKey={businessKeyOf(profile)} />
           {lineToSave && <SaveLineProduct line={lineToSave} units={filterUnitsByMode(units, invoiceOptions.invoiceMode)} saving={savingLine}
             onSave={saveLineProduct} onClose={() => setLineToSave(null)} />}
+          {showProductPicker && <ProductPickerModal products={products} currency={invoiceOptions.currency}
+            priceOf={(p) => priceForLevel(p, clientLevel)} onAdd={addProductToInvoice} onClose={() => setShowProductPicker(false)} />}
+          {showClientPicker && <ClientPickerModal clients={savedClients} selectedClientId={selectedClientId}
+            onSelect={(c) => selectSavedClient(c)} onClose={() => setShowClientPicker(false)} />}
 
           {/* v1.10.86 - the cards, in the order this browser keeps (InvoiceCards.jsx). */}
           {cards.order.map((cardId) => {
@@ -5455,17 +5496,26 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   <label className="form-label">Client Name</label>
                   {/* v1.10.86 - add a client in the window any time, not only from the suggestions. */}
                   {!readOnlyDoc && (
-                    <button title="Add a new client to your saved clients" type="button" className="btn btn-primary" data-testid="add-client-btn"
-                      style={{ fontSize: '0.75rem', padding: '0.15rem 0.55rem', marginBottom: '0.4rem' }}
-                      onClick={() => {
-                        // v1.10.86 (#202) - a typed name that is already a saved client is not offered as a new one.
-                        if (!selectedClientId && !savedClientNow) return openAddClientModal();
-                        setModalClient({ name: '', country: '' });
-                        setIsEditingClient(false);
-                        setShowClientModal(true);
-                      }}>
-                      <UserPlus size={13} /> New client
-                    </button>
+                    <span style={{ display: 'inline-flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
+                      {savedClients.length > 0 && (
+                        <button title="Pick a client from your saved clients" type="button" className="btn btn-secondary"
+                          style={{ fontSize: '0.75rem', padding: '0.15rem 0.55rem' }}
+                          onClick={() => setShowClientPicker(true)}>
+                          <Users size={13} /> From clients
+                        </button>
+                      )}
+                      <button title="Add a new client to your saved clients" type="button" className="btn btn-primary" data-testid="add-client-btn"
+                        style={{ fontSize: '0.75rem', padding: '0.15rem 0.55rem' }}
+                        onClick={() => {
+                          // v1.10.86 (#202) - a typed name that is already a saved client is not offered as a new one.
+                          if (!selectedClientId && !savedClientNow) return openAddClientModal();
+                          setModalClient({ name: '', country: '' });
+                          setIsEditingClient(false);
+                          setShowClientModal(true);
+                        }}>
+                        <UserPlus size={13} /> New client
+                      </button>
+                    </span>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -5753,13 +5803,18 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 dragMark={lineDragMark(item.id, idx)}
               />
             ))}
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginTop: '0.5rem' }}>
               {/* v1.10.86 - a clearer Add Item, under the rows. */}
               <button title="Add a new item line to the invoice" type="button" className="btn btn-secondary add-item-btn" onClick={addItem}><Plus size={18} /> Add Item</button>
+              {products.length > 0 && (
+                <button title="Pick products from your Products list" type="button" className="btn btn-secondary" onClick={() => setShowProductPicker(true)}>
+                  <Package size={16} /> From products
+                </button>
+              )}
               {!hasDeliveryCharge && !servicesMode && (
                 <button type="button" className="btn btn-secondary" onClick={addDeliveryCharge}
                   title="Adds a 'Delivery charges' line, taxed at the goods' GST rate (composite supply)">
-                  <Truck size={16} /> Delivery charges
+                  <Truck size={16} /> Delivery
                 </button>
               )}
               {hasDeliveryCharge && showGST && (
@@ -5779,7 +5834,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 + Discount on the whole bill
               </button>
             ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '1.1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--border)', flexWrap: 'wrap' }}>
               <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Discount on total (whole bill)</label>
               <input type="number" min="0" step="any" className="form-input"
                 value={invoiceOptions.invoiceDiscountValue || ''}
@@ -6362,6 +6417,21 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   borderRadius: 6,
                   display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                 }}><Maximize2 size={12} /> Full view</button>
+              <button
+                type="button"
+                aria-pressed={invoiceOptions.showSignatureImage !== false}
+                title="Show or hide the signature image on this bill"
+                onClick={() => setInvoiceOptions(prev => ({ ...prev, showSignatureImage: prev.showSignatureImage === false }))}
+                style={{
+                  padding: '0.28rem 0.75rem',
+                  border: '1px solid var(--border)',
+                  background: invoiceOptions.showSignatureImage !== false ? 'var(--primary)' : 'var(--card-bg)',
+                  color: invoiceOptions.showSignatureImage !== false ? 'var(--primary-foreground)' : 'var(--text)',
+                  cursor: 'pointer',
+                  fontSize: '0.72rem', fontWeight: 700,
+                  borderRadius: 6,
+                  display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+                }}>Signature</button>
             </span>
           </div>
           {/* v1.10.48 — The frame reserves the SCALED size (natural × zoom)

@@ -1,0 +1,57 @@
+{
+  "version": "1.0.1221",
+  "billLists": [
+    {
+      "userGstin": "19ADQPR2896E1ZT",
+      "supplyType": "O",
+      "subSupplyType": 1,
+      "docType": "INV",
+      "docNo": "Invoice 73",
+      "docDate": "28-11-2026",
+      "transactionType": 1,
+      "fromGstin": "19ADQPR2896E1ZT",
+      "fromTrdName": "B.ENTERPRISE",
+      "fromAddr1": "kalipahari",
+      "fromPlace": "Asansol",
+      "fromPincode": 713339,
+      "fromStateCode": 19,
+      "actFromStateCode": 19,
+      "toGstin": "19AATCS1852Q1ZB",
+      "toTrdName": "Shivam Condev Private Limited",
+      "toAddr1": "Kalipahari",
+      "toPlace": "Asansol",
+      "toPincode": 713339,
+      "toStateCode": 19,
+      "actToStateCode": 19,
+      "totalValue": 30720,
+      "cgstValue": 2764.8,
+      "sgstValue": 2764.8,
+      "igstValue": 0,
+      "cessValue": 0,
+      "totInvValue": 36250,
+      "transMode": 1,
+      "transDistance": 1,
+      "transporterName": "",
+      "transporterId": "",
+      "transDocNo": "",
+      "transDocDate": "",
+      "vehicleNo": "",
+      "vehicleType": "R",
+      "itemList": [
+        {
+          "itemNo": 1,
+          "productName": "Wooden Block (1' x 10\" x 8\")",
+          "productDesc": "Wooden Block (1' x 10\" x 8\")",
+          "hsnCode": 4421,
+          "quantity": 38.4,
+          "qtyUnit": "OTH",
+          "taxableAmount": 30720,
+          "cgstRate": 9,
+          "sgstRate": 9,
+          "igstRate": 0,
+          "cessRate": 0
+        }
+      ]
+    }
+  ]
+}

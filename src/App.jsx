@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, Menu, Banknote, Truck, AlertTriangle, Clock, Lock, Info } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, Search, Command, Bell, Calculator, LayoutGrid, IndianRupee, Banknote, Truck, AlertTriangle, Clock, Lock, Info } from 'lucide-react';
+import { FloatingActionDock } from './components/ui/FloatingActionDock';
+import { M3Fab } from './components/ui/M3Fab';
 import { getAllProfilesWithHidden, saveProfile, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, hideCompaniesAgain, isOpenedHidden, DATA_SAVED_EVENT } from './store';
 import { isModuleEnabled, localToday, DOCS_URL, trackedStock } from './utils';
 import { orderedMenu } from './utils/businessTypes';
@@ -582,12 +584,20 @@ function App() {
   // covering the page that was just asked for. Opening the business list is
   // the one exception: that choice is not finished yet.
   const [navOpen, setNavOpen] = useState(false);
+  const [mobileFabOpen, setMobileFabOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   useEffect(() => {
-    if (!navOpen) return undefined;
-    const onEsc = (e) => { if (e.key === 'Escape') setNavOpen(false); };
+    if (!navOpen && !mobileFabOpen && !mobileMoreOpen) return undefined;
+    const onEsc = (e) => {
+      if (e.key === 'Escape') {
+        setNavOpen(false);
+        setMobileFabOpen(false);
+        setMobileMoreOpen(false);
+      }
+    };
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
-  }, [navOpen]);
+  }, [navOpen, mobileFabOpen, mobileMoreOpen]);
   const closeNavAfterPick = (e) => {
     const picked = e.target.closest('button');
     // v1.10.86 - nor opening / closing a menu group or arranging the menu.
@@ -989,36 +999,14 @@ function App() {
   if (serverDown) {
     return (
       <div className="server-down-overlay">
-        <div className="server-down-modal">
-          <FileText size={48} color="#3b82f6" />
-          <h2>GST Billing Needs a Quick Start</h2>
-          <p>
-            Your data is <strong>100% safe</strong> on your computer — nothing is lost.
-            The app just needs to be started once.
+        <div className="server-down-modal" style={{ maxWidth: 360, padding: '2rem 1.5rem' }}>
+          <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.15rem', fontWeight: 600 }}>GST Billing</h2>
+          <p style={{ margin: '0 0 1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            Waiting for local server. Your data is stored safely on this device.
           </p>
-          {/* v1.10.69 - there was an "Open GST Billing" button here, linking to
-              freegstbill://start. Only the old Install FreeGSTBill.bat ever
-              registered that protocol, and it stopped shipping in v1.10.44, so
-              on every current install the button did nothing at all. There is
-              also nothing it could do: a web page cannot start a program, and
-              this screen is being served from the offline cache precisely
-              because the server is not running. The steps below are the only
-              real answer, so they are no longer the fallback. See ERR-019. */}
-          <div className="server-down-steps">
-            <p className="server-down-hint">How to start it:</p>
-            <ol>
-              <li>Double-click the <strong>Free GST Billing</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
-              <li>Or search <strong>"Free GST Billing"</strong> in the Start Menu</li>
-            </ol>
-            {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
-                removed in this version) opens this window but cannot start the
-                app. Say so, or people keep clicking it. */}
-            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the Free GST Billing icon instead; you can remove the other one (right-click it, then Uninstall).</p>
-          </div>
-          <p className="server-down-safe">All your invoices, clients, and data are safely stored on your computer. They are never deleted or shared.</p>
-          <div className="server-down-waiting">
+          <div className="server-down-waiting" style={{ justifyContent: 'center' }}>
             <div className="server-down-spinner" />
-            <span>Starting... this page will open automatically.</span>
+            <span>Connecting…</span>
           </div>
         </div>
       </div>
@@ -1043,12 +1031,6 @@ function App() {
       {/* v1.10.66 (#59) — phone-only top bar with the menu button. CSS hides it
           on wider screens, where the sidebar is always shown. */}
       <div className="mobile-topbar">
-        <button type="button" className="mobile-topbar-btn" onClick={() => setNavOpen(true)}
-          aria-label={anyDot ? `Open menu: ${anyDot.text}` : 'Open menu'} title={anyDot?.text} aria-expanded={navOpen}>
-          <Menu size={20} />
-          {/* v1.10.86 - a dot when something inside the menu has one. */}
-          <NavDot dot={anyDot} />
-        </button>
         {profile?.businessName ? (
           <span className="mobile-topbar-business">{profile.businessName}</span>
         ) : (
@@ -1063,11 +1045,6 @@ function App() {
       {navOpen && <div className="sidebar-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <div className={`sidebar${navOpen ? ' sidebar-open' : ''}`} onClick={closeNavAfterPick}>
         <div className="sidebar-brand">
-          <div className={`sidebar-logo${ownBrand && brand.logo ? ' sidebar-logo-own' : ''}`}>
-            {ownBrand && brand.logo ? <img src={brand.logo} alt="" />
-              : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
-                : <FileText size={18} />}
-          </div>
           <div className="sidebar-brand-text">
             <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? brand.businessName : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
           </div>
@@ -1184,6 +1161,14 @@ function App() {
             )}
             {/* v1.10.83 - in the order chosen in Settings → Features; switched-off
                 ones are already left out of bottomIds. */}
+            <button
+              type="button"
+              className="nav-btn"
+              onClick={() => openSettingsSection('section-modules')}
+              title="Enable or disable app features and modules"
+            >
+              <LayoutGrid size={18} /> <span>Features</span>
+            </button>
             {bottomIds.filter(id => !menuHidden.includes(id)).map(id => ({
               settings: (
                 <button key={id}
@@ -1280,6 +1265,139 @@ function App() {
         </ErrorBoundary>
         </PageBarSlots.Provider>
       </div>
+
+      {isPhone && (
+        <>
+          {(mobileFabOpen || mobileMoreOpen) && (
+            <div
+              className="mobile-sheet-backdrop"
+              onClick={() => { setMobileFabOpen(false); setMobileMoreOpen(false); }}
+              aria-hidden="true"
+            />
+          )}
+
+          {mobileFabOpen && (
+            <div className="mobile-fab-menu" role="menu" aria-label="Quick actions">
+              <M3Fab
+                size="extended"
+                variant="primary"
+                icon={<Plus size={18} />}
+                label="New Invoice"
+                onClick={() => { setMobileFabOpen(false); handleNewInvoice(); }}
+              />
+              {isModuleEnabled('receipts', enabledModules) && (
+                <M3Fab
+                  size="extended"
+                  variant="surface"
+                  icon={<Receipt size={18} />}
+                  label="Receipts"
+                  onClick={() => { setMobileFabOpen(false); setCurrentView('receipts'); }}
+                />
+              )}
+              {isModuleEnabled('expenses', enabledModules) && (
+                <M3Fab
+                  size="extended"
+                  variant="surface"
+                  icon={<Wallet size={18} />}
+                  label="Add Expense"
+                  onClick={() => { setMobileFabOpen(false); setCurrentView('expenses'); }}
+                />
+              )}
+            </div>
+          )}
+
+          {mobileMoreOpen && (
+            <div className="mobile-more-sheet" role="dialog" aria-label="More navigation">
+              <div className="mobile-more-head">
+                <span className="mobile-more-title">Menu</span>
+                <button type="button" className="icon-btn" onClick={() => setMobileMoreOpen(false)} aria-label="Close menu">
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="mobile-more-grid">
+                {navItems
+                  .filter((i) => !['dashboard', 'new', 'clients', 'reports'].includes(i.id) && !menuHidden.includes(i.id))
+                  .map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`mobile-more-item${currentView === item.id ? ' is-active' : ''}`}
+                        onClick={() => {
+                          setMobileMoreOpen(false);
+                          if (item.onClick) item.onClick();
+                          else setCurrentView(item.id);
+                        }}
+                      >
+                        <Icon size={18} />
+                        <span>{item.label}</span>
+                        <NavDot dot={dots[item.id]} />
+                      </button>
+                    );
+                  })}
+                <button
+                  type="button"
+                  className={`mobile-more-item${currentView === 'settings' ? ' is-active' : ''}`}
+                  onClick={() => { setMobileMoreOpen(false); setCurrentView('settings'); }}
+                >
+                  <Settings size={18} />
+                  <span>Settings</span>
+                  <NavDot dot={dots.settings} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <FloatingActionDock
+            position="center"
+            centerPrimary
+            primaryAction={{
+              label: mobileFabOpen ? 'Close actions' : 'Quick actions',
+              icon: <Plus size={20} />,
+              expanded: mobileFabOpen,
+              onClick: () => {
+                setMobileMoreOpen(false);
+                setMobileFabOpen((v) => !v);
+              },
+            }}
+            items={[
+              {
+                id: 'dashboard',
+                label: 'Dashboard',
+                icon: <Home size={19} />,
+                active: currentView === 'dashboard',
+                onClick: () => { setMobileFabOpen(false); setMobileMoreOpen(false); setCurrentView('dashboard'); },
+              },
+              {
+                id: 'clients',
+                label: 'Clients',
+                icon: <Users size={19} />,
+                active: currentView === 'clients',
+                onClick: () => { setMobileFabOpen(false); setMobileMoreOpen(false); setCurrentView('clients'); },
+              },
+              {
+                id: 'reports',
+                label: 'Reports',
+                icon: <BarChart3 size={19} />,
+                active: currentView === 'reports',
+                onClick: () => { setMobileFabOpen(false); setMobileMoreOpen(false); setCurrentView('reports'); },
+              },
+              {
+                id: 'more',
+                label: 'More',
+                icon: <LayoutGrid size={19} />,
+                badge: anyDot ? (anyDot.count || '•') : undefined,
+                active: mobileMoreOpen || !['dashboard', 'new', 'clients', 'reports'].includes(currentView),
+                onClick: () => {
+                  setMobileFabOpen(false);
+                  setMobileMoreOpen((v) => !v);
+                },
+              },
+            ]}
+          />
+        </>
+      )}
 
       {/* Update modal — release notes + Export-backup-first nudge + Update Now */}
       {/* Notification popover — rendered as a click-out modal so it works on

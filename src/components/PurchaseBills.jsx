@@ -97,9 +97,9 @@ const PAYMENT_STATUSES = ['Unpaid', 'Paid', 'Partial'];
 // v1.10.69 (#71 item 3) - the same three colours the pill used, now shared
 // with the dropdown in the records table.
 const PAYMENT_STATUS_COLORS = {
-  Unpaid:  { bg: 'rgba(245, 158, 11, 0.14)', color: '#f59e0b' },
-  Paid:    { bg: 'rgba(5, 150, 105, 0.14)',  color: '#059669' },
-  Partial: { bg: 'rgba(139, 92, 246, 0.14)', color: '#8b5cf6' },
+  Unpaid:  { bg: 'var(--amber-light)',  color: 'var(--amber)' },
+  Paid:    { bg: 'var(--success-light)', color: 'var(--success)' },
+  Partial: { bg: 'var(--purple-light)', color: 'var(--purple)' },
 };
 
 // cessPercent added in v1.6.8 (P1 #16) — suppliers of tobacco / aerated
@@ -2335,7 +2335,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                       <td>
                         <select className="status-select"
                           value={st} aria-label={`Payment status of ${p.invoiceNumber}`}
-                          style={{ background: PAYMENT_STATUS_COLORS[st].bg, color: PAYMENT_STATUS_COLORS[st].color, borderColor: PAYMENT_STATUS_COLORS[st].color + '44' }}
+                          style={{ background: PAYMENT_STATUS_COLORS[st].bg, color: PAYMENT_STATUS_COLORS[st].color, borderColor: 'color-mix(in srgb, currentColor 25%, transparent)' }}
                           onChange={e => changePaymentStatus(p, e.target.value)}>
                           {PAYMENT_STATUSES.map(s => <option key={s} value={s}>{PURCHASE_STATUS_LABEL[s]}</option>)}
                         </select>

@@ -261,6 +261,18 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    allowedHosts: ['a674-2409-40e1-1b-186d-6b9-bd6-d063-e0ad.ngrok-free.app'],
+    proxy: {
+      // v1.10.6 — audit L20: was hardcoded 47371. Now reads
+      // `data/port.txt` at Vite start (see `activeExpressPort` at top
+      // of file). Restart Vite if the server rebooted onto a new port.
+      '/api': {
+        target: `http://localhost:${activeExpressPort}`,
+        changeOrigin: true,
+      }
+    }
+  },
   build: {
     // outDir + publicDir point at project-root paths because Vite's
     // `root` is src/ — without absolute resolution the output would
@@ -286,15 +298,4 @@ export default defineConfig({
       },
     },
   },
-  server: {
-    proxy: {
-      // v1.10.6 — audit L20: was hardcoded 47371. Now reads
-      // `data/port.txt` at Vite start (see `activeExpressPort` at top
-      // of file). Restart Vite if the server rebooted onto a new port.
-      '/api': {
-        target: `http://localhost:${activeExpressPort}`,
-        changeOrigin: true,
-      }
-    }
-  }
 })

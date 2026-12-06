@@ -220,11 +220,20 @@ export const setRegionMode = (mode) => {
 // Map of moduleId → bool. Missing keys fall back to the module's default.
 // Stored locally for instant boot; mirrored to server for backup/import.
 const MODULES_KEY = 'gst_enabledModules';
+const CLEAN_DEFAULT_MODULES = {
+  receipts: false,
+  recurring: false,
+  purchases: false,
+  expenses: false,
+  cashBook: false,
+  gstReturns: false,
+  incomeTax: false,
+};
 export const getEnabledModules = () => {
   try {
     const raw = localStorage.getItem(MODULES_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch { return {}; }
+    return raw ? JSON.parse(raw) : { ...CLEAN_DEFAULT_MODULES };
+  } catch { return { ...CLEAN_DEFAULT_MODULES }; }
 };
 // v1.10.83 - the sidebar listens for this, so a switch in Settings shows
 // at once instead of on the next unrelated re-render.

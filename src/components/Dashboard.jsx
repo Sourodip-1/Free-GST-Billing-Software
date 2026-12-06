@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { FileText, Trash2, Plus, IndianRupee, Receipt, Edit3, TrendingUp, Search, Copy, X, CheckCircle, Clock, AlertTriangle, MessageCircle, Mail, StickyNote, Send, Package, Download, Printer, Ban, Undo2, Eye, QrCode, Upload, ClipboardList, Truck } from 'lucide-react';
+import { FileText, Trash2, Plus, IndianRupee, Receipt, Edit3, Search, Copy, X, CheckCircle, Clock, AlertTriangle, MessageCircle, Mail, StickyNote, Send, Package, Download, Printer, Ban, Undo2, Eye, QrCode, Upload, ClipboardList, Truck, ChevronLeft, ChevronRight } from 'lucide-react';
+import M3Icon from './M3Icon';
 import AccountPicker from './AccountPicker';
 import CurrencyIcon from './CurrencyIcon';
 import { getAllBills, saveBill, getAllProducts, applyStockChanges, getProfile, getAllClients, getStockAlertSettings, saveReceipt, deleteReceipt, getAllReceipts, reserveReceiptNo, markSavedPdfCancelled, getEnabledModules, trashBill, getTrashedBills, restoreBillFromTrash, purgeTrashedBill, syncTakenChallans } from '../store';
@@ -51,11 +52,11 @@ import { promptAction } from './ConfirmModal';
 
 // v1.10.85 (#135) - the dispatch status badge of a sales order.
 const SO_STATUS_COLORS = {
-  open: { bg: 'rgba(37, 99, 235, 0.14)', color: '#3b82f6' },
-  'partly-dispatched': { bg: 'rgba(245, 158, 11, 0.14)', color: '#d97706' },
-  dispatched: { bg: 'rgba(139, 92, 246, 0.14)', color: '#8b5cf6' },
-  invoiced: { bg: 'rgba(5, 150, 105, 0.14)', color: '#059669' },
-  cancelled: { bg: 'rgba(100, 116, 139, 0.16)', color: '#94a3b8' },
+  open: { bg: 'var(--primary-light)', color: 'var(--primary)' },
+  'partly-dispatched': { bg: 'var(--amber-light)', color: 'var(--amber)' },
+  dispatched: { bg: 'var(--purple-light)', color: 'var(--purple)' },
+  invoiced: { bg: 'var(--success-light)', color: 'var(--success)' },
+  cancelled: { bg: 'rgba(148, 163, 184, 0.12)', color: 'var(--text-muted)' },
 };
 
 // v1.10.13 — `bg` values switched from opaque tints (#fffbeb / #f5f3ff /
@@ -66,13 +67,13 @@ const SO_STATUS_COLORS = {
 // alpha lets the underlying row bg show through and works in both
 // themes.
 const STATUS_CONFIG = {
-  unpaid:  { label: 'Unpaid',  icon: Clock,          color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)' },
-  partial: { label: 'Partial', icon: Clock,          color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)' },
-  paid:    { label: 'Paid',    icon: CheckCircle,    color: '#059669', bg: 'rgba(5, 150, 105, 0.14)'  },
-  overdue: { label: 'Overdue', icon: AlertTriangle,  color: '#dc2626', bg: 'rgba(220, 38, 38, 0.14)'  },
+  unpaid:  { label: 'Unpaid',  icon: Clock,          color: 'var(--amber)',   bg: 'var(--amber-light)' },
+  partial: { label: 'Partial', icon: Clock,          color: 'var(--purple)',  bg: 'var(--purple-light)' },
+  paid:    { label: 'Paid',    icon: CheckCircle,    color: 'var(--success)', bg: 'var(--success-light)' },
+  overdue: { label: 'Overdue', icon: AlertTriangle,  color: 'var(--danger)',  bg: 'var(--danger-light)' },
   // v1.10.67 (#66 item 12) — a cancelled document keeps its number but counts
   // for nothing. Picking any other status here un-cancels it.
-  cancelled: { label: 'Cancelled', icon: Ban, color: '#64748b', bg: 'rgba(100, 116, 139, 0.16)' },
+  cancelled: { label: 'Cancelled', icon: Ban, color: 'var(--text-muted)', bg: 'rgba(148, 163, 184, 0.12)' },
 };
 
 // v1.10.74 - one list for the Record Payment mode select and its Payment
@@ -460,6 +461,17 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   const openingStepOn = !!onOpenCashAccounts && isModuleEnabled('cashBook', getEnabledModules());
   const [lowStockProducts, setLowStockProducts] = useState([]);
   const [lowStockLevel, setLowStockLevel] = useState(5);
+  const [isMobileView, setIsMobileView] = useState(() => (
+    typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 768px)').matches
+  ));
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 768px)');
+    if (!mq) return undefined;
+    const onChange = (e) => setIsMobileView(e.matches);
+    setIsMobileView(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // v1.10.4 — audit M14. getFYOptions is date-based (only changes across
   // April-1 boundary); memoize with an empty dep so we run it once per
@@ -1730,75 +1742,24 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       {showReceiptForm && <ReceiptForm onClose={() => setShowReceiptForm(false)} />}
 
       {blockOn('totals') && <div style={blockOrder('totals')}>
-      {/* v1.10.86 - dash-totals: label and (?) on one line, every card laid out alike (index.css). */}
-      <div className="stats-grid stats-grid-4 dash-totals">
-        <div className="stat-card">
-          <div className="stat-icon stat-icon-blue"><IndianRupee size={22} /></div>
-          <div style={{ flex: 1 }}>
-            <p className="stat-label">Total Invoiced</p>
-            {Object.entries(stats.byCurrency).map(([cur, v]) => (
-              <div key={cur} className="stat-value" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.total, cur).length }}>
-                {formatCurrency(v.total, cur)}
-              </div>
-            ))}
-            {Object.keys(stats.byCurrency).length === 0 && <h2 className="stat-value">—</h2>}
-            {Object.keys(stats.byCurrency).length > 1 && (
-              <div className="text-muted" style={{ fontSize: '0.72rem', marginTop: 2 }} title="Each invoice at the exchange rate saved on it">
-                ≈ {formatCurrency(stats.inBase, baseCur)} in all{stats.noRate ? ` (${stats.noRate} without a rate left out)` : ''}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon stat-icon-green"><TrendingUp size={22} /></div>
-          <div style={{ flex: 1 }}>
-            <p className="stat-label">Tax Collected</p>
-            {Object.entries(stats.byCurrency).map(([cur, v]) => (
-              <div key={cur} className="stat-value stat-value-green" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.tax, cur).length }}>
-                {formatCurrency(v.tax, cur)}
-              </div>
-            ))}
-            {Object.keys(stats.byCurrency).length === 0 && <h2 className="stat-value stat-value-green">—</h2>}
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon stat-icon-amber"><Clock size={22} /></div>
-          <div style={{ flex: 1 }}>
-            <p className="stat-label">Outstanding</p>
-            {Object.entries(outstandingShown).map(([cur, unpaid]) => (
-              <div key={cur} className="stat-value stat-value-amber" style={{ fontSize: Object.keys(outstandingShown).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(unpaid, cur).length }}>
-                {formatCurrency(unpaid, cur)}
-              </div>
-            ))}
-            {Object.keys(outstandingShown).length === 0 && <h2 className="stat-value stat-value-amber">—</h2>}
-            {openingOwed > 0 && (
-              <div className="text-muted" style={{ fontSize: '0.72rem', marginTop: 2 }} title="Opening balances saved on your clients, less what they paid against them">
-                Includes {formatCurrency(openingOwed, baseCur)} of opening balances
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon stat-icon-purple"><Receipt size={22} /></div>
-          <div style={{ flex: 1 }}><p className="stat-label">Invoices</p><h2 className="stat-value stat-value-purple">{stats.count}</h2></div>
-        </div>
-      </div>
+      {/* v1.10.86 - dash-totals: label and (?) on one line, every card laid out alike (index.css).
+          Mobile (<=768px): horizontal scroll-snap carousel with prev/next and slide dots. */}
+      <DashTotalsCarousel
+        stats={stats}
+        baseCur={baseCur}
+        outstandingShown={outstandingShown}
+        openingOwed={openingOwed}
+      />
 
       </div>}
 
-      {/* Low stock: one line, moving only when it does not fit (LowStockTicker, below). */}
-      {blockOn('lowStock') && lowStockProducts.length > 0 && <div style={blockOrder('lowStock')}>
-        <LowStockTicker products={lowStockProducts} onOpenProducts={onOpenProducts}
-          // v1.10.85 - with purchase orders on: the low items as a draft PO on Purchases.
-          onReorder={onOpenPurchases && isModuleEnabled('purchaseOrders', getEnabledModules())
-            ? () => { putReorderDraft(reorderLines(lowStockProducts, lowStockLevel)); onOpenPurchases(); } : null} />
-      </div>}
+      {/* Low stock ticker hidden per user preference */}
 
       {blockOn('list') && <div className="glass-panel" ref={listRef} style={{ ...blockOrder('list'), scrollMarginTop: '0.5rem' }}>
         <div className="table-header"><h3>Invoices</h3></div>
         {/* v1.10.84 (maintainer) - folders on top: active invoices, cancelled ones, and the Trash. */}
         {/* v1.10.88 (maintainer) - New Invoice sits at the end of this row instead of the top bar. */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center', margin: '0.75rem 0 0.25rem', padding: '0 1.25rem' }}>
+        <div className="dash-list-head" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center', margin: '0.75rem 0 0.25rem', padding: '0 1.25rem' }}>
         <div className="invoice-folders" role="tablist" aria-label="Invoice folders" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
           {[
             ['invoices', 'Invoices', bills.length - cancelledCount - (soOn ? orderCount : 0), <FileText size={14} />],
@@ -1813,7 +1774,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                 className="btn btn-secondary"
                 style={{
                   fontSize: '0.8rem', padding: '0.35rem 0.8rem', fontWeight: active ? 700 : 600,
-                  background: active ? 'var(--primary)' : undefined, color: active ? '#fff' : undefined,
+                  background: active ? 'var(--primary)' : undefined, color: active ? 'var(--primary-foreground)' : undefined,
                   borderColor: active ? 'var(--primary)' : undefined,
                 }}>
                 {icon} {label} <span style={{ opacity: 0.85 }}>({count})</span>
@@ -1821,8 +1782,10 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             );
           })}
         </div>
-        <button type="button" title="Receive payment: a receipt for money from a client, for one invoice or settled over their invoices oldest first" className="btn btn-secondary" style={{ marginLeft: 'auto' }} onClick={() => setShowReceiptForm(true)}><IndianRupee size={16} /> Receive payment</button>
-        <button type="button" title="Start a new invoice (Ctrl+N)" className="btn btn-primary" onClick={onNew}><Plus size={18} /> New Invoice</button>
+        {isModuleEnabled('receipts', getEnabledModules()) && (
+          <button type="button" title="Receive payment: a receipt for money from a client, for one invoice or settled over their invoices oldest first" className="btn btn-secondary" style={{ marginLeft: 'auto' }} onClick={() => setShowReceiptForm(true)}><IndianRupee size={16} /> Receive payment</button>
+        )}
+        <button type="button" title="Start a new invoice (Ctrl+N)" className="btn btn-primary" style={!isModuleEnabled('receipts', getEnabledModules()) ? { marginLeft: 'auto' } : undefined} onClick={onNew}><Plus size={18} /> New Invoice</button>
         </div>
         <div className="filters-bar dash-filters">
           <div className="search-box">
@@ -1854,6 +1817,25 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
           </select>
           {/* v1.10.86 - From / To and cost centre in one "Dates & more" box, so the row fits on one line. */}
           <FilterPopover label={ccOn ? 'Dates & more' : 'Dates'} count={[dateFrom, dateTo, ccOn && centreFilter].filter(Boolean).length}>
+            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.25rem 0.55rem' }} onClick={() => {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const lastDay = String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, '0');
+                setDateFrom(`${y}-${m}-01`);
+                setDateTo(`${y}-${m}-${lastDay}`);
+              }}>This month</button>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.25rem 0.55rem' }} onClick={() => {
+                const now = new Date();
+                const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const y = prev.getFullYear();
+                const m = String(prev.getMonth() + 1).padStart(2, '0');
+                const lastDay = String(new Date(y, prev.getMonth() + 1, 0).getDate()).padStart(2, '0');
+                setDateFrom(`${y}-${m}-01`);
+                setDateTo(`${y}-${m}-${lastDay}`);
+              }}>Previous month</button>
+            </div>
             {/* v1.10.83 - visible labels: the boxes alone read as "dd-mm-yyyy". */}
             <label>From
               <input type="date" className="filter-date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} title="From" /></label>
@@ -1861,30 +1843,55 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
               <input type="date" className="filter-date" value={dateTo} onChange={e => setDateTo(e.target.value)} title="To" /></label>
             {ccOn && <label>Cost centre <CostCentreFilter centres={centres} value={centreFilter} onChange={setCentreFilter} /></label>}
           </FilterPopover>
-          {hasFilters && <button className="icon-btn icon-btn-red" onClick={clearFilters} title="Clear" aria-label="Clear filters"><X size={15} /></button>}
           {/* v1.10.86 - Quick print is one Print menu here (it was a row of its own); same four choices. */}
           <span className="dash-filter-end">
+            {hasFilters && <button type="button" className="btn btn-secondary dash-filter-btn dash-filter-icon icon-btn-red" onClick={clearFilters} title="Clear filters" aria-label="Clear filters"><X size={15} /></button>}
             <ActionsMenu text="Print" icon={Printer} className="btn btn-secondary dash-filter-btn" disabled={bulkBusy}
               label="Print the invoices shown, as one PDF" items={[
                 { label: `All shown (${filtered.length})`, icon: Download, title: 'Combine all filtered invoices into one PDF', onClick: () => bulkPrintByFilter('all') },
+                {
+                  label: (() => {
+                    const now = new Date();
+                    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const y = prev.getFullYear();
+                    const m = String(prev.getMonth() + 1).padStart(2, '0');
+                    const prefix = `${y}-${m}-`;
+                    const cnt = bills.filter((b) => String(b.invoiceDate || '').startsWith(prefix) && !isCancelledBill(b)).length;
+                    return `Previous month (${cnt})`;
+                  })(),
+                  icon: Download,
+                  title: 'Combine all invoices from the previous month into one PDF',
+                  onClick: () => {
+                    const now = new Date();
+                    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const y = prev.getFullYear();
+                    const m = String(prev.getMonth() + 1).padStart(2, '0');
+                    const prefix = `${y}-${m}-`;
+                    const list = bills.filter((b) => String(b.invoiceDate || '').startsWith(prefix) && !isCancelledBill(b));
+                    if (!list.length) { toast('No invoices in previous month', 'info'); return; }
+                    bulkExportPDF(list);
+                  },
+                },
                 // v1.10.74 - label says "only": Partial and Overdue are not included
                 { label: `Unpaid only (${filtered.filter(b => (b.status || 'unpaid') === 'unpaid').length})`, icon: Clock, title: 'Only invoices marked Unpaid (not Partial or Overdue)', onClick: () => bulkPrintByFilter('unpaid') },
                 { label: `Overdue (${filtered.filter(b => b.status === 'overdue').length})`, icon: AlertTriangle, onClick: () => bulkPrintByFilter('overdue') },
                 { label: `Paid (${filtered.filter(b => b.status === 'paid').length})`, icon: CheckCircle, onClick: () => bulkPrintByFilter('paid') },
               ]} />
-            <button type="button" className="btn btn-secondary dash-filter-btn dash-filter-icon" onClick={() => setShowColumnPicker(v => !v)}
-              title="Choose which columns to show" aria-label="Column picker" aria-expanded={showColumnPicker}>
-              <Columns3 size={16} />
-            </button>
+            {!isMobileView && (
+              <button type="button" className="btn btn-secondary dash-filter-btn dash-filter-icon" onClick={() => setShowColumnPicker(v => !v)}
+                title="Choose which columns to show" aria-label="Column picker" aria-expanded={showColumnPicker}>
+                <Columns3 size={16} />
+              </button>
+            )}
           </span>
           </>)}
         </div>
         {/* v1.10.86 (maintainer, 19 Nov) - the filters are remembered, so say
             plainly when the list is filtered: nobody thinks invoices are missing. */}
         {hasListFilters && !showReturns && (
-          <div className="notice notice-info" data-testid="filters-bar" role="status"
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', padding: '0.4rem 0.75rem', margin: '0.5rem 0', fontSize: '0.82rem', borderRadius: 6 }}>
-            <span>Showing only: <strong>{[
+          <div className="notice notice-info dash-list-inset" data-testid="filters-bar" role="status"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', padding: '0.55rem 0.85rem', fontSize: '0.82rem', borderRadius: 8 }}>
+            <span style={{ flex: '1 1 180px', minWidth: 0 }}>Showing only: <strong>{[
               typeFilter !== 'all' && (INVOICE_TYPES[typeFilter]?.label || typeFilter),
               statusFilter !== 'all' && (STATUS_CONFIG[statusFilter]?.label || statusFilter),
               fyFilter !== 'all' && `FY ${fyFilter}`,
@@ -1892,7 +1899,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
               dateTo && `to ${parseLocalDate(dateTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`,
               centreFilter && 'one cost centre',
             ].filter(Boolean).join(' · ')}</strong> ({filtered.length})</span>
-            <button title="Clear the filters and show every invoice" type="button" className="btn btn-secondary btn-sm" onClick={clearFilters}>Show all</button>
+            <button title="Clear the filters and show every invoice" type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.28rem 0.7rem', minHeight: 30 }} onClick={clearFilters}>Show all</button>
           </div>
         )}
         {/* v1.10.86 (#197) - a scanned return label names one invoice: show it with Return / credit note. */}
@@ -1928,9 +1935,9 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         )}
 
         {/* v1.9.4 — column picker popover */}
-        {showColumnPicker && folder !== 'trash' && !showReturns && (
-          <div style={{
-            padding: '0.75rem 1rem', margin: '0.5rem 0',
+        {showColumnPicker && !isMobileView && folder !== 'trash' && !showReturns && (
+          <div className="dash-list-inset" style={{
+            padding: '0.75rem 1rem',
             background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8,
           }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.4rem' }}>
@@ -1956,9 +1963,9 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
 
         {/* Bulk-action toolbar — only renders when at least one row is ticked. */}
         {selectedIds.size > 0 && (
-          <div style={{
+          <div className="dash-list-inset" style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap',
-            padding: '0.6rem 0.85rem', marginBottom: '0.6rem',
+            padding: '0.6rem 0.85rem',
             background: 'var(--info-bg)', border: '1px solid var(--info-border)',
             borderRadius: '8px', color: 'var(--info-text)',
           }}>
@@ -2034,6 +2041,141 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
               : bills.length === 0 ? 'No invoices yet.' : folder === 'cancelled' ? 'No cancelled invoices.' : 'No invoices match your filters.'}</p>
             {bills.length === 0 && <button title="Start a new invoice" className="btn btn-primary" onClick={onNew}><Plus size={18} /> Create Invoice</button>}
           </div>
+        ) : isMobileView ? (
+          <div className="mobile-invoice-list" role="region" aria-label="Invoices list">
+            <div className="mobile-invoice-list-head">
+              <label className="mobile-select-all">
+                <input
+                  type="checkbox"
+                  checked={filtered.length > 0 && filtered.every(b => selectedIds.has(b.id))}
+                  onChange={toggleSelectAllVisible}
+                />
+                <span>Select all ({filtered.length})</span>
+              </label>
+            </div>
+            {shownBills.map((bill) => {
+              const status = bill.status || 'unpaid';
+              const sc = STATUS_CONFIG[status] || STATUS_CONFIG.unpaid;
+              const tracksPayment = SALES_INVOICE_TYPES.includes(bill.invoiceType || 'tax-invoice');
+              const readOnly = status === 'cancelled' || !!bill.convertedTo;
+              const order = isSalesOrder(bill) ? orderInfo.get(bill.id) : null;
+              const orderOpen = !!order && !readOnly;
+              const isOverdue = tracksPayment && status !== 'paid' && status !== 'cancelled' && bill.data?.details?.dueDate && new Date(bill.data.details.dueDate) < new Date();
+              const daysOverdue = isOverdue ? Math.floor((new Date() - new Date(bill.data.details.dueDate)) / 86400000) : 0;
+              const billCurrency = bill.currency || bill.data?.invoiceOptions?.currency || 'INR';
+              const invTypeKey = bill.invoiceType || 'tax-invoice';
+              const invTypeLabel = INVOICE_TYPES[invTypeKey]?.label;
+
+              return (
+                <div
+                  key={bill.id}
+                  className={`mobile-inv-card${isOverdue || status === 'overdue' ? ' is-overdue' : ''}${selectedIds.has(bill.id) ? ' is-selected' : ''}`}
+                >
+                  <div className="mobile-inv-top">
+                    <label className="mobile-inv-check" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(bill.id)}
+                        onChange={() => toggleSelect(bill.id)}
+                        aria-label={`Select ${bill.invoiceNumber}`}
+                      />
+                    </label>
+                    <div className="mobile-inv-client" onClick={() => (bill.data ? setViewBill(bill) : handleView(bill))}>
+                      <span className="mobile-inv-client-name">{bill.clientName || 'Walk-in Client'}</span>
+                      {bill.data?.internalNote && (
+                        <StickyNote size={13} style={{ color: 'var(--amber)', flexShrink: 0 }} title={bill.data.internalNote} />
+                      )}
+                    </div>
+                    <div className="mobile-inv-amount">
+                      {formatCurrency(bill.totalAmount, billCurrency)}
+                      {billCurrency !== 'INR' && <span className="currency-chip">{billCurrency}</span>}
+                    </div>
+                  </div>
+
+                  <div className="mobile-inv-meta">
+                    <span className="invoice-badge">{bill.invoiceNumber}</span>
+                    {bill.einvoice?.irn && <span className="mobile-inv-irn">IRN</span>}
+                    <span className="mobile-inv-date">{new Date(bill.invoiceDate).toLocaleDateString('en-IN')}</span>
+                    {invTypeKey !== 'tax-invoice' && invTypeLabel && (
+                      <span className="type-badge">{invTypeLabel}</span>
+                    )}
+                    {(bill.paidAmount || 0) > 0 && status === 'partial' && (
+                      <span className="mobile-inv-paid">Paid {formatCurrency(bill.paidAmount, billCurrency)}</span>
+                    )}
+                  </div>
+
+                  <div className="mobile-inv-foot">
+                    <div className="mobile-inv-status">
+                      {status === 'cancelled' && (
+                        <span className="type-badge" style={{ background: sc.bg, color: sc.color }}>Cancelled</span>
+                      )}
+                      {order && (
+                        <span className="type-badge" style={{ background: SO_STATUS_COLORS[order.status].bg, color: SO_STATUS_COLORS[order.status].color }}>
+                          {SO_STATUS_LABELS[order.status]} ({order.dispatched}/{order.ordered})
+                        </span>
+                      )}
+                      {!order && !tracksPayment && status !== 'cancelled' && (
+                        <span className="type-badge">
+                          {bill.convertedTo ? 'Converted' : bill.invoiceType === 'credit-note' ? 'Issued' : 'Open'}
+                        </span>
+                      )}
+                      {daysOverdue > 0 && <span className="mobile-inv-overdue-days">{daysOverdue}d overdue</span>}
+                    </div>
+
+                    <div className="mobile-inv-actions">
+                      {bill.data && (
+                        <button type="button" className="mobile-inv-icon" onClick={() => setViewBill(bill)} title="View" aria-label={`View ${bill.invoiceNumber}`}>
+                          <Eye size={16} />
+                        </button>
+                      )}
+                      {!readOnly && (
+                        <button type="button" className="mobile-inv-icon" onClick={() => handleView(bill)} title="Edit" aria-label={`Edit ${bill.invoiceNumber}`}>
+                          <Edit3 size={16} />
+                        </button>
+                      )}
+                      {((tracksPayment && !readOnly) || (bill.payments || []).length > 0) && (
+                        <button type="button" className="mobile-inv-icon is-sage" onClick={() => openPaymentModal(bill)} title="Payment" aria-label={`Payment for ${bill.invoiceNumber}`}>
+                          <CurrencyIcon currency={billCurrency} />
+                        </button>
+                      )}
+                      {status === 'cancelled' && (
+                        <button type="button" className="mobile-inv-icon" onClick={() => undoCancel(bill)} title="Undo cancel" aria-label={`Undo cancel of ${bill.invoiceNumber}`}>
+                          <Undo2 size={16} />
+                        </button>
+                      )}
+                      {!readOnly && ['quotation', 'proforma', 'delivery-challan'].includes(bill.invoiceType) && !bill.convertedTo && (
+                        <button type="button" className="mobile-inv-icon is-sage" onClick={() => onConvert(bill)} title="Convert to Tax Invoice" aria-label={`Convert ${bill.invoiceNumber}`}>
+                          <FileText size={16} />
+                        </button>
+                      )}
+                      {orderOpen && order.leftToSend && (
+                        <button type="button" className="mobile-inv-icon" onClick={() => onConvert(dispatchDraft(bill, bills, 'delivery-challan'))} title="Make delivery challan" aria-label={`Make delivery challan from ${bill.invoiceNumber}`}>
+                          <Truck size={16} />
+                        </button>
+                      )}
+                      {orderOpen && order.leftToInvoice && (
+                        <button type="button" className="mobile-inv-icon is-sage" onClick={() => onConvert(dispatchDraft(bill, bills, 'tax-invoice'))} title="Invoice the rest" aria-label={`Invoice the rest of ${bill.invoiceNumber}`}>
+                          <FileText size={16} />
+                        </button>
+                      )}
+                      <ActionsMenu label={`More actions for ${bill.invoiceNumber}`} items={[
+                        { label: 'Duplicate', icon: Copy, onClick: () => onDuplicate(bill) },
+                        { label: 'Make sales order', icon: ClipboardList, onClick: () => onConvert(bill, 'sales-order'),
+                          hidden: !soOn || readOnly || bill.invoiceType !== 'quotation' },
+                        { label: 'Print', icon: Printer, onClick: () => onPrint(bill), hidden: readOnly },
+                        { label: 'WhatsApp', icon: MessageCircle, tone: 'green', onClick: () => shareWhatsApp(bill), hidden: readOnly },
+                        { label: status === 'partial' ? 'Reminder (partial pending)' : 'Send reminder', icon: Send, onClick: () => sendReminder({ ...bill, clientPhone: getClientPhone(bill) }),
+                          hidden: readOnly || !tracksPayment || isCancelledBill(bill) || !(isOverdue || status === 'overdue' || status === 'unpaid' || status === 'partial') || !(amountDue(bill) - (bill.paidAmount || 0) > 0.01) },
+                        { label: 'Email', icon: Mail, onClick: () => shareEmail(bill), hidden: readOnly },
+                        { label: order ? 'Cancel order' : 'Cancel invoice', icon: Ban, tone: 'danger', onClick: () => handleCancelInvoice(bill), hidden: readOnly },
+                        { label: 'Delete', icon: Trash2, tone: 'danger', onClick: () => handleDeleteInvoice(bill) },
+                      ]} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         ) : (
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Invoices list">
             <table className="data-table invoice-table">
@@ -2055,7 +2197,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                   {visibleColumns.currency && <th>Currency</th>}
                   {visibleColumns.dueDate && <SortTh col="dueDate" label="Due Date" sort={sort} onSort={toggleSort} />}
                   {visibleColumns.printed && <th>Printed</th>}
-                  <SortTh col="paid" label="Paid" className="col-center" sort={sort} onSort={toggleSort} />
                   {visibleColumns.status && <SortTh col="status" label="Status" className="col-center" sort={sort} onSort={toggleSort} />}
                   {visibleColumns.actions && <th className="col-center col-sticky-actions">Actions</th>}
                 </tr>
@@ -2099,7 +2240,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                       {visibleColumns.currency && <td className="text-muted">{billCurrency}</td>}
                       {visibleColumns.dueDate && <td className="text-muted">{bill.data?.details?.dueDate ? new Date(bill.data.details.dueDate).toLocaleDateString('en-IN') : <span className="cell-empty">—</span>}</td>}
                       {visibleColumns.printed && <td className="text-muted" style={{ textAlign: 'center' }}>{Number(bill.printedCount) || 0}×</td>}
-                      <td className="text-muted col-center">{(bill.paidAmount || 0) > 0 ? formatCurrency(bill.paidAmount, billCurrency) : <span className="cell-empty">—</span>}</td>
                       {visibleColumns.status && <td className="col-center">
                         {/* v1.10.77 (#86) - a cancelled document is read-only: its status
                             menu is locked, with Undo to bring it back. */}
@@ -2125,13 +2265,13 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
                           </span>
                         ) : <>
                         <select className="status-select" value={isOverdue && status !== 'overdue' ? 'overdue' : status}
-                          style={{ background: sc.bg, color: sc.color, borderColor: sc.color + '44' }}
+                          style={{ background: sc.bg, color: sc.color, borderColor: 'color-mix(in srgb, currentColor 25%, transparent)' }}
                           onChange={e => changeStatus(bill, e.target.value)}>
                           {Object.entries(STATUS_CONFIG).map(([key, val]) => (
                             <option key={key} value={key}>{val.label}</option>
                           ))}
                         </select>
-                        {daysOverdue > 0 && <span style={{ fontSize: '0.7rem', color: '#dc2626', display: 'block', marginTop: 2 }}>{daysOverdue}d overdue</span>}
+                        {daysOverdue > 0 && <span style={{ fontSize: '0.7rem', color: 'var(--danger)', display: 'block', marginTop: 2 }}>{daysOverdue}d overdue</span>}
                         </>}
                       </td>}
                       {visibleColumns.actions && <td className="col-sticky-actions" style={selectedIds.has(bill.id) ? { background: 'var(--info-bg)' } : undefined}>
@@ -2505,5 +2645,213 @@ function LowStockTicker({ products, onOpenProducts, onReorder }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const DASH_SLIDE_LABELS = ['Total Invoiced', 'Tax Collected', 'Outstanding', 'Invoices'];
+
+function DashTotalsCarousel({ stats, baseCur, outstandingShown, openingOwed }) {
+  const trackRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [statusMsg, setStatusMsg] = useState('');
+  const activeRef = useRef(0);
+  const settledRef = useRef(0);
+  const pendingRef = useRef(null);
+  const rafRef = useRef(0);
+
+  const prefersReducedMotion = () =>
+    (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-reduce-motion')) ||
+    (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  const nearestSlideIndex = (track) => {
+    const slides = [...track.children];
+    if (!slides.length) return 0;
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    slides.forEach((slide, i) => {
+      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+      const dist = Math.abs(slideCenter - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    return best;
+  };
+
+  const scrollToSlide = (targetIdx) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const count = track.children.length;
+    if (!count) return;
+    const idx = ((targetIdx % count) + count) % count;
+    const slide = track.children[idx];
+    if (!slide) return;
+    pendingRef.current = { idx, startScroll: track.scrollLeft };
+    activeRef.current = idx;
+    setActiveIdx(idx);
+    const delta = (slide.offsetLeft + slide.offsetWidth / 2) - (track.scrollLeft + track.clientWidth / 2);
+    track.scrollBy({
+      left: delta,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+
+    let debounceTimer = 0;
+    const supportsScrollEnd = 'onscrollend' in window;
+
+    const onSettle = () => {
+      const pending = pendingRef.current;
+      if (pending && Math.abs(track.scrollLeft - pending.startScroll) < 1 && nearestSlideIndex(track) !== pending.idx) {
+        return;
+      }
+      pendingRef.current = null;
+      const idx = nearestSlideIndex(track);
+      activeRef.current = idx;
+      setActiveIdx(idx);
+      if (idx !== settledRef.current) {
+        settledRef.current = idx;
+        setStatusMsg(`${DASH_SLIDE_LABELS[idx]} — Slide ${idx + 1} of ${DASH_SLIDE_LABELS.length}`);
+      }
+    };
+
+    const onScroll = () => {
+      if (pendingRef.current === null && !rafRef.current) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = 0;
+          const idx = nearestSlideIndex(track);
+          if (idx !== activeRef.current) {
+            activeRef.current = idx;
+            setActiveIdx(idx);
+          }
+        });
+      }
+      if (!supportsScrollEnd) {
+        clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(onSettle, 120);
+      }
+    };
+
+    track.addEventListener('scroll', onScroll, { passive: true });
+    if (supportsScrollEnd) {
+      track.addEventListener('scrollend', onSettle, { passive: true });
+    }
+
+    return () => {
+      track.removeEventListener('scroll', onScroll);
+      if (supportsScrollEnd) {
+        track.removeEventListener('scrollend', onSettle);
+      }
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      clearTimeout(debounceTimer);
+    };
+  }, []);
+
+  const stepBy = (dir) => {
+    const base = pendingRef.current !== null ? pendingRef.current.idx : activeRef.current;
+    scrollToSlide(base + dir);
+  };
+
+  return (
+    <section className="dash-totals-carousel" aria-roledescription="carousel" aria-label="Dashboard summary totals">
+      <div
+        ref={trackRef}
+        className="stats-grid stats-grid-4 dash-totals"
+        tabIndex={0}
+        role="group"
+        aria-label="Summary cards"
+      >
+        <div className="stat-card" role="group" aria-roledescription="slide" aria-label="1 of 4: Total Invoiced">
+          <div className="stat-icon stat-icon-blue"><M3Icon name="currency_rupee" size={22} /></div>
+          <div style={{ flex: 1 }}>
+            <p className="stat-label">Total Invoiced</p>
+            {Object.entries(stats.byCurrency).map(([cur, v]) => (
+              <div key={cur} className="stat-value" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.total, cur).length }}>
+                {formatCurrency(v.total, cur)}
+              </div>
+            ))}
+            {Object.keys(stats.byCurrency).length === 0 && <h2 className="stat-value">—</h2>}
+            {Object.keys(stats.byCurrency).length > 1 && (
+              <div className="text-muted" style={{ fontSize: '0.72rem', marginTop: 2 }} title="Each invoice at the exchange rate saved on it">
+                ≈ {formatCurrency(stats.inBase, baseCur)} in all{stats.noRate ? ` (${stats.noRate} without a rate left out)` : ''}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="stat-card" role="group" aria-roledescription="slide" aria-label="2 of 4: Tax Collected">
+          <div className="stat-icon stat-icon-green"><M3Icon name="trending_up" size={22} /></div>
+          <div style={{ flex: 1 }}>
+            <p className="stat-label">Tax Collected</p>
+            {Object.entries(stats.byCurrency).map(([cur, v]) => (
+              <div key={cur} className="stat-value stat-value-green" style={{ fontSize: Object.keys(stats.byCurrency).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(v.tax, cur).length }}>
+                {formatCurrency(v.tax, cur)}
+              </div>
+            ))}
+            {Object.keys(stats.byCurrency).length === 0 && <h2 className="stat-value stat-value-green">—</h2>}
+          </div>
+        </div>
+        <div className="stat-card" role="group" aria-roledescription="slide" aria-label="3 of 4: Outstanding">
+          <div className="stat-icon stat-icon-amber"><M3Icon name="schedule" size={22} /></div>
+          <div style={{ flex: 1 }}>
+            <p className="stat-label">Outstanding</p>
+            {Object.entries(outstandingShown).map(([cur, unpaid]) => (
+              <div key={cur} className="stat-value stat-value-amber" style={{ fontSize: Object.keys(outstandingShown).length > 1 ? '1.1rem' : undefined, '--len': formatCurrency(unpaid, cur).length }}>
+                {formatCurrency(unpaid, cur)}
+              </div>
+            ))}
+            {Object.keys(outstandingShown).length === 0 && <h2 className="stat-value stat-value-amber">—</h2>}
+            {openingOwed > 0 && (
+              <div className="text-muted" style={{ fontSize: '0.72rem', marginTop: 2 }} title="Opening balances saved on your clients, less what they paid against them">
+                Includes {formatCurrency(openingOwed, baseCur)} of opening balances
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="stat-card" role="group" aria-roledescription="slide" aria-label="4 of 4: Invoices">
+          <div className="stat-icon stat-icon-purple"><M3Icon name="receipt_long" size={22} /></div>
+          <div style={{ flex: 1 }}><p className="stat-label">Invoices</p><h2 className="stat-value stat-value-purple">{stats.count}</h2></div>
+        </div>
+      </div>
+
+      <p className="sr-only" role="status" aria-live="polite">{statusMsg}</p>
+
+      <div className="dash-carousel-bar">
+        <button
+          type="button"
+          className="dash-carousel-arrow"
+          aria-label="Previous summary card"
+          onClick={() => stepBy(-1)}
+        >
+          <ChevronLeft size={16} />
+        </button>
+
+        <nav className="dash-carousel-dots" aria-label="Choose a summary card">
+          {DASH_SLIDE_LABELS.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              className="dash-carousel-dot"
+              aria-label={`Show ${label}`}
+              aria-current={activeIdx === idx ? 'true' : undefined}
+              onClick={() => scrollToSlide(idx)}
+            />
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          className="dash-carousel-arrow"
+          aria-label="Next summary card"
+          onClick={() => stepBy(1)}
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    </section>
   );
 }

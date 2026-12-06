@@ -1141,7 +1141,9 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
   const sanitizedNotes = customNotes ? splitNumberedTerms(DOMPurify.sanitize(customNotes)) : '';
   const taxedRates = [...new Set(items.map((it) => lineCalc(it)).filter((l) => l.tax > 0).map((l) => l.rate))];
   const gridSig = (() => {
-    const sigImg = profile?.signature || (_ps.signatureShow !== false ? _ps.signatureImage : null);
+    const sigImg = opt('showSignatureImage') !== false
+      ? (profile?.signature || (_ps.signatureShow !== false ? (_ps.signatureImage || '/81625c31-baca-4c46-9610-90b15e40006d.png') : null))
+      : null;
     const stampImg = profile?.stamp || null;
     return {
       show: showSignature && !!(sigImg || stampImg), sigImg, stampImg,
@@ -1733,7 +1735,9 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
           // legacy), then printSettings.signatureImage (app-wide default set
           // via Print Settings). Same for the signatory name.
           const printCfg = _ps;  // v1.10.4 — reuse top-of-function read
-          const sigImg = profile?.signature || (printCfg.signatureShow !== false ? printCfg.signatureImage : null);
+          const sigImg = opt('showSignatureImage') !== false
+            ? (profile?.signature || (printCfg.signatureShow !== false ? (printCfg.signatureImage || '/81625c31-baca-4c46-9610-90b15e40006d.png') : null))
+            : null;
           const sigName = profile?.businessName || printCfg.signatureName;
           // v1.10.67 (#66 item 13) — the stamp is a separate image with its own
           // height, so it no longer has to be pasted into the signature file.

@@ -246,7 +246,7 @@ export default function ReportsView({ onOpenView } = {}) {
       />
 
       {/* Tab Selector — v1.9.5 adds Client + Product tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+      <div className="reports-tabs" role="tablist" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <button className={`btn ${activeTab === 'overview' ? 'btn-primary' : 'btn-secondary'}`} title="See the whole business on one page"
           onClick={() => setActiveTab('overview')}>
           <LayoutDashboard size={16} /> Overview
@@ -270,10 +270,6 @@ export default function ReportsView({ onOpenView } = {}) {
         <button className={`btn ${activeTab === 'products' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('products')} title="Show which products sell the most">
           <Package size={16} /> Product Performance
-        </button>
-        <button className={`btn ${activeTab === 'stock' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setActiveTab('stock')} title="Show the stock report">
-          <Boxes size={16} /> Stock
         </button>
         <button className={`btn ${activeTab === 'tds' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('tds')} title="Show TDS and TCS on your invoices and bills">
@@ -365,7 +361,7 @@ export default function ReportsView({ onOpenView } = {}) {
               <div><p className="stat-label">Expenses (ex. GST)</p><h2 className="stat-value stat-value-purple">{formatCurrency(expenseExGST, shownCurrency)}</h2></div>
             </div>
             <div className="stat-card">
-              <div className="stat-icon" style={{ background: netProfit >= 0 ? 'var(--success-light)' : 'var(--danger-light)', color: netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>
+              <div className="stat-icon" style={{ color: netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>
                 <Wallet size={22} />
               </div>
               <div>

@@ -3108,14 +3108,104 @@ app.post('/api/backup-folder', async (req, res) => {
 });
 
 let __lastBackupNowMs = 0;
-app.post('/api/backups/now', (req, res) => {
+app.post('/api/backups/now', async (req, res) => {
   const now = Date.now();
   if (now - __lastBackupNowMs < 5000) {
     return errRes(res, 429, 'server-error');
   }
   __lastBackupNowMs = now;
-  runDailyBackup();
-  res.json({ success: true });
+  await runDailyBackup();
+  let bucketKey = null;
+  if (process.env.NEON_STORAGE_BUCKET && process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
+    try {
+      const { S3Client, PutObjectCommand } = await import('@aws-sdk/client-s3');
+      const s3 = new S3Client({
+        endpoint: process.env.AWS_ENDPOINT_URL_S3,
+        region: process.env.AWS_REGION || 'us-east-1',
+        credentials: {
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        },
+        forcePathStyle: true,
+      });
+      const payload = JSON.stringify({
+        bills: readAllFromDir('bills'),
+        profile: readJSON(PROFILE_PATH, DEFAULT_PROFILE),
+        clients: readAllFromDir('clients'),
+        termsTemplates: readAllFromDir('templates'),
+        products: readAllFromDir('products'),
+        expenses: readAllFromDir('expenses'),
+        recurring: readAllFromDir('recurring'),
+        receipts: readAllFromDir('receipts'),
+        profiles: readAllFromDir('profiles'),
+        purchases: readAllFromDir('purchases'),
+        productions: readAllFromDir('productions'),
+        purchaseOrders: readAllFromDir('purchase-orders'),
+        debitNotes: readAllFromDir('debit-notes'),
+        suppliers: readAllFromDir('suppliers'),
+        stockAdjustments: readAllFromDir('stock-adjustments'),
+        cashBook: readAllFromDir('cash-book'),
+        bankStatements: readAllFromDir('bank-statements'),
+        transfers: readAllFromDir('transfers'),
+        meta: withoutLock(readJSON(META_PATH, {})),
+        exportedAt: new Date().toISOString(),
+      }, null, 2);
+      bucketKey = `backups/backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+      await s3.send(new PutObjectCommand({
+        Bucket: process.env.NEON_STORAGE_BUCKET,
+        Key: bucketKey,
+        Body: payload,
+        ContentType: 'application/json',
+      }));
+    } catch (e) {
+      return res.status(500).json({ success: false, error: e?.message || 'Neon bucket upload failed' });
+    }
+  }
+  res.json({ success: true, bucketKey });
+});
+
+app.get('/api/backups/neon', async (req, res) => {
+  if (!process.env.NEON_STORAGE_BUCKET || !process.env.AWS_ENDPOINT_URL_S3 || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
+    return res.json({ available: false, items: [] });
+  }
+  try {
+    const { S3Client, ListObjectsV2Command } = await import('@aws-sdk/client-s3');
+    const s3 = new S3Client({
+      endpoint: process.env.AWS_ENDPOINT_URL_S3,
+      region: process.env.AWS_REGION || 'us-east-1',
+      credentials: { accessKeyId: process.env.AWS_ACCESS_KEY_ID, secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY },
+      forcePathStyle: true,
+    });
+    const out = await s3.send(new ListObjectsV2Command({ Bucket: process.env.NEON_STORAGE_BUCKET, Prefix: 'backups/' }));
+    const items = (out.Contents || [])
+      .filter((o) => o.Key && o.Key.endsWith('.json'))
+      .sort((a, b) => new Date(b.LastModified || 0) - new Date(a.LastModified || 0))
+      .map((o) => ({ key: o.Key, size: o.Size || 0, lastModified: o.LastModified }));
+    res.json({ available: true, items });
+  } catch (e) {
+    res.status(500).json({ available: true, items: [], error: e?.message || 'Could not list Neon backups' });
+  }
+});
+
+app.get('/api/backups/neon/file', async (req, res) => {
+  const key = String(req.query.key || '');
+  if (!key.startsWith('backups/') || !key.endsWith('.json')) {
+    return res.status(400).json({ error: 'Invalid backup key' });
+  }
+  try {
+    const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3');
+    const s3 = new S3Client({
+      endpoint: process.env.AWS_ENDPOINT_URL_S3,
+      region: process.env.AWS_REGION || 'us-east-1',
+      credentials: { accessKeyId: process.env.AWS_ACCESS_KEY_ID, secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY },
+      forcePathStyle: true,
+    });
+    const out = await s3.send(new GetObjectCommand({ Bucket: process.env.NEON_STORAGE_BUCKET, Key: key }));
+    const text = await out.Body.transformToString('utf8');
+    res.type('application/json').send(text);
+  } catch (e) {
+    res.status(500).json({ error: e?.message || 'Could not download Neon backup' });
+  }
 });
 
 // ---- Neon Cloud Backup Sync (v1.10.89) ----
@@ -3713,13 +3803,17 @@ app.post('/api/recurring/:id/generate', (req, res) => {
 });
 
 // (--after-pid, the wait for the old copy on Restart, is at the top: before the lock.)
-startServer(STARTING_PORT);
-// Fire once after a short delay so the listener is up first; then once a day
-// for users whose server stays up >24h.
-// v1.10.6 — audit L19: async caller. Uncaught rejections logged via
-// the top-level unhandledRejection handler installed above.
-setTimeout(() => { processDueRecurring().catch(err => logFatal(err, 'recurring')); }, 3000);
-// Hourly: a template only fires once its nextDate has come, so checking more
-// often never makes extra invoices - it just stops a template due today from
-// waiting until the same time tomorrow on a PC that stays on.
-setInterval(() => { processDueRecurring().catch(err => logFatal(err, 'recurring')); }, 60 * 60 * 1000);
+if (!process.env.VERCEL) {
+  startServer(STARTING_PORT);
+  // Fire once after a short delay so the listener is up first; then once a day
+  // for users whose server stays up >24h.
+  // v1.10.6 — audit L19: async caller. Uncaught rejections logged via
+  // the top-level unhandledRejection handler installed above.
+  setTimeout(() => { processDueRecurring().catch(err => logFatal(err, 'recurring')); }, 3000);
+  // Hourly: a template only fires once its nextDate has come, so checking more
+  // often never makes extra invoices - it just stops a template due today from
+  // waiting until the same time tomorrow on a PC that stays on.
+  setInterval(() => { processDueRecurring().catch(err => logFatal(err, 'recurring')); }, 60 * 60 * 1000);
+}
+
+export default app;
