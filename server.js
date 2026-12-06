@@ -49,7 +49,7 @@ try {
   console.error(`\n  ${err.message}\n`);
   process.exit(1);
 }
-const DATA_DIR = path.join(APP_HOME, 'data');
+const DATA_DIR = process.env.VERCEL ? '/tmp/fgsb-data' : path.join(APP_HOME, 'data');
 // v1.10.84 - a copy installed by the Windows Setup (installer/free-gst-billing.iss
 // writes this file) updates with the new Setup, never with update-windows.ps1.
 // In the Setup's test mode the file also names the test folder.
@@ -148,7 +148,7 @@ app.use(createPhoneGate({
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 app.use((req, res, next) => {
   // The phone listener checked its own Host and Origin in the gate above.
-  if (req.socket.encrypted || LOCAL_HOST_RE.test(String(req.headers.host || ''))) return next();
+  if (process.env.VERCEL || req.socket.encrypted || LOCAL_HOST_RE.test(String(req.headers.host || ''))) return next();
   return res.status(403).json({ error: 'This app only answers http://localhost' });
 });
 
