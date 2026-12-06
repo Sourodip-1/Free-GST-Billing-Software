@@ -641,8 +641,8 @@ html:not([data-theme="dark"]) .mobile-topbar .topbar-search { background: var(--
   .sidebar-backdrop {
     display: none;
   }
-  .app-layout > .main-content { padding: calc(52px + 0.85rem) 0.75rem calc(5.25rem + env(safe-area-inset-bottom)); }
-  .app-layout .settings-savebar { left: 0; }
+  .app-layout > .main-content { padding: calc(52px + 0.85rem) 0.75rem calc(6.5rem + env(safe-area-inset-bottom)); }
+  .app-layout .settings-savebar { left: 0; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   .app-layout .settings-bar { top: -0.85rem; }
 }
 
