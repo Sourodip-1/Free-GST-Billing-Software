@@ -80,7 +80,7 @@ function ForgotPin({ folder, os, onUnlock }) {
   );
 }
 
-function LockScreen({ length, onUnlock, resetFolder, os }) {
+function LockScreen({ length, envPass, onUnlock, resetFolder, os }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,7 +88,7 @@ function LockScreen({ length, onUnlock, resetFolder, os }) {
   const input = useRef(null);
 
   const submit = async (value) => {
-    if (busy) return;
+    if (busy || !value) return;
     setBusy(true);
     try {
       await verifyPin(value);
@@ -96,8 +96,8 @@ function LockScreen({ length, onUnlock, resetFolder, os }) {
     } catch (err) {
       setPin('');
       if (err.status === 429) setError(`Too many wrong tries. Wait ${err.body?.wait || 30} seconds and try again.`);
-      else if (err.status === 401) setError('Wrong PIN. Try again.');
-      else setError('Could not check the PIN. Is the app still running?');
+      else if (err.status === 401) setError(envPass ? 'Wrong password. Try again.' : 'Wrong PIN. Try again.');
+      else setError('Could not verify. Try again.');
       setTimeout(() => input.current?.focus(), 0);
     } finally {
       setBusy(false);
@@ -105,6 +105,11 @@ function LockScreen({ length, onUnlock, resetFolder, os }) {
   };
 
   const onChange = (e) => {
+    if (envPass) {
+      setPin(e.target.value);
+      setError('');
+      return;
+    }
     const v = e.target.value.replace(/\D/g, '').slice(0, length);
     setPin(v);
     setError('');
@@ -113,15 +118,21 @@ function LockScreen({ length, onUnlock, resetFolder, os }) {
 
   return (
     <div className="app-lock-screen">
-      <form className="glass-panel app-lock-card" onSubmit={(e) => { e.preventDefault(); if (pin.length === length) submit(pin); }}>
-        <Lock size={32} aria-hidden="true" />
-        <h1>Enter your PIN</h1>
-        <p className="text-muted">Free GST Billing is locked.</p>
-        <input ref={input} className="form-input app-lock-input" type="password" inputMode="numeric" autoComplete="off" autoFocus
-          aria-label={`${length} digit PIN`} placeholder={'•'.repeat(length)} value={pin} onChange={onChange} disabled={busy} maxLength={length} />
+      <form className="glass-panel app-lock-card" onSubmit={(e) => { e.preventDefault(); if (envPass ? pin : pin.length === length) submit(pin); }}>
+        <Lock size={28} aria-hidden="true" />
+        <h1>{envPass ? 'Enter password' : 'Enter your PIN'}</h1>
+        <p className="text-muted">GST Billing is locked.</p>
+        <input ref={input} className="form-input app-lock-input" type="password" inputMode={envPass ? 'text' : 'numeric'} autoComplete="off" autoFocus
+          style={envPass ? { letterSpacing: '0.12em', fontSize: '1.1rem' } : undefined}
+          aria-label={envPass ? 'Password' : `${length} digit PIN`} placeholder={envPass ? 'Password' : '•'.repeat(length)} value={pin} onChange={onChange} disabled={busy} maxLength={envPass ? 128 : length} />
+        {envPass && (
+          <button type="submit" className="btn btn-primary" disabled={busy || !pin} style={{ width: '100%', maxWidth: 260, justifyContent: 'center', marginTop: '0.25rem' }}>
+            Unlock
+          </button>
+        )}
         <p className="app-lock-error" role="alert">{error}</p>
-        <button type="button" className="app-lock-link" onClick={() => setShowHelp((v) => !v)} title={showHelp ? 'Hide the forgotten PIN steps' : 'Show how to remove a forgotten PIN'}>Forgot PIN?</button>
-        {showHelp && <ForgotPin folder={resetFolder} os={os} onUnlock={onUnlock} />}
+        {!envPass && <button type="button" className="app-lock-link" onClick={() => setShowHelp((v) => !v)} title={showHelp ? 'Hide the forgotten PIN steps' : 'Show how to remove a forgotten PIN'}>Forgot PIN?</button>}
+        {!envPass && showHelp && <ForgotPin folder={resetFolder} os={os} onUnlock={onUnlock} />}
       </form>
     </div>
   );
@@ -154,11 +165,11 @@ export default function AppLockGate({ children }) {
     // If the server cannot be reached the app shows its own error screens; the
     // lock does not block that.
     getLockStatus()
-      .then((s) => { setLock({ checked: true, enabled: !!s.enabled, length: s.length === 8 ? 8 : 6, resetFolder: s.resetFolder || null, os: s.os || '' }); if (!s.enabled) setShown(true); })
+      .then((s) => { setLock({ checked: true, enabled: !!s.enabled, envPass: !!s.envPass, length: s.length || 6, resetFolder: s.resetFolder || null, os: s.os || '' }); if (!s.enabled) setShown(true); })
       .catch(() => { setLock((l) => ({ ...l, checked: true })); setShown(true); });
     const relock = () => {
       setUnlocked(false);
-      getLockStatus().then((s) => setLock({ checked: true, enabled: !!s.enabled, length: s.length === 8 ? 8 : 6, resetFolder: s.resetFolder || null, os: s.os || '' })).catch(() => {});
+      getLockStatus().then((s) => setLock({ checked: true, enabled: !!s.enabled, envPass: !!s.envPass, length: s.length || 6, resetFolder: s.resetFolder || null, os: s.os || '' })).catch(() => {});
     };
     window.addEventListener(LOCK_EVENT, relock);
     return () => window.removeEventListener(LOCK_EVENT, relock);
@@ -175,14 +186,14 @@ export default function AppLockGate({ children }) {
     setShown(true);
   };
   // Locked before the app was ever shown: the app is not rendered at all.
-  if (locked && !shown) return <LockScreen length={lock.length} onUnlock={onUnlock} resetFolder={lock.resetFolder} os={lock.os} />;
+  if (locked && !shown) return <LockScreen length={lock.length} envPass={lock.envPass} onUnlock={onUnlock} resetFolder={lock.resetFolder} os={lock.os} />;
   // Locked again (Lock now): the app stays mounted but hidden, so anything
   // typed and not yet saved is still there after the PIN. display: contents
   // keeps the wrapper out of the layout.
   return (
     <>
       <div style={{ display: locked ? 'none' : 'contents' }} aria-hidden={locked || undefined}>{children}</div>
-      {locked && <LockScreen length={lock.length} onUnlock={onUnlock} resetFolder={lock.resetFolder} os={lock.os} />}
+      {locked && <LockScreen length={lock.length} envPass={lock.envPass} onUnlock={onUnlock} resetFolder={lock.resetFolder} os={lock.os} />}
     </>
   );
 }

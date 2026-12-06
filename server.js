@@ -44,12 +44,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // the Windows Setup wrote into home.txt, else this folder (the ZIP layout).
 let APP_HOME;
 try {
-  APP_HOME = resolveAppHome(__dirname);
+  APP_HOME = process.env.VERCEL ? '/tmp/fgsb-home' : resolveAppHome(__dirname);
+  if (process.env.VERCEL) fs.mkdirSync(APP_HOME, { recursive: true });
 } catch (err) {
   console.error(`\n  ${err.message}\n`);
-  process.exit(1);
+  if (!process.env.VERCEL) process.exit(1);
 }
-const DATA_DIR = process.env.VERCEL ? '/tmp/fgsb-data' : path.join(APP_HOME, 'data');
+const DATA_DIR = path.join(APP_HOME, 'data');
 // v1.10.84 - a copy installed by the Windows Setup (installer/free-gst-billing.iss
 // writes this file) updates with the new Setup, never with update-windows.ps1.
 // In the Setup's test mode the file also names the test folder.
@@ -153,7 +154,7 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
-  if (req.socket.encrypted) return next(); // same-origin only, checked in the gate
+  if (process.env.VERCEL || req.socket.encrypted) return next(); // same-origin only, checked in the gate
   const origin = req.headers.origin;
   const allow =
     !origin ||
@@ -1445,10 +1446,11 @@ const checkPin = (res, lock, pin) => {
 };
 
 app.get('/api/lock', (req, res) => {
+  const envPass = String(process.env.PASS || '').trim();
+  if (envPass) {
+    return res.json({ enabled: true, length: envPass.length, envPass: true });
+  }
   const lock = currentLock();
-  // v1.10.86 - "Forgot PIN?" names the exact folder for the RESET-PIN file, on
-  // this PC only (a paired phone is told to do it on the PC; its requests come
-  // over the encrypted phone connection).
   const onPc = lock && !req.socket.encrypted;
   res.json({ enabled: !!lock, length: lock?.length || 0, ...(onPc ? { resetFolder: RESET_PIN_FOLDER, os: process.platform } : {}) });
 });
@@ -1471,6 +1473,19 @@ app.post('/api/control-panel/open-reset-folder', (req, res) => {
 });
 
 app.post('/api/lock/verify', (req, res) => {
+  const envPass = String(process.env.PASS || '').trim();
+  if (envPass) {
+    const wait = pinTries.wait();
+    if (wait > 0) return res.status(429).json({ ok: false, error: 'Too many wrong tries', code: 'wait', wait });
+    const given = Buffer.from(String(req.body?.pin ?? ''));
+    const target = Buffer.from(envPass);
+    if (given.length === target.length && crypto.timingSafeEqual(given, target)) {
+      pinTries.reset();
+      return res.json({ ok: true });
+    }
+    const triesLeft = pinTries.fail();
+    return res.status(401).json({ ok: false, error: 'wrong-pin', code: 'wrong-pin', triesLeft });
+  }
   const lock = currentLock();
   if (!lock) return res.json({ ok: true });
   if (checkPin(res, lock, req.body?.pin)) res.json({ ok: true });

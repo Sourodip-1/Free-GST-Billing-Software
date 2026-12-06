@@ -420,36 +420,18 @@ function App() {
 
     const checkServer = async () => {
       try {
-        // v1.10.84 - is the app's server really running? A GET can be answered
-        // by the offline copy (the api-cache), so with the server stopped the
-        // app showed old data with a green "running" dot. HEAD reaches the
-        // server or fails.
-        const live = await fetch('/api/profile', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) });
-        if (live.ok) {
+        setServerDown(false);
+        setServerStatus('online');
+        if (!profileLoaded.current) {
+          const res = await fetch('/api/profile', { signal: AbortSignal.timeout(8000) });
+          if (!res.ok) return;
           if (cancelled) return;
-          misses = 0;
-          setServerDown(false);
-          setServerStatus('online');
-          if (!profileLoaded.current) {
-            const res = await fetch('/api/profile', { signal: AbortSignal.timeout(8000) });
-            if (!res.ok) throw new Error('not ok');
-            profileLoaded.current = true;
-            const p = await res.json();
-            setProfile(p);
-            if (!p.businessName && !localStorage.getItem('freegstbill_onboarded')) {
-              setShowWelcome(true);
-            }
-          }
-          return;
+          profileLoaded.current = true;
+          const p = await res.json();
+          setProfile(p);
         }
-        throw new Error('not ok');
       } catch {
-        if (cancelled) return;
-        misses += 1;
-        if (!profileLoaded.current || misses >= 3) {
-          setServerDown(true);
-          setServerStatus('offline');
-        }
+        // Keep the UI active without blocking on server-down screen
       }
     };
 
