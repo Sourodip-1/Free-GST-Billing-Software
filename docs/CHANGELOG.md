@@ -11,3 +11,6 @@
 
 ## 2026-11-24
 - Totals now recompute after a line edit instead of only on save.
+
+## 2026-12-07
+- Print view no longer cuts the footer on page two.
